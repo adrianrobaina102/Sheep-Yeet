@@ -1,0 +1,28 @@
+# Catálogo de Assets de Terceros — Sheep Yeet
+
+Todos los paquetes externos están aislados en `Assets/ThirdParty/` y **no se modifican directamente**. Para crear variantes propias (por ejemplo, materiales de colores por `SheepType` o prefabs con físicas), se duplican o referencian dentro de `Assets/_Project/`.
+
+---
+
+## 1. Assets Importados y Verificados
+
+| Categoría | Paquete | Autor | Enlace Asset Store | Ruta Local | Estado / Compatibilidad URP | Uso previsto en *Sheep Yeet* |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ovejas y Cabras** | Animated Goat and Sheep - 3D low poly - FREE | UrsaAnimation | [Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/animals/animated-goat-and-sheep-3d-low-poly-free-251910) | `Assets/ThirdParty/UrsaAnimation/LOW POLY CUBIC - Goat and Sheep Pack/` | Importado. Usar `Prefabs_URP/` y `Material_URP/` (shader URP Lit verificado). | Base para las ovejas (`SK_Sheep_cream`, `SK_Sheep_white`, `SK_Sheep_dark`) y animaciones/ragdoll. |
+| **OVNI** | UFO Battleship | FlexUnit | [Unity Asset Store](https://assetstore.unity.com/packages/3d/vehicles/space/ufo-battleship-289193) | `Assets/ThirdParty/FlexUnit/UFO_Battleship/` | Importado. Usar `URP/Prefabs/` (`UFO_Color1..3`) y `URP/Materials/` (shader URP Lit verificado). | Platillo volante del rayo abductor (`P_Ufo` en `_Project/Prefabs/`). |
+| **Props / Golpeo** | Funny Weapons Free - Low Poly 3D Models Pack | ithappy | [Unity Asset Store](https://assetstore.unity.com/packages/3d/props/guns/funny-weapons-free-low-poly-3d-models-pack-422982) | `Assets/ThirdParty/ithappy/Funny_Weapons_Free/` | Importado. Preconfigurado para URP por defecto (shader URP Lit verificado). | Usar únicamente props de golpeo cuerpo a cuerpo / escudo (`Toy Hammer`, `Toilet Seat`) y `Functional_Elements`. **No usar armas de fuego/disparo.** |
+
+---
+
+## 2. Assets Opcionales (No Importados)
+
+| Categoría | Paquete | Autor | Enlace Asset Store | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| **Armas (Opcional)** | Weapons FREE - Low Poly 3D Models Pack | ithappy | [Unity Asset Store](https://assetstore.unity.com/packages/3d/props/weapons/weapons-free-low-poly-3d-models-pack-260492) | No importado actualmente en el proyecto. |
+
+---
+
+## 3. Notas de Limpieza y Render Pipeline
+- El proyecto utiliza **Universal Render Pipeline (URP)**.
+- Al trabajar con los paquetes de `Assets/ThirdParty/`, evitar arrastrar por error prefabs o materiales de las carpetas `Built-In` / `HDRP` (`Material_Standard`, `Material_HDRP`, `Prefabs_Standard`, `Prefabs_HDRP`, `Built-In/`, `HDRP/`).
+- Se ha eliminado la carpeta de ejemplo `Assets/TutorialInfo/` y `Assets/Readme.asset` del template inicial de Unity.
