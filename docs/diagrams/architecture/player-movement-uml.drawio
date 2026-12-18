@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net" modified="2026-12-18T16:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="player-movement-uml" name="Player Movement UML">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="infra_box" value="Infrastructure (Unity .asmdef)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="960" height="460" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gamesetup" value="&lt;b&gt;GameSetup&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- playerConfig : SO_PlayerMovement&lt;br&gt;- playerInput : PlayerInputReader&lt;br&gt;- playerMovement : PlayerMovement&lt;hr&gt;- Awake() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="40" y="60" width="260" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="so_config" value="&lt;b&gt;SO_PlayerMovement&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ MoveSpeed : float&lt;br&gt;+ Acceleration : float&lt;br&gt;+ Deceleration : float&lt;br&gt;+ TurnSpeed : float&lt;br&gt;+ JumpForce : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="40" y="250" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input_reader" value="&lt;b&gt;PlayerInputReader&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- inputActions : InputActionAsset&lt;br&gt;+ MoveInput : Vector2&lt;hr&gt;+ ConsumeJumpPressed() : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="380" y="60" width="240" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="player_movement" value="&lt;b&gt;PlayerMovement&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- rb : Rigidbody&lt;br&gt;- config : SO_PlayerMovement&lt;br&gt;- input : PlayerInputReader&lt;hr&gt;+ Initialize(config, input) : void&lt;br&gt;- FixedUpdate() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="660" y="230" width="260" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_setup_so" value="passes" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="infra_box" source="gamesetup" target="so_config">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_setup_input" value="passes" style="endArrow=open;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="infra_box" source="gamesetup" target="input_reader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_setup_pm" value="Initialize(config, input)" style="endArrow=open;html=1;exitX=1;exitY=0.8;entryX=0.3;entryY=0;" edge="1" parent="infra_box" source="gamesetup" target="player_movement">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pm_so" value="reads live" style="endArrow=open;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="infra_box" source="player_movement" target="so_config">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pm_input" value="reads input" style="endArrow=open;html=1;exitX=0.7;exitY=0;entryX=0.8;entryY=1;" edge="1" parent="infra_box" source="player_movement" target="input_reader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

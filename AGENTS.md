@@ -26,8 +26,8 @@ Actúa como un compañero de equipo experto en Ingeniería del Software en C# / 
 
 ## 2. Resumen de Arquitectura (Hexagonal + Pure DI)
 - Todo lo propio del proyecto vive en **`Assets/_Project/`**. Los paquetes descargados viven en **`Assets/ThirdParty/`** y **no se modifican**.
-- **`Assets/_Project/Scripts/Architecture/` (Core puro):** C# puro con `.asmdef` marcado con **`No Engine References`**. Subcarpetas estrictas: `Model/`, `Domain/`, `Operations/`, `Ports/{In,Processing,Out}/`.
-- **`Assets/_Project/Scripts/Infrastructure/` (Exterior Unity):** Adaptadores (`Adapters/{In,Processing,Out}/`), `Config/` y `Composition/GameBootstrapper.cs` (único Composition Root para Pure DI).
+- **`Assets/_Project/Scripts/Architecture/` (Core puro):** C# puro con `.asmdef` marcado con **`No Engine References`**. Subcarpetas: `Model/`, `Domain/`, `Operations/` y `Ports/` (organizados por funcionalidad: `Player/`, `Sheep/`, `Ufo/`, `Round/`, etc.).
+- **`Assets/_Project/Scripts/Infrastructure/` (Exterior Unity):** `Adapters/` (organizados por funcionalidad), `Config/` y `Composition/GameBootstrapper.cs` (único Composition Root para Pure DI).
 - **`Assets/_Project/Tests/EditMode/`:** Tests unitarios NUnit para `Model`, `Domain` y `Operations`.
 - Consultar [docs/agent/architecture.md](docs/agent/architecture.md) antes de crear carpetas, scripts, prefabs, `ScriptableObjects` o capas de físicas.
 
@@ -38,7 +38,7 @@ El asistente debe **interrumpir o avisar de forma proactiva e inmediata** ante c
 
 1. **Alerta 1: Ruptura de Arquitectura Hexagonal**
    - Salta si cualquier clase en `Architecture/` importa `UnityEngine`, `UnityEngine.AI`, `UnityEngine.InputSystem`, etc.
-   - Salta si una `Operation` aplica físicas (`AddForce`), reproduce audio o toca UI directamente en lugar de delegar en `Ports/Out/`.
+   - Salta si una `Operation` aplica físicas (`AddForce`), reproduce audio o toca UI directamente en lugar de delegar en `Ports/`.
 
 2. **Alerta 2: Violación de Inversión de Dependencias (Pure DI)**
    - Salta si se introducen *Singletons* globales (`static Instance`), `FindObjectOfType` o si un adaptador instancia sus dependencias de negocio en lugar de recibirlas desde `GameBootstrapper`.

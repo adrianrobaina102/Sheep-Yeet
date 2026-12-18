@@ -8,21 +8,21 @@ La lógica de código vive en `Assets/_Project/Scripts/` siguiendo **Arquitectur
 ### 1.1 `Architecture/` (El Core)
 El corazón del juego. No sabe nada de `MonoBehaviour`, `Rigidbody`, `NavMesh`, `Input System`, UI ni audio de Unity (**prohibido** importar `UnityEngine` o librerías externas).
 - **Blindaje del compilador (`.asmdef`):** `Architecture/` y `Infrastructure/` tienen su propio *Assembly Definition*. El de `Architecture/` lleva marcada la opción **`No Engine References`** para impedir errores de dependencia en compilación.
-- Contiene **4 subcarpetas estrictas**:
+- Contiene **4 subcarpetas principales** (organizando `Operations/` y `Ports/` por funcionalidad, por ejemplo `Player/`, `Sheep/`, `Ufo/`, `Round/`, `Audio/`, `UI/`):
   - **`Model/`:** Objetos puros e inmutables (`record`, `readonly struct` y `enum`: `Sheep`, `SheepType`, `PlayerState`, `RoundState`, `UfoState`, `Score`, `ForceVector`, `TimerSeconds`). Cero lógica orquestadora.
   - **`Domain/`:** Reglas y servicios puros sobre `Model/` (combos de abducción, multiplicadores por distancia/rebote, reglas de peso e impulso, condiciones de fin de ronda).
-  - **`Operations/`:** Acciones del sistema bajo `IOperation<I, O>` (`AbductSheepOperation`, `LaunchSheepOperation`, `StartRoundOperation`, `TickRoundTimerOperation`, `HitPlayerByFarmerOperation`).
-  - **`Ports/`:** Interfaces atómicas divididas en subcarpetas espejo:
-    - `Ports/In/`: Entrada de datos (`IInputReader`, `IAbductionSensor`, `IRoundTrigger`).
-    - `Ports/Processing/`: Transformación o validación (`IForceCalculator`, `ISheepPayloadMapper`).
-    - `Ports/Out/`: Salida hacia el motor (`IPhysicsImpulseApplier`, `ISheepSpawner`, `IUfoBeamController`, `IAudioPlayer`, `IHudDisplay`).
+  - **`Operations/`:** Acciones del sistema bajo `IOperation<I, O>` agrupadas por funcionalidad (`Player/`, `Sheep/`, `Round/`, `Farmer/`).
+  - **`Ports/`:** Interfaces atómicas agrupadas por funcionalidad:
+    - `Ports/Player/`: `IInputReader`, `IPlayerMotor`
+    - `Ports/Sheep/`: `ISheepSpawner`, `IPhysicsImpulseApplier`
+    - `Ports/Ufo/`: `IAbductionSensor`, `IUfoBeamController`
+    - `Ports/Round/`: `IRoundTrigger`, `IHudDisplay`
+    - `Ports/Audio/`: `IAudioPlayer`
 
 ### 1.2 `Infrastructure/` (El Exterior — Unity)
 Todo lo que se comunica con Unity (físicas, colisiones, IA de navegación, UI, audio, entrada y configuración):
-- **`Adapters/In/`:** `UnityInputReader`, `UfoBeamTriggerAdapter`, `FarmerHitTriggerAdapter`.
-- **`Adapters/Processing/`:** `Vector3ForceMapper`.
-- **`Adapters/Out/`:** `RigidbodyImpulseApplier`, `NavMeshFarmerAdapter`, `DynamicPitchAudioPlayer`, `UnityHudDisplay`, `LowPolySheepSpawner`.
-- **`Config/`:** Clases envoltorio o enlaces a los `ScriptableObjects` de balanceo.
+- **`Adapters/`:** Implementaciones concretas agrupadas por funcionalidad (`Adapters/Player/`, `Adapters/Sheep/`, `Adapters/Ufo/`, `Adapters/Farmer/`, `Adapters/Audio/`, `Adapters/UI/`): `UnityInputReader`, `RigidbodyPlayerMotor`, `RigidbodyImpulseApplier`, `UfoBeamTriggerAdapter`, `NavMeshFarmerAdapter`, `DynamicPitchAudioPlayer`, `UnityHudDisplay`, `LowPolySheepSpawner`.
+- **`Config/`:** Clases envoltorio o `ScriptableObjects` de balanceo (`SO_*`).
 - **`Composition/`:** `GameBootstrapper.cs` (único punto de arranque e inyección manual de dependencias).
 
 ### 1.3 Árbol de Directorios
@@ -47,16 +47,10 @@ Assets/
 │   │   ├── Architecture/         # C# PURO (.asmdef con No Engine References)
 │   │   │   ├── Model/
 │   │   │   ├── Domain/
-│   │   │   ├── Operations/
-│   │   │   └── Ports/
-│   │   │       ├── In/
-│   │   │       ├── Processing/
-│   │   │       └── Out/
+│   │   │   ├── Operations/       # Por funcionalidad (Player/, Sheep/, Round/...)
+│   │   │   └── Ports/            # Por funcionalidad (Player/, Sheep/, Ufo/, UI/...)
 │   │   └── Infrastructure/       # Adaptadores Unity (.asmdef -> referencia Architecture)
-│   │       ├── Adapters/
-│   │       │   ├── In/
-│   │       │   ├── Processing/
-│   │       │   └── Out/
+│   │       ├── Adapters/         # Por funcionalidad (Player/, Sheep/, Ufo/, Farmer/...)
 │   │       ├── Config/
 │   │       └── Composition/      # GameBootstrapper.cs
 │   └── Tests/
