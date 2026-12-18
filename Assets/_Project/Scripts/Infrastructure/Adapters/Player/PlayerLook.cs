@@ -1,3 +1,4 @@
+using SheepYeet.Architecture.Model;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -10,12 +11,21 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private SO_PlayerLook config;
         private PlayerInputReader input;
+        private float sensitivity;
+        private bool invertY;
         private float pitch;
 
         public void Initialize(SO_PlayerLook config, PlayerInputReader input)
         {
             this.config = config;
             this.input = input;
+            sensitivity = config != null ? config.Sensitivity : 0.15f;
+        }
+
+        public void ApplySettings(UserSettings settings)
+        {
+            sensitivity = settings.Sensitivity;
+            invertY = settings.InvertY;
         }
 
         private void Start()
@@ -29,9 +39,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (config == null || input == null || playerBody == null || cameraTransform == null)
                 return;
 
-            Vector2 look = input.LookInput * config.Sensitivity;
+            Vector2 look = input.LookInput * sensitivity;
+            float yDelta = invertY ? look.y : -look.y;
 
-            pitch = Mathf.Clamp(pitch - look.y, config.MinPitch, config.MaxPitch);
+            pitch = Mathf.Clamp(pitch + yDelta, config.MinPitch, config.MaxPitch);
             cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             playerBody.Rotate(Vector3.up * look.x);
         }

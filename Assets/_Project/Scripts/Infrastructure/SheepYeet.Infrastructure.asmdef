@@ -3,7 +3,8 @@
     "rootNamespace": "SheepYeet.Infrastructure",
     "references": [
         "SheepYeet.Architecture",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

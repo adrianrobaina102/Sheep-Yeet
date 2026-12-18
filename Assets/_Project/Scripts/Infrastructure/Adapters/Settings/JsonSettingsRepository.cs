@@ -1,0 +1,50 @@
+using System;
+using System.IO;
+using SheepYeet.Architecture.Model;
+using SheepYeet.Architecture.Ports.Settings;
+using UnityEngine;
+
+namespace SheepYeet.Infrastructure.Adapters.Settings
+{
+    public sealed class JsonSettingsRepository : ISettingsRepository
+    {
+        private readonly string filePath;
+
+        public JsonSettingsRepository(string fileName = "settings.json")
+        {
+            filePath = Path.Combine(Application.persistentDataPath, fileName);
+        }
+
+        public UserSettings? Load()
+        {
+            if (!File.Exists(filePath))
+                return null;
+
+            string json = File.ReadAllText(filePath);
+            if (string.IsNullOrWhiteSpace(json))
+                return null;
+
+            SettingsDto dto = JsonUtility.FromJson<SettingsDto>(json);
+            return new UserSettings(dto.sensitivity, dto.invertY);
+        }
+
+        public void Save(UserSettings settings)
+        {
+            SettingsDto dto = new SettingsDto
+            {
+                sensitivity = settings.Sensitivity,
+                invertY = settings.InvertY
+            };
+
+            string json = JsonUtility.ToJson(dto, true);
+            File.WriteAllText(filePath, json);
+        }
+
+        [Serializable]
+        private struct SettingsDto
+        {
+            public float sensitivity;
+            public bool invertY;
+        }
+    }
+}
