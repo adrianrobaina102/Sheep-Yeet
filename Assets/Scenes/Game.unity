@@ -562,6 +562,7 @@ GameObject:
   - component: {fileID: 876410216}
   - component: {fileID: 876410215}
   - component: {fileID: 876410214}
+  - component: {fileID: 876410218}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -679,9 +680,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Composition.PlayerSetup
   playerConfig: {fileID: 11400000, guid: a48490fedfcd6504fb9d506355a9cb6a, type: 2}
+  lookConfig: {fileID: 11400000, guid: 819b6dda22ebbed4c8dda1d1e151c53b, type: 2}
   playerInput: {fileID: 876410217}
   playerMovement: {fileID: 876410215}
   playerJump: {fileID: 876410214}
+  playerLook: {fileID: 876410218}
 --- !u!114 &876410214
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -751,6 +754,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Player.PlayerInputReader
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &876410218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876410208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f277d6b9d49f6b469c74f22cad2d625, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Player.PlayerLook
+  playerBody: {fileID: 876410212}
+  cameraTransform: {fileID: 330585546}
 --- !u!1 &2067817721
 GameObject:
   m_ObjectHideFlags: 0
