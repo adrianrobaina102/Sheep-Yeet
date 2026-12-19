@@ -9,8 +9,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     {
         private const string WalkAnimation = "walk_forward";
         private const string RunAnimation = "run_forward";
-        private const string IdleAnimation = "sit_to_stand";
-        private const float IdleChance = 0.35f;
+        private const string IdleAnimation = "idle";
+        private const float IdleChance = 0.25f;
+        private const float FleeExitMultiplier = 1.8f;
 
         [SerializeField] private SO_SheepConfig config;
         [SerializeField] private Animator animator;
@@ -22,6 +23,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private Vector3 wanderDirection;
         private float wanderTimer;
         private string currentAnimation;
+        private bool isFleeing;
 
         private void Awake()
         {
@@ -33,24 +35,40 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             if (!CanMoveOnGround())
             {
-                PlayAnimation(IdleAnimation);
+                isFleeing = false;
+                if (rb.useGravity)
+                {
+                    rb.constraints = RigidbodyConstraints.None;
+                    PlayAnimation(IdleAnimation);
+                }
+                SetAnimatorPaused(!rb.useGravity);
                 return;
             }
 
+            rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+            SetAnimatorPaused(false);
+
             if (TryGetFleeDirection(out Vector3 fleeDirection))
             {
+                isFleeing = true;
                 MoveTowards(fleeDirection, config.FleeSpeed, RunAnimation);
                 return;
             }
 
+            isFleeing = false;
             UpdateWander();
         }
 
         private void InitializeComponents()
         {
             rb = GetComponent<Rigidbody>();
+            rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
+
+            if (animator != null)
+                animator.applyRootMotion = false;
         }
 
         private bool CanMoveOnGround()
@@ -62,9 +80,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private bool TryGetFleeDirection(out Vector3 direction)
         {
+            float checkRadius = isFleeing ? config.FleeRadius * FleeExitMultiplier : config.FleeRadius;
             int hitCount = Physics.OverlapSphereNonAlloc(
                 transform.position,
-                config.FleeRadius,
+                checkRadius,
                 playerHits,
                 config.PlayerLayer,
                 QueryTriggerInteraction.Ignore);
@@ -88,9 +107,21 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 PickNextWanderState();
 
             if (wanderDirection.sqrMagnitude > 0.001f)
+            {
                 MoveTowards(wanderDirection, config.WalkSpeed, WalkAnimation);
-            else
-                PlayAnimation(IdleAnimation);
+                return;
+            }
+
+            RecoverUpright();
+            PlayAnimation(IdleAnimation);
+        }
+
+        private void RecoverUpright()
+        {
+            Vector3 flatForward = transform.forward;
+            flatForward.y = 0f;
+            if (flatForward.sqrMagnitude > 0.001f)
+                RotateTowards(flatForward.normalized);
         }
 
         private void PickNextWanderState()
@@ -133,6 +164,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
             currentAnimation = animationName;
             animator.Play(animationName);
+        }
+
+        private void SetAnimatorPaused(bool paused)
+        {
+            if (animator != null)
+                animator.speed = paused ? 0f : 1f;
         }
 
         private void OnDrawGizmosSelected()
