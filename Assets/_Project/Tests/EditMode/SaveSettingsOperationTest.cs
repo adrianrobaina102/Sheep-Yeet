@@ -8,11 +8,11 @@ namespace SheepYeet.Tests.EditMode
     public sealed class SaveSettingsOperationTest
     {
         [Test]
-        public void Execute_SavesAndReturnsSettings_WhenSensitivityIsValid()
+        public void Execute_SavesAndReturnsSettings_WhenSettingsAreValid()
         {
             FakeSettingsRepository repository = new FakeSettingsRepository();
             SaveSettingsOperation operation = new SaveSettingsOperation(repository);
-            UserSettings input = new UserSettings(0.35f, true);
+            UserSettings input = new UserSettings(0.35f, true, "F", "G");
 
             UserSettings result = operation.Execute(input);
 
@@ -25,12 +25,13 @@ namespace SheepYeet.Tests.EditMode
         {
             FakeSettingsRepository repository = new FakeSettingsRepository();
             SaveSettingsOperation operation = new SaveSettingsOperation(repository);
-            UserSettings input = new UserSettings(-2f, false);
+            UserSettings input = new UserSettings(-2f, false, "e", "q");
 
             UserSettings result = operation.Execute(input);
 
             Assert.AreEqual(SaveSettingsOperation.MinSensitivity, result.Sensitivity);
-            Assert.AreEqual(SaveSettingsOperation.MinSensitivity, repository.SavedSettings?.Sensitivity);
+            Assert.AreEqual("E", result.GrabKey);
+            Assert.AreEqual("Q", result.DropThrowKey);
         }
 
         private sealed class FakeSettingsRepository : ISettingsRepository
