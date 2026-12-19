@@ -24,5 +24,5 @@ Todos los paquetes externos están aislados en `Assets/ThirdParty/` y **no se mo
 
 ## 3. Notas de Limpieza y Render Pipeline
 - El proyecto utiliza **Universal Render Pipeline (URP)**.
-- Al trabajar con los paquetes de `Assets/ThirdParty/`, evitar arrastrar por error prefabs o materiales de las carpetas `Built-In` / `HDRP` (`Material_Standard`, `Material_HDRP`, `Prefabs_Standard`, `Prefabs_HDRP`, `Built-In/`, `HDRP/`).
+- Se han eliminado las variantes `Built-In` / `Standard` y `HDRP` de `Assets/ThirdParty/` para dejar únicamente las versiones compatibles con URP.
 - Se ha eliminado la carpeta de ejemplo `Assets/TutorialInfo/` y `Assets/Readme.asset` del template inicial de Unity.
