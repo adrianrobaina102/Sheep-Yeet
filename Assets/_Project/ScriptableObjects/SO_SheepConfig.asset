@@ -15,11 +15,11 @@ MonoBehaviour:
   type: 0
   mass: 1.5
   basePoints: 100
-  walkSpeed: 1.5
+  walkSpeed: 2
   fleeSpeed: 3.8
   fleeRadius: 3.5
   turnSpeed: 8
-  wanderInterval: 3
+  wanderInterval: 5
   playerLayer:
     serializedVersion: 2
     m_Bits: 256
