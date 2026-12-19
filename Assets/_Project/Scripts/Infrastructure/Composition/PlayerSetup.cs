@@ -47,11 +47,12 @@ namespace SheepYeet.Infrastructure.Composition
             UserSettings defaults = new UserSettings(lookConfig.Sensitivity, false);
             UserSettings currentSettings = loadSettings.Execute(defaults);
             playerLook.ApplySettings(currentSettings);
+            playerInput.ApplyKeyBindings(currentSettings);
 
             if (settingsMenu != null)
             {
                 settingsMenu.Initialize(currentSettings, defaults, saveSettings);
-                settingsMenu.OnSettingsChanged += playerLook.ApplySettings;
+                settingsMenu.OnSettingsChanged += OnSettingsChanged;
                 settingsMenu.OnMenuToggled += OnSettingsMenuToggled;
             }
         }
@@ -60,7 +61,7 @@ namespace SheepYeet.Infrastructure.Composition
         {
             if (settingsMenu != null)
             {
-                settingsMenu.OnSettingsChanged -= playerLook.ApplySettings;
+                settingsMenu.OnSettingsChanged -= OnSettingsChanged;
                 settingsMenu.OnMenuToggled -= OnSettingsMenuToggled;
             }
 
@@ -69,6 +70,12 @@ namespace SheepYeet.Infrastructure.Composition
                 playerGrab.OnChargeChanged -= throwChargeUI.ShowCharge;
                 playerGrab.OnChargeEnded -= throwChargeUI.Hide;
             }
+        }
+
+        private void OnSettingsChanged(UserSettings settings)
+        {
+            playerLook.ApplySettings(settings);
+            playerInput.ApplyKeyBindings(settings);
         }
 
         private void OnSettingsMenuToggled(bool isOpen)

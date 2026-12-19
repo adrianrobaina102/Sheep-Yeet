@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using SheepYeet.Architecture.Model;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,12 +14,13 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private InputAction moveAction;
         private InputAction lookAction;
         private InputAction jumpAction;
-        private InputAction interactAction;
+        private Key grabKey = Key.E;
+        private Key dropThrowKey = Key.Q;
         private bool jumpQueued;
 
         public Vector2 MoveInput => moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 LookInput => lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
-        public bool IsDropThrowHeld => Keyboard.current != null && Keyboard.current.qKey.isPressed;
+        public bool IsDropThrowHeld => Keyboard.current != null && Keyboard.current[dropThrowKey].isPressed;
 
         private void Awake()
         {
@@ -28,7 +31,6 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             moveAction = RegisterAction(playerMap, "Move");
             lookAction = RegisterAction(playerMap, "Look");
             jumpAction = RegisterAction(playerMap, "Jump");
-            interactAction = RegisterAction(playerMap, "Interact");
         }
 
         private void OnEnable()
@@ -45,6 +47,12 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             SetActionsEnabled(false);
         }
 
+        public void ApplyKeyBindings(UserSettings settings)
+        {
+            grabKey = ParseKey(settings.GrabKey, Key.E);
+            dropThrowKey = ParseKey(settings.DropThrowKey, Key.Q);
+        }
+
         public bool ConsumeJumpPressed()
         {
             if (!jumpQueued)
@@ -56,12 +64,17 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         public bool ConsumeInteractPressed()
         {
-            return interactAction != null && interactAction.WasPressedThisFrame();
+            return Keyboard.current != null && Keyboard.current[grabKey].wasPressedThisFrame;
         }
 
         public bool ConsumeDropThrowReleased()
         {
-            return Keyboard.current != null && Keyboard.current.qKey.wasReleasedThisFrame;
+            return Keyboard.current != null && Keyboard.current[dropThrowKey].wasReleasedThisFrame;
+        }
+
+        private static Key ParseKey(string keyName, Key fallback)
+        {
+            return Enum.TryParse(keyName, true, out Key parsed) && parsed != Key.None ? parsed : fallback;
         }
 
         private InputAction RegisterAction(InputActionMap map, string actionName)
