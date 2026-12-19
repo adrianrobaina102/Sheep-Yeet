@@ -1,6 +1,7 @@
 using SheepYeet.Architecture.Model;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
+using SheepModel = SheepYeet.Architecture.Model.Sheep;
 
 namespace SheepYeet.Infrastructure.Adapters.Sheep
 {
@@ -11,7 +12,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private Rigidbody rb;
 
-        public Sheep Model { get; private set; }
+        public SheepModel Model { get; private set; }
 
         private void Awake()
         {
@@ -21,11 +22,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (config != null)
             {
                 rb.mass = config.Mass;
-                Model = new Sheep(GetInstanceID(), config.Type, config.BasePoints);
+                Model = new SheepModel(GetInstanceID(), config.Type, config.BasePoints);
             }
             else
             {
-                Model = new Sheep(GetInstanceID(), SheepType.Normal, 100);
+                Model = new SheepModel(GetInstanceID(), SheepType.Normal, 100);
             }
         }
 
