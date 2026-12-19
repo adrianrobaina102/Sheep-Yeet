@@ -40,27 +40,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             this.defaultSettings = defaultSettings;
             this.saveOperation = saveOperation;
 
-            if (sensitivitySlider != null)
-            {
-                sensitivitySlider.SetValueWithoutNotify(initialSettings.Sensitivity);
-                sensitivitySlider.onValueChanged.AddListener(OnSensitivityChanged);
-            }
-
-            if (invertYToggle != null)
-            {
-                invertYToggle.SetIsOnWithoutNotify(initialSettings.InvertY);
-                invertYToggle.onValueChanged.AddListener(OnInvertYChanged);
-            }
-
-            if (resetButton != null)
-                resetButton.onClick.AddListener(OnResetClicked);
-
-            if (grabKeyButton != null)
-                grabKeyButton.onClick.AddListener(OnGrabKeyClicked);
-
-            if (dropThrowKeyButton != null)
-                dropThrowKeyButton.onClick.AddListener(OnDropThrowKeyClicked);
-
+            BindUIEvents();
             RefreshUI(initialSettings);
             SetMenuOpen(false);
         }
@@ -81,6 +61,29 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         }
 
         private void OnDestroy()
+        {
+            UnbindUIEvents();
+        }
+
+        private void BindUIEvents()
+        {
+            if (sensitivitySlider != null)
+                sensitivitySlider.onValueChanged.AddListener(OnSensitivityChanged);
+
+            if (invertYToggle != null)
+                invertYToggle.onValueChanged.AddListener(OnInvertYChanged);
+
+            if (resetButton != null)
+                resetButton.onClick.AddListener(OnResetClicked);
+
+            if (grabKeyButton != null)
+                grabKeyButton.onClick.AddListener(OnGrabKeyClicked);
+
+            if (dropThrowKeyButton != null)
+                dropThrowKeyButton.onClick.AddListener(OnDropThrowKeyClicked);
+        }
+
+        private void UnbindUIEvents()
         {
             if (sensitivitySlider != null)
                 sensitivitySlider.onValueChanged.RemoveListener(OnSensitivityChanged);

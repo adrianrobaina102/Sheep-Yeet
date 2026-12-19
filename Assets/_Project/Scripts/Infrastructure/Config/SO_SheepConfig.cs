@@ -1,0 +1,34 @@
+using SheepYeet.Architecture.Model;
+using UnityEngine;
+
+namespace SheepYeet.Infrastructure.Config
+{
+    [CreateAssetMenu(fileName = "SO_SheepConfig", menuName = "Sheep Yeet/Config/Sheep")]
+    public sealed class SO_SheepConfig : ScriptableObject
+    {
+        [Header("Identity")]
+        [SerializeField] private SheepType type = SheepType.Normal;
+        [SerializeField, Min(0.1f)] private float mass = 1.5f;
+        [SerializeField, Min(0)] private int basePoints = 100;
+
+        [Header("Movement & Flee")]
+        [SerializeField, Min(0f)] private float walkSpeed = 1.5f;
+        [SerializeField, Min(0f)] private float fleeSpeed = 3.8f;
+        [SerializeField, Min(0.5f)] private float fleeRadius = 3.5f;
+        [SerializeField, Min(0f)] private float turnSpeed = 8f;
+        [SerializeField, Min(0.5f)] private float wanderInterval = 3f;
+        [SerializeField] private LayerMask playerLayer;
+        [SerializeField] private LayerMask groundLayer;
+
+        public SheepType Type => type;
+        public float Mass => mass;
+        public int BasePoints => basePoints;
+        public float WalkSpeed => walkSpeed;
+        public float FleeSpeed => fleeSpeed;
+        public float FleeRadius => fleeRadius;
+        public float TurnSpeed => turnSpeed;
+        public float WanderInterval => wanderInterval;
+        public LayerMask PlayerLayer => playerLayer;
+        public LayerMask GroundLayer => groundLayer;
+    }
+}

@@ -1,3 +1,4 @@
+using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -31,16 +32,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (config == null || input == null)
                 return;
 
-            if (!input.ConsumeJumpPressed() || !IsGrounded())
+            if (!input.ConsumeJumpPressed() || !GroundChecker.IsGrounded(groundCheck, transform, groundCheckRadius, groundLayer))
                 return;
 
             rb.AddForce(Vector3.up * config.JumpForce, ForceMode.Impulse);
-        }
-
-        private bool IsGrounded()
-        {
-            Vector3 origin = groundCheck != null ? groundCheck.position : transform.position;
-            return Physics.CheckSphere(origin, groundCheckRadius, groundLayer, QueryTriggerInteraction.Ignore);
         }
     }
 }

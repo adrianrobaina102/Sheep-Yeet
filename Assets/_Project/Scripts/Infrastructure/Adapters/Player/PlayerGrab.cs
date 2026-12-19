@@ -50,6 +50,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
             }
 
+            HandleHeldObject();
+        }
+
+        private void HandleHeldObject()
+        {
             if (input.ConsumeInteractPressed())
             {
                 CancelCharge();
@@ -57,6 +62,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
             }
 
+            HandleThrowCharge();
+        }
+
+        private void HandleThrowCharge()
+        {
             if (input.IsDropThrowHeld)
             {
                 isCharging = true;
