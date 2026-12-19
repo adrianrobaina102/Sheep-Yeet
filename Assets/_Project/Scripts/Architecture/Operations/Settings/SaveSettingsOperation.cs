@@ -18,8 +18,14 @@ namespace SheepYeet.Architecture.Operations.Settings
         public UserSettings Execute(UserSettings settings)
         {
             float clampedSensitivity = Math.Max(MinSensitivity, settings.Sensitivity);
-            UserSettings sanitized = new UserSettings(clampedSensitivity, settings.InvertY);
+            string grabKey = string.IsNullOrWhiteSpace(settings.GrabKey)
+                ? UserSettings.DefaultGrabKey
+                : settings.GrabKey.Trim().ToUpperInvariant();
+            string dropThrowKey = string.IsNullOrWhiteSpace(settings.DropThrowKey)
+                ? UserSettings.DefaultDropThrowKey
+                : settings.DropThrowKey.Trim().ToUpperInvariant();
 
+            UserSettings sanitized = new UserSettings(clampedSensitivity, settings.InvertY, grabKey, dropThrowKey);
             repository.Save(sanitized);
             return sanitized;
         }

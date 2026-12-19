@@ -14,7 +14,15 @@ namespace SheepYeet.Architecture.Operations.Settings
 
         public UserSettings Execute(UserSettings defaults)
         {
-            return repository.Load() ?? defaults;
+            UserSettings? loaded = repository.Load();
+            if (!loaded.HasValue)
+                return defaults;
+
+            UserSettings value = loaded.Value;
+            string grabKey = string.IsNullOrWhiteSpace(value.GrabKey) ? defaults.GrabKey : value.GrabKey;
+            string dropThrowKey = string.IsNullOrWhiteSpace(value.DropThrowKey) ? defaults.DropThrowKey : value.DropThrowKey;
+
+            return new UserSettings(value.Sensitivity, value.InvertY, grabKey, dropThrowKey);
         }
     }
 }
