@@ -10,7 +10,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private InputAction moveAction;
         private InputAction lookAction;
         private InputAction jumpAction;
+        private InputAction interactAction;
         private bool jumpQueued;
+        private bool interactQueued;
 
         public Vector2 MoveInput => moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 LookInput => lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
@@ -24,28 +26,33 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             moveAction = playerMap.FindAction("Move", true);
             lookAction = playerMap.FindAction("Look", true);
             jumpAction = playerMap.FindAction("Jump", true);
+            interactAction = playerMap.FindAction("Interact", true);
         }
 
         private void OnEnable()
         {
-            if (moveAction == null || lookAction == null || jumpAction == null)
+            if (moveAction == null || lookAction == null || jumpAction == null || interactAction == null)
                 return;
 
             moveAction.Enable();
             lookAction.Enable();
             jumpAction.Enable();
+            interactAction.Enable();
             jumpAction.performed += OnJumpPerformed;
+            interactAction.started += OnInteractStarted;
         }
 
         private void OnDisable()
         {
-            if (moveAction == null || lookAction == null || jumpAction == null)
+            if (moveAction == null || lookAction == null || jumpAction == null || interactAction == null)
                 return;
 
             jumpAction.performed -= OnJumpPerformed;
+            interactAction.started -= OnInteractStarted;
             moveAction.Disable();
             lookAction.Disable();
             jumpAction.Disable();
+            interactAction.Disable();
         }
 
         public bool ConsumeJumpPressed()
@@ -57,9 +64,23 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             return true;
         }
 
+        public bool ConsumeInteractPressed()
+        {
+            if (!interactQueued)
+                return false;
+
+            interactQueued = false;
+            return true;
+        }
+
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
             jumpQueued = true;
+        }
+
+        private void OnInteractStarted(InputAction.CallbackContext context)
+        {
+            interactQueued = true;
         }
     }
 }
