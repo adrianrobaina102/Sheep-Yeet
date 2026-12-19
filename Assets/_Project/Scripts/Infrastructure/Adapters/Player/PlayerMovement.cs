@@ -14,7 +14,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
-            rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
         }
 
         public void Initialize(SO_PlayerMovement config, PlayerInputReader input)

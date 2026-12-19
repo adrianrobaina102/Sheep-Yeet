@@ -22,13 +22,23 @@ namespace SheepYeet.Infrastructure.Composition
         [Header("Settings")]
         [SerializeField] private SettingsMenuUI settingsMenu;
 
+        [Header("HUD")]
+        [SerializeField] private ThrowChargeUI throwChargeUI;
+
         private void Awake()
         {
             playerMovement.Initialize(playerConfig, playerInput);
             playerJump.Initialize(playerConfig, playerInput);
             playerLook.Initialize(lookConfig, playerInput);
             if (playerGrab != null)
+            {
                 playerGrab.Initialize(grabConfig, playerInput);
+                if (throwChargeUI != null)
+                {
+                    playerGrab.OnChargeChanged += throwChargeUI.ShowCharge;
+                    playerGrab.OnChargeEnded += throwChargeUI.Hide;
+                }
+            }
 
             JsonSettingsRepository repository = new JsonSettingsRepository();
             LoadSettingsOperation loadSettings = new LoadSettingsOperation(repository);
@@ -53,11 +63,19 @@ namespace SheepYeet.Infrastructure.Composition
                 settingsMenu.OnSettingsChanged -= playerLook.ApplySettings;
                 settingsMenu.OnMenuToggled -= OnSettingsMenuToggled;
             }
+
+            if (playerGrab != null && throwChargeUI != null)
+            {
+                playerGrab.OnChargeChanged -= throwChargeUI.ShowCharge;
+                playerGrab.OnChargeEnded -= throwChargeUI.Hide;
+            }
         }
 
         private void OnSettingsMenuToggled(bool isOpen)
         {
             playerLook.enabled = !isOpen;
+            if (playerGrab != null)
+                playerGrab.enabled = !isOpen;
         }
     }
 }
