@@ -22,6 +22,12 @@ Actúa como un compañero de equipo experto en Ingeniería del Software en C# / 
 - **PROHIBIDO** meter armas de fuego o mecánicas de disparo/retroceso (el núcleo es empujar, golpear y lanzar ovejas con físicas).
 - **SIN multijugador online (*netcode*):** Demasiado costoso para el alcance del proyecto; si en el futuro se añade pique entre dos jugadores, será únicamente **multijugador local de sofá** con cámara compartida (Input System local).
 
+### Estándares Exigentes de Clean Code, Refactorización y Patrones
+- **Métodos cortos y atómicos:** Cada función hace una única cosa (objetivo: ≤ 15–20 líneas). Usar *early returns* para evitar anidación profunda (`if` dentro de `if`).
+- **Zero Duplication (DRY):** Extraer de inmediato cualquier lógica repetida entre clases a un helper o servicio compartido (ej. `GroundChecker`), nunca copiar y pegar bloques.
+- **Patrones de Diseño con criterio:** Aplicar *Repository* (persistencia), *Observer / Events* (desacoplar UI de gameplay), *Strategy / State* (comportamientos por `SheepType` o estados de IA) y *Pure DI* (Composition Root) siempre que reduzcan acoplamiento.
+- **Refactorización continua:** Antes de cerrar una clase, revisar `Update()`, `FixedUpdate()` y `Awake()` para dividir bloques largos en métodos privados descriptivos (`Handle...`, `Bind...`, `Apply...`).
+
 ---
 
 ## 2. Resumen de Arquitectura (Hexagonal + Pure DI)
