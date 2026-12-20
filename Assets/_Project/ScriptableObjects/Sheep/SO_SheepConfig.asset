@@ -26,3 +26,11 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  bleatClips:
+  - {fileID: 8300000, guid: 4c098b3c63310064080ffd3265dd16da, type: 3}
+  - {fileID: 8300000, guid: 7ad623af03aa83b46bf333f14dcd5d12, type: 3}
+  - {fileID: 8300000, guid: 691a0726a82ea9844b6e6358f64941c8, type: 3}
+  - {fileID: 8300000, guid: 033df03c65c30024eb51af760ee1d8e1, type: 3}
+  minBleatInterval: 30
+  maxBleatInterval: 120
+  pitchVariation: 0.1

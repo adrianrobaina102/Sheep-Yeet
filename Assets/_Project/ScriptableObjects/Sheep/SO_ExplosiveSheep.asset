@@ -26,10 +26,21 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
-  explosionForce: 20
-  explosionRadius: 5
-  upwardModifier: 1.2
-  minImpactSpeed: 5
+  bleatClips:
+  - {fileID: 8300000, guid: 4c098b3c63310064080ffd3265dd16da, type: 3}
+  - {fileID: 8300000, guid: 7ad623af03aa83b46bf333f14dcd5d12, type: 3}
+  - {fileID: 8300000, guid: 691a0726a82ea9844b6e6358f64941c8, type: 3}
+  - {fileID: 8300000, guid: 033df03c65c30024eb51af760ee1d8e1, type: 3}
+  minBleatInterval: 30
+  maxBleatInterval: 120
+  pitchVariation: 0.1
+  explosionForce: 30
+  explosionRadius: 9
+  upwardModifier: 2.5
+  minImpactSpeed: 2.5
   affectedLayers:
     serializedVersion: 2
     m_Bits: 128
+  explosionVfxPrefab: {fileID: 2433282508537954060, guid: 3ef3ae421f71c5c4e97fe12dc2fc6312, type: 3}
+  explosionSfx: {fileID: 8300000, guid: ea198356b437f6f4ca877eb457257e6c, type: 3}
+  vfxLifetime: 5
