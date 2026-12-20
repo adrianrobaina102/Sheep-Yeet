@@ -39,7 +39,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (config == null || input == null || playerBody == null || cameraTransform == null)
                 return;
 
-            Vector2 look = input.LookInput * sensitivity;
+            float deviceScale = input.IsLookFromGamepad ? config.GamepadLookSpeed * Time.deltaTime : 1f;
+            Vector2 look = input.LookInput * (sensitivity * deviceScale);
             float yDelta = invertY ? look.y : -look.y;
 
             pitch = Mathf.Clamp(pitch + yDelta, config.MinPitch, config.MaxPitch);

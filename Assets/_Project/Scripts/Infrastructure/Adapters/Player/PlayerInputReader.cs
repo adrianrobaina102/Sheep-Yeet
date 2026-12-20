@@ -20,7 +20,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         public Vector2 MoveInput => moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 LookInput => lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
-        public bool IsDropThrowHeld => Keyboard.current != null && Keyboard.current[dropThrowKey].isPressed;
+        public bool IsLookFromGamepad => lookAction != null && lookAction.activeControl?.device is Gamepad;
+        public bool IsDropThrowHeld => IsKeyHeld(dropThrowKey) || IsGamepadDropThrowHeld();
 
         private void Awake()
         {
@@ -64,13 +65,26 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         public bool ConsumeInteractPressed()
         {
-            return Keyboard.current != null && Keyboard.current[grabKey].wasPressedThisFrame;
+            return WasKeyPressed(grabKey) || WasGamepadInteractPressed();
         }
 
         public bool ConsumeDropThrowReleased()
         {
-            return Keyboard.current != null && Keyboard.current[dropThrowKey].wasReleasedThisFrame;
+            return WasKeyReleased(dropThrowKey) || WasGamepadDropThrowReleased();
         }
+
+        private static bool IsKeyHeld(Key key) => Keyboard.current != null && Keyboard.current[key].isPressed;
+
+        private static bool WasKeyPressed(Key key) => Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+
+        private static bool WasKeyReleased(Key key) => Keyboard.current != null && Keyboard.current[key].wasReleasedThisFrame;
+
+        // Fixed Xbox gamepad bindings (rebinding applies to keyboard only for now)
+        private static bool WasGamepadInteractPressed() => Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame;
+
+        private static bool IsGamepadDropThrowHeld() => Gamepad.current != null && Gamepad.current.rightTrigger.isPressed;
+
+        private static bool WasGamepadDropThrowReleased() => Gamepad.current != null && Gamepad.current.rightTrigger.wasReleasedThisFrame;
 
         private static Key ParseKey(string keyName, Key fallback)
         {
