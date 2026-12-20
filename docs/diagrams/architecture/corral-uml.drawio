@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" modified="2026-12-20T17:30:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="corral-uml" name="Corral Architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Infrastructure Container -->
+        <mxCell id="infra_box" value="Infrastructure (Unity Adapters &amp; Composition)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fillOpacity=35;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="1100" height="360" as="geometry" />
+        </mxCell>
+
+        <mxCell id="game_bootstrapper" value="&lt;b&gt;GameBootstrapper&lt;/b&gt; &lt;i&gt;(Composition Root)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- corralZone : CorralZone&lt;br&gt;- scoreUI : ScoreUI&lt;br&gt;- deliverOperation : DeliverSheepOperation&lt;hr&gt;- Awake() : void&lt;br&gt;- OnEnable() / OnDisable() : void&lt;br&gt;- HandleScoreChanged(ScoreState) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="40" y="55" width="300" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="corral_zone" value="&lt;b&gt;CorralZone&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- sheepLayer : LayerMask&lt;br&gt;- deliveredLayer : int&lt;br&gt;- deliverOperation : DeliverSheepOperation&lt;hr&gt;+ Initialize(DeliverSheepOperation) : void&lt;br&gt;- OnTriggerEnter(Collider) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="400" y="55" width="290" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="score_ui" value="&lt;b&gt;ScoreUI&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- scoreText : TMP_Text&lt;br&gt;- scoreFormat : string&lt;hr&gt;+ UpdateScore(ScoreState) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="760" y="55" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sheep_object_ref" value="&lt;b&gt;SheepObject&lt;/b&gt; &lt;i&gt;(ya existente)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Model : Sheep&lt;hr&gt;+ MarkDelivered() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="425" y="245" width="240" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Architecture Container -->
+        <mxCell id="arch_box" value="Architecture (Pure C# - No Engine References)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;fillOpacity=35;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="1100" height="290" as="geometry" />
+        </mxCell>
+
+        <mxCell id="deliver_op" value="&lt;b&gt;DeliverSheepOperation&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ CurrentScore : ScoreState&lt;br&gt;+ event OnScoreChanged : Action&amp;lt;ScoreState&amp;gt;&lt;hr&gt;+ Execute(Sheep) : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="380" y="65" width="330" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="score_state" value="&lt;b&gt;ScoreState&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ TotalScore : int&lt;br&gt;+ DeliveredCount : int&lt;hr&gt;+ AddSheep(int points) : ScoreState" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="790" y="65" width="240" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sheep_model_ref" value="&lt;b&gt;Sheep&lt;/b&gt; &lt;i&gt;(ya existente)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Id : int&lt;br&gt;+ Type : SheepType&lt;br&gt;+ BasePoints : int&lt;br&gt;+ IsDelivered : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="70" y="65" width="230" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="Initialize(op)" style="endArrow=open;endFill=0;html=1;strokeColor=#6c8ebf;" edge="1" parent="1" source="game_bootstrapper" target="corral_zone">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="updates" style="endArrow=open;endFill=0;html=1;strokeColor=#6c8ebf;dashed=1;" edge="1" parent="1" source="game_bootstrapper" target="score_ui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="60" />
+              <mxPoint x="930" y="60" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="creates &amp; subscribes" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="game_bootstrapper" target="deliver_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="MarkDelivered()" style="endArrow=open;endFill=0;html=1;strokeColor=#666666;" edge="1" parent="1" source="corral_zone" target="sheep_object_ref">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Execute(sheep.Model)" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="corral_zone" target="deliver_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="reads" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="deliver_op" target="sheep_model_ref">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="updates" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="deliver_op" target="score_state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
