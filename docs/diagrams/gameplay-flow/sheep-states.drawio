@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net" modified="2026-12-20T18:05:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="sheep-states" name="Sheep State Machine">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="ground_group" value="En el suelo (Libre)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fillOpacity=30;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="440" height="170" as="geometry" />
+        </mxCell>
+
+        <mxCell id="wander" value="&lt;b&gt;Idle&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Quieta / Deambular)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="ground_group">
+          <mxGeometry x="30" y="55" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="flee" value="&lt;b&gt;Flee&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Huir)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="ground_group">
+          <mxGeometry x="270" y="55" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="held" value="&lt;b&gt;Held&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Cogida y molesta: patalea, bala y cuenta tiempo)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="640" y="85" width="230" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="airborne" value="&lt;b&gt;Airborne&lt;/b&gt;&lt;br&gt;&lt;i&gt;(En el aire)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="680" y="290" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="stunned" value="&lt;b&gt;Stunned&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Aturdida)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="340" y="340" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="delivered" value="&lt;b&gt;Delivered&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Entregada en el corral)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="180" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="s1" value="Jugador cerca" style="endArrow=classic;html=1;strokeColor=#d6b656;" edge="1" parent="ground_group" source="wander" target="flee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="Jugador lejos" style="endArrow=classic;html=1;strokeColor=#6c8ebf;" edge="1" parent="ground_group" source="flee" target="wander">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_grab" value="Jugador la coge (balido)" style="endArrow=classic;html=1;strokeColor=#b85450;" edge="1" parent="1" source="ground_group" target="held">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_escape" value="Se agota MaxHoldDuration (escapa)" style="endArrow=classic;html=1;strokeColor=#d79b00;dashed=1;" edge="1" parent="1" source="held" target="ground_group">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="570" y="40" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_throw" value="La suelta / lanza" style="endArrow=classic;html=1;strokeColor=#9673a6;" edge="1" parent="1" source="held" target="airborne">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fly" value="Explosión / caída" style="endArrow=classic;html=1;strokeColor=#9673a6;" edge="1" parent="1" source="ground_group" target="airborne">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_land" value="Aterriza" style="endArrow=classic;html=1;strokeColor=#d79b00;" edge="1" parent="1" source="airborne" target="stunned">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_blast" value="Onda expansiva" style="endArrow=classic;html=1;strokeColor=#d79b00;" edge="1" parent="1" source="ground_group" target="stunned">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_recover" value="Fin aturdimiento" style="endArrow=classic;html=1;strokeColor=#6c8ebf;" edge="1" parent="1" source="stunned" target="ground_group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_corral" value="Entra al corral" style="endArrow=classic;html=1;strokeColor=#82b366;" edge="1" parent="1" source="ground_group" target="delivered">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_corral2" value="Fin aturdimiento en corral" style="endArrow=classic;html=1;strokeColor=#82b366;" edge="1" parent="1" source="stunned" target="delivered">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -11,8 +11,8 @@
         </mxCell>
 
         <!-- Configs -->
-        <mxCell id="so_sheep" value="&lt;b&gt;SO_SheepConfig&lt;/b&gt; &lt;i&gt;(Base)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Type : SheepType&lt;br&gt;+ Mass : float&lt;br&gt;+ BasePoints : int&lt;br&gt;+ WalkSpeed / FleeSpeed : float&lt;br&gt;+ FleeRadius / TurnSpeed : float&lt;br&gt;+ PlayerLayer / GroundLayer : LayerMask&lt;br&gt;+ BleatClips : AudioClip[]&lt;br&gt;+ Min/MaxBleatInterval : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="30" y="45" width="260" height="190" as="geometry" />
+        <mxCell id="so_sheep" value="&lt;b&gt;SO_SheepConfig&lt;/b&gt; &lt;i&gt;(Base)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Type : SheepType&lt;br&gt;+ Mass : float&lt;br&gt;+ BasePoints : int&lt;br&gt;+ WalkSpeed / FleeSpeed : float&lt;br&gt;+ FleeRadius / TurnSpeed : float&lt;br&gt;+ StunDuration / MaxHoldDuration : float&lt;br&gt;+ PlayerLayer / GroundLayer : LayerMask&lt;br&gt;+ BleatClips : AudioClip[]&lt;br&gt;+ Min/MaxBleatInterval : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="45" width="270" height="200" as="geometry" />
         </mxCell>
 
         <mxCell id="so_explosive" value="&lt;b&gt;SO_ExplosiveSheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ ExplosionForce : float&lt;br&gt;+ ExplosionRadius : float&lt;br&gt;+ UpwardModifier : float&lt;br&gt;+ MinImpactSpeed : float&lt;br&gt;+ AffectedLayers : LayerMask&lt;br&gt;+ ExplosionVfxPrefab : GameObject&lt;br&gt;+ VfxLifetime : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
@@ -28,12 +28,12 @@
         </mxCell>
 
         <!-- Base MonoBehaviours -->
-        <mxCell id="sheep_object" value="&lt;b&gt;SheepObject&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- ability : ISheepAbility&lt;br&gt;- throwTrail : TrailRenderer&lt;br&gt;+ Model : Sheep&lt;hr&gt;+ MarkDelivered() : void&lt;br&gt;+ NotifyReleased() : void&lt;br&gt;- OnCollisionEnter(Collision) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="380" y="45" width="280" height="165" as="geometry" />
+        <mxCell id="sheep_object" value="&lt;b&gt;SheepObject&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- ability : ISheepAbility&lt;br&gt;- throwTrail : TrailRenderer&lt;br&gt;- sheepAudio : SheepAudio&lt;br&gt;+ Model : Sheep&lt;br&gt;+ event OnEscapeRequested : Action&lt;hr&gt;+ MarkDelivered() : void&lt;br&gt;+ NotifyGrabbed() : void&lt;br&gt;+ NotifyReleased() : void&lt;br&gt;+ RequestEscape() : void&lt;br&gt;- OnCollisionEnter(Collision) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="380" y="45" width="290" height="200" as="geometry" />
         </mxCell>
 
-        <mxCell id="sheep_movement" value="&lt;b&gt;SheepMovement&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- rb : Rigidbody&lt;br&gt;- animator : Animator&lt;hr&gt;- FixedUpdate() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="720" y="45" width="320" height="135" as="geometry" />
+        <mxCell id="sheep_movement" value="&lt;b&gt;SheepMovement&lt;/b&gt; &lt;i&gt;(State Machine)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- sheepObject : SheepObject&lt;br&gt;- rb : Rigidbody&lt;br&gt;- animator : Animator&lt;br&gt;+ CurrentState : SheepState&lt;hr&gt;+ Stun(float duration) : void&lt;br&gt;- FixedUpdate() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="720" y="45" width="320" height="175" as="geometry" />
         </mxCell>
 
         <mxCell id="i_ability" value="&lt;b&gt;ISheepAbility&lt;/b&gt; &lt;i&gt;(Strategy OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ OnReleased() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
