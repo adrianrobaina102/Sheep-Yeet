@@ -20,6 +20,9 @@ MonoBehaviour:
   fleeRadius: 3.5
   turnSpeed: 6
   wanderInterval: 5
+  stunDuration: 1.5
+  maxHoldDuration: 4.5
+  flipRecoverDelay: 10
   playerLayer:
     serializedVersion: 2
     m_Bits: 256
