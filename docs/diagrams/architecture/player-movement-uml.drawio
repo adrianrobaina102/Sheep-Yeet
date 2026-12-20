@@ -13,16 +13,16 @@
           <mxGeometry x="40" y="55" width="270" height="205" as="geometry" />
         </mxCell>
 
-        <mxCell id="input_reader" value="&lt;b&gt;PlayerInputReader&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- inputActions : InputActionAsset&lt;br&gt;+ MoveInput : Vector2&lt;br&gt;+ LookInput : Vector2&lt;br&gt;+ IsDropThrowHeld : bool&lt;hr&gt;+ ConsumeJumpPressed() : bool&lt;br&gt;+ ConsumeInteractPressed() : bool&lt;br&gt;+ ConsumeDropThrowReleased() : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="400" y="55" width="260" height="150" as="geometry" />
+        <mxCell id="input_reader" value="&lt;b&gt;PlayerInputReader&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- inputActions : InputActionAsset&lt;br&gt;+ MoveInput : Vector2&lt;br&gt;+ LookInput : Vector2&lt;br&gt;+ IsLookFromGamepad : bool&lt;br&gt;+ IsDropThrowHeld : bool&lt;hr&gt;+ ConsumeJumpPressed() : bool&lt;br&gt;+ ConsumeInteractPressed() : bool&lt;br&gt;+ ConsumeDropThrowReleased() : bool&lt;br&gt;&lt;i&gt;Nota: Xbox usa botones fijos (X/RT); rebind solo teclado&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="400" y="55" width="290" height="175" as="geometry" />
         </mxCell>
 
         <mxCell id="so_movement" value="&lt;b&gt;SO_PlayerMovement&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ MoveSpeed : float&lt;br&gt;+ Acceleration : float&lt;br&gt;+ Deceleration : float&lt;br&gt;+ JumpForce : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
           <mxGeometry x="40" y="275" width="230" height="115" as="geometry" />
         </mxCell>
 
-        <mxCell id="so_look" value="&lt;b&gt;SO_PlayerLook&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Sensitivity : float&lt;br&gt;+ MinPitch : float&lt;br&gt;+ MaxPitch : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="40" y="405" width="230" height="95" as="geometry" />
+        <mxCell id="so_look" value="&lt;b&gt;SO_PlayerLook&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Sensitivity : float&lt;br&gt;+ GamepadLookSpeed : float&lt;br&gt;+ MinPitch : float&lt;br&gt;+ MaxPitch : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="40" y="405" width="230" height="105" as="geometry" />
         </mxCell>
 
         <mxCell id="so_grab" value="&lt;b&gt;SO_PlayerGrab&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ GrabDistance : float&lt;br&gt;+ HoldSmoothSpeed : float&lt;br&gt;+ MinThrowForce / MaxThrowForce : float&lt;br&gt;+ ChargeSpeed / UpwardThrowForce : float&lt;br&gt;+ GrabbableLayer : LayerMask" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="infra_box">

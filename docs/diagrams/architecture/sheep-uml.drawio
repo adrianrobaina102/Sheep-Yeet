@@ -1,53 +1,113 @@
-<mxfile host="app.diagrams.net" modified="2026-12-19T17:39:00.000Z" agent="Antigravity" version="24.7.17" type="device">
-  <diagram id="sheep-uml" name="Sheep Module UML">
-    <mxGraphModel dx="1150" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="580" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-20T12:35:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="sheep-uml" name="Sheep Module UML (Full OCP + Config Inheritance)">
+    <mxGraphModel dx="1340" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- Infrastructure -->
         <mxCell id="infra_box" value="Infrastructure - Sheep (Unity .asmdef -&gt; references Architecture)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="30" y="20" width="900" height="250" as="geometry" />
+          <mxGeometry x="30" y="20" width="1130" height="530" as="geometry" />
         </mxCell>
 
-        <mxCell id="so_sheep" value="&lt;b&gt;SO_SheepConfig&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Type : SheepType&lt;br&gt;+ Mass : float&lt;br&gt;+ BasePoints : int&lt;br&gt;+ WalkSpeed / FleeSpeed : float&lt;br&gt;+ FleeRadius / TurnSpeed : float&lt;br&gt;+ PlayerLayer / GroundLayer : LayerMask" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="30" y="45" width="260" height="175" as="geometry" />
+        <!-- Configs -->
+        <mxCell id="so_sheep" value="&lt;b&gt;SO_SheepConfig&lt;/b&gt; &lt;i&gt;(Base)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Type : SheepType&lt;br&gt;+ Mass : float&lt;br&gt;+ BasePoints : int&lt;br&gt;+ WalkSpeed / FleeSpeed : float&lt;br&gt;+ FleeRadius / TurnSpeed : float&lt;br&gt;+ PlayerLayer / GroundLayer : LayerMask" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="45" width="260" height="165" as="geometry" />
         </mxCell>
 
-        <mxCell id="sheep_object" value="&lt;b&gt;SheepObject&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- rb : Rigidbody&lt;br&gt;+ Model : Sheep&lt;hr&gt;+ MarkDelivered() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="360" y="45" width="230" height="125" as="geometry" />
+        <mxCell id="so_explosive" value="&lt;b&gt;SO_ExplosiveSheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ ExplosionForce : float&lt;br&gt;+ ExplosionRadius : float&lt;br&gt;+ UpwardModifier : float&lt;br&gt;+ MinImpactSpeed : float&lt;br&gt;+ AffectedLayers : LayerMask" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="250" width="220" height="125" as="geometry" />
         </mxCell>
 
-        <mxCell id="sheep_movement" value="&lt;b&gt;SheepMovement&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- rb : Rigidbody&lt;br&gt;- animator : Animator&lt;hr&gt;- FixedUpdate() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="630" y="45" width="240" height="135" as="geometry" />
+        <mxCell id="so_balloon" value="&lt;b&gt;SO_BalloonSheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ FloatAcceleration : float&lt;br&gt;+ MaxRiseSpeed : float&lt;br&gt;+ SpinTorque : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="275" y="250" width="210" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="so_bouncy" value="&lt;b&gt;SO_BouncySheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ BouncyMaterial : PhysicsMaterial" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="510" y="250" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Base MonoBehaviours -->
+        <mxCell id="sheep_object" value="&lt;b&gt;SheepObject&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- ability : ISheepAbility&lt;br&gt;+ Model : Sheep&lt;hr&gt;+ MarkDelivered() : void&lt;br&gt;+ NotifyReleased() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="380" y="45" width="270" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sheep_movement" value="&lt;b&gt;SheepMovement&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_SheepConfig&lt;br&gt;- rb : Rigidbody&lt;br&gt;- animator : Animator&lt;hr&gt;- FixedUpdate() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="720" y="45" width="320" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i_ability" value="&lt;b&gt;ISheepAbility&lt;/b&gt; &lt;i&gt;(Strategy OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ OnReleased() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="780" y="230" width="260" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="explosive_sheep" value="&lt;b&gt;ExplosiveSheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_ExplosiveSheep&lt;br&gt;- isArmed : bool&lt;hr&gt;+ OnReleased() : void&lt;br&gt;- OnCollisionEnter(Collision) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="405" width="260" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="balloon_sheep" value="&lt;b&gt;BalloonSheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_BalloonSheep&lt;br&gt;- isFloating : bool&lt;hr&gt;+ OnReleased() : void&lt;br&gt;- FixedUpdate() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="340" y="405" width="250" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bouncy_sheep" value="&lt;b&gt;BouncySheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_BouncySheep&lt;hr&gt;+ OnReleased() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="640" y="405" width="240" height="90" as="geometry" />
         </mxCell>
 
         <!-- Architecture -->
         <mxCell id="arch_box" value="Architecture - Sheep (C# Puro .asmdef - No Engine References)" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="30" y="310" width="900" height="230" as="geometry" />
+          <mxGeometry x="30" y="580" width="1130" height="210" as="geometry" />
         </mxCell>
 
-        <mxCell id="sheep_type" value="&lt;b&gt;SheepType&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;Normal&lt;br&gt;Heavy&lt;br&gt;Balloon&lt;br&gt;Explosive&lt;br&gt;Bouncy" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="40" y="50" width="200" height="145" as="geometry" />
+        <mxCell id="sheep_type" value="&lt;b&gt;SheepType&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;Normal / Heavy / Balloon / Explosive / Bouncy" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="30" y="55" width="260" height="95" as="geometry" />
         </mxCell>
 
         <mxCell id="sheep_model" value="&lt;b&gt;Sheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Id : int&lt;br&gt;+ Type : SheepType&lt;br&gt;+ BasePoints : int&lt;br&gt;+ IsDelivered : bool&lt;hr&gt;+ MarkDelivered() : Sheep" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="360" y="50" width="250" height="145" as="geometry" />
+          <mxGeometry x="380" y="45" width="270" height="145" as="geometry" />
         </mxCell>
 
-        <!-- Edges -->
-        <mxCell id="e_obj_so" value="reads" style="endArrow=open;html=1;exitX=0;exitY=0.35;entryX=1;entryY=0.3;" edge="1" parent="infra_box" source="sheep_object" target="so_sheep">
+        <!-- Inheritance & Edges -->
+        <mxCell id="e_inh_exp" style="endArrow=block;endFill=0;html=1;exitX=0.5;exitY=0;entryX=0.3;entryY=1;" edge="1" parent="infra_box" source="so_explosive" target="so_sheep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_inh_bal" style="endArrow=block;endFill=0;html=1;exitX=0.5;exitY=0;entryX=0.6;entryY=1;" edge="1" parent="infra_box" source="so_balloon" target="so_sheep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_inh_bou" style="endArrow=block;endFill=0;html=1;exitX=0.5;exitY=0;entryX=0.9;entryY=1;" edge="1" parent="infra_box" source="so_bouncy" target="so_sheep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_obj_so" value="reads" style="endArrow=open;html=1;exitX=0;exitY=0.4;entryX=1;entryY=0.4;" edge="1" parent="infra_box" source="sheep_object" target="so_sheep">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e_mov_so" value="reads" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=1;entryY=0.8;" edge="1" parent="infra_box" source="sheep_movement" target="so_sheep">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="750" y="210" />
-              <mxPoint x="320" y="210" />
+              <mxPoint x="880" y="205" />
+              <mxPoint x="320" y="205" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_obj_model" value="holds Model" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sheep_object" target="sheep_model">
+        <mxCell id="e_obj_ab" value="notifies" style="endArrow=open;html=1;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="infra_box" source="sheep_object" target="i_ability">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_exp_so" value="reads" style="endArrow=open;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="infra_box" source="explosive_sheep" target="so_explosive">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bal_so" value="reads" style="endArrow=open;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="infra_box" source="balloon_sheep" target="so_balloon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bou_so" value="reads" style="endArrow=open;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="infra_box" source="bouncy_sheep" target="so_bouncy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_exp_impl" style="endArrow=block;endFill=0;dashed=1;html=1;exitX=0.8;exitY=0;entryX=0.2;entryY=1;" edge="1" parent="infra_box" source="explosive_sheep" target="i_ability">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bal_impl" style="endArrow=block;endFill=0;dashed=1;html=1;exitX=0.8;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="infra_box" source="balloon_sheep" target="i_ability">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bou_impl" style="endArrow=block;endFill=0;dashed=1;html=1;exitX=0.8;exitY=0;entryX=0.8;entryY=1;" edge="1" parent="infra_box" source="bouncy_sheep" target="i_ability">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_obj_model" value="holds Model" style="endArrow=open;html=1;exitX=0.15;exitY=1;entryX=0.15;entryY=0;" edge="1" parent="1" source="sheep_object" target="sheep_model">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e_so_type" value="uses" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="so_sheep" target="sheep_type">
