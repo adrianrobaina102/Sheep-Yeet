@@ -4,10 +4,10 @@ using UnityEngine;
 namespace SheepYeet.Infrastructure.Config
 {
     [CreateAssetMenu(fileName = "SO_SheepConfig", menuName = "Sheep Yeet/Config/Sheep")]
-    public sealed class SO_SheepConfig : ScriptableObject
+    public class SO_SheepConfig : ScriptableObject
     {
         [Header("Identity")]
-        [SerializeField] private SheepType type = SheepType.Normal;
+        [SerializeField] protected SheepType type = SheepType.Normal;
         [SerializeField, Min(0.1f)] private float mass = 1.5f;
         [SerializeField, Min(0)] private int basePoints = 100;
 
@@ -20,7 +20,7 @@ namespace SheepYeet.Infrastructure.Config
         [SerializeField] private LayerMask playerLayer;
         [SerializeField] private LayerMask groundLayer;
 
-        public SheepType Type => type;
+        public virtual SheepType Type => type;
         public float Mass => mass;
         public int BasePoints => basePoints;
         public float WalkSpeed => walkSpeed;
@@ -30,5 +30,14 @@ namespace SheepYeet.Infrastructure.Config
         public float WanderInterval => wanderInterval;
         public LayerMask PlayerLayer => playerLayer;
         public LayerMask GroundLayer => groundLayer;
+
+        private void OnValidate()
+        {
+            if (GetType() == typeof(SO_SheepConfig) && type != SheepType.Normal && type != SheepType.Heavy)
+            {
+                Debug.LogWarning($"Use the specific config asset for {type} sheep instead of base SO_SheepConfig.", this);
+                type = SheepType.Normal;
+            }
+        }
     }
 }

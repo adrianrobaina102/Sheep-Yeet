@@ -11,6 +11,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         [SerializeField] private SO_SheepConfig config;
 
         private Rigidbody rb;
+        private ISheepAbility ability;
 
         public SheepModel Model { get; private set; }
 
@@ -18,6 +19,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            ability = GetComponent<ISheepAbility>();
 
             if (config != null)
             {
@@ -33,6 +35,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void MarkDelivered()
         {
             Model = Model.MarkDelivered();
+        }
+
+        public void NotifyReleased()
+        {
+            ability?.OnReleased();
         }
     }
 }

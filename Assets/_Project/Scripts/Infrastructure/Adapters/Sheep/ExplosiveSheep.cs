@@ -1,0 +1,78 @@
+using SheepYeet.Infrastructure.Config;
+using UnityEngine;
+
+namespace SheepYeet.Infrastructure.Adapters.Sheep
+{
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class ExplosiveSheep : MonoBehaviour, ISheepAbility
+    {
+        private const int MaxAffectedBodies = 16;
+
+        [SerializeField] private SO_ExplosiveSheep config;
+
+        private readonly Collider[] hitBuffer = new Collider[MaxAffectedBodies];
+        private Rigidbody rb;
+        private bool isArmed;
+
+        private void Awake()
+        {
+            rb = GetComponent<Rigidbody>();
+        }
+
+        public void OnReleased()
+        {
+            isArmed = true;
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (!isArmed || config == null)
+                return;
+
+            if (collision.relativeVelocity.magnitude < config.MinImpactSpeed)
+                return;
+
+            Explode();
+        }
+
+        private void Explode()
+        {
+            isArmed = false;
+
+            int hitCount = Physics.OverlapSphereNonAlloc(
+                transform.position,
+                config.ExplosionRadius,
+                hitBuffer,
+                config.AffectedLayers,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < hitCount; i++)
+                ApplyExplosionToCollider(hitBuffer[i]);
+
+            rb.AddForce(Vector3.up * (config.ExplosionForce * 0.5f), ForceMode.Impulse);
+        }
+
+        private void ApplyExplosionToCollider(Collider hit)
+        {
+            Rigidbody target = hit.attachedRigidbody;
+            if (target == null || target == rb)
+                return;
+
+            target.AddExplosionForce(
+                config.ExplosionForce,
+                transform.position,
+                config.ExplosionRadius,
+                config.UpwardModifier,
+                ForceMode.Impulse);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (config == null)
+                return;
+
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(transform.position, config.ExplosionRadius);
+        }
+    }
+}

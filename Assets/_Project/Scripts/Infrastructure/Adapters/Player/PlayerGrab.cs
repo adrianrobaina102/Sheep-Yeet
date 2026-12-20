@@ -1,4 +1,5 @@
 using System;
+using SheepYeet.Infrastructure.Adapters.Sheep;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private PlayerInputReader input;
         private Rigidbody heldBody;
         private Collider heldCollider;
+        private SheepObject heldSheep;
         private float previousLinearDamping;
         private float previousAngularDamping;
         private bool previousFreezeRotation;
@@ -111,6 +113,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
             heldBody = target;
             heldCollider = hit.collider;
+            heldSheep = target.GetComponent<SheepObject>();
             previousLinearDamping = heldBody.linearDamping;
             previousAngularDamping = heldBody.angularDamping;
             previousFreezeRotation = heldBody.freezeRotation;
@@ -167,8 +170,12 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             heldBody.angularDamping = previousAngularDamping;
             heldBody.freezeRotation = previousFreezeRotation;
 
+            SheepObject releasedSheep = heldSheep;
             heldBody = null;
             heldCollider = null;
+            heldSheep = null;
+
+            releasedSheep?.NotifyReleased();
         }
 
         private void OnDrawGizmosSelected()

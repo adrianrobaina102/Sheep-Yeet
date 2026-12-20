@@ -1,0 +1,23 @@
+using SheepYeet.Architecture.Model;
+using UnityEngine;
+
+namespace SheepYeet.Infrastructure.Config
+{
+    [CreateAssetMenu(fileName = "SO_BalloonSheep", menuName = "Sheep Yeet/Config/Balloon Sheep")]
+    public sealed class SO_BalloonSheep : SO_SheepConfig
+    {
+        public override SheepType Type => SheepType.Balloon;
+        [SerializeField, Min(0f)] private float floatAcceleration = 11.5f;
+        [SerializeField, Min(0.5f)] private float maxRiseSpeed = 4f;
+        [SerializeField, Min(0f)] private float spinTorque = 2f;
+
+        public float FloatAcceleration => floatAcceleration;
+        public float MaxRiseSpeed => maxRiseSpeed;
+        public float SpinTorque => spinTorque;
+
+        private void OnValidate()
+        {
+            type = SheepType.Balloon;
+        }
+    }
+}
