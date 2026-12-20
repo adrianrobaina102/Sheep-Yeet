@@ -1,0 +1,20 @@
+using SheepYeet.Architecture.Model;
+using TMPro;
+using UnityEngine;
+
+namespace SheepYeet.Infrastructure.Adapters.Corral
+{
+    public sealed class ScoreUI : MonoBehaviour
+    {
+        [SerializeField] private TMP_Text scoreText;
+        [SerializeField] private string scoreFormat = "Score: {0} ({1})";
+
+        public void UpdateScore(ScoreState state)
+        {
+            if (scoreText == null)
+                return;
+
+            scoreText.text = string.Format(scoreFormat, state.TotalScore, state.DeliveredCount);
+        }
+    }
+}

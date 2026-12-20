@@ -1,0 +1,28 @@
+using System;
+
+namespace SheepYeet.Architecture.Model
+{
+    public readonly struct ScoreState : IEquatable<ScoreState>
+    {
+        public int TotalScore { get; }
+        public int DeliveredCount { get; }
+
+        public ScoreState(int totalScore, int deliveredCount)
+        {
+            TotalScore = Math.Max(0, totalScore);
+            DeliveredCount = Math.Max(0, deliveredCount);
+        }
+
+        public ScoreState AddSheep(int points)
+        {
+            return new ScoreState(TotalScore + Math.Max(0, points), DeliveredCount + 1);
+        }
+
+        public bool Equals(ScoreState other)
+            => TotalScore == other.TotalScore && DeliveredCount == other.DeliveredCount;
+
+        public override bool Equals(object obj) => obj is ScoreState other && Equals(other);
+
+        public override int GetHashCode() => HashCode.Combine(TotalScore, DeliveredCount);
+    }
+}
