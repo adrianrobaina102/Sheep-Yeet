@@ -9,9 +9,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     public sealed class SheepObject : MonoBehaviour
     {
         [SerializeField] private SO_SheepConfig config;
+        [SerializeField] private TrailRenderer throwTrail;
 
         private Rigidbody rb;
         private ISheepAbility ability;
+        private SheepAudio sheepAudio;
 
         public SheepModel Model { get; private set; }
 
@@ -20,6 +22,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             ability = GetComponent<ISheepAbility>();
+            sheepAudio = GetComponent<SheepAudio>();
+            if (throwTrail == null)
+                throwTrail = GetComponentInChildren<TrailRenderer>();
+            ConfigureThrowTrail();
 
             if (config != null)
             {
@@ -39,7 +45,36 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public void NotifyReleased()
         {
+            if (throwTrail != null)
+            {
+                throwTrail.Clear();
+                throwTrail.emitting = true;
+            }
+            sheepAudio?.PlayBleat();
             ability?.OnReleased();
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (throwTrail != null && throwTrail.emitting)
+                throwTrail.emitting = false;
+        }
+
+        private void ConfigureThrowTrail()
+        {
+            if (throwTrail == null)
+                return;
+
+            throwTrail.emitting = false;
+
+            SkinnedMeshRenderer sheepRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+            if (sheepRenderer == null || sheepRenderer.sharedMaterial == null)
+                return;
+
+            Material mat = sheepRenderer.sharedMaterial;
+            Color trailColor = mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor") : mat.color;
+            throwTrail.startColor = trailColor;
+            throwTrail.endColor = new Color(trailColor.r, trailColor.g, trailColor.b, 0f);
         }
     }
 }

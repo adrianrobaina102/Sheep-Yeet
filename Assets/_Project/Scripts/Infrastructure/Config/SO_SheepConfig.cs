@@ -31,6 +31,17 @@ namespace SheepYeet.Infrastructure.Config
         public LayerMask PlayerLayer => playerLayer;
         public LayerMask GroundLayer => groundLayer;
 
+        [Header("Audio")]
+        [SerializeField] private AudioClip[] bleatClips;
+        [SerializeField, Min(1f)] private float minBleatInterval = 30f;
+        [SerializeField, Min(1f)] private float maxBleatInterval = 120f;
+        [SerializeField, Range(0f, 0.3f)] private float pitchVariation = 0.1f;
+
+        public AudioClip[] BleatClips => bleatClips;
+        public float MinBleatInterval => minBleatInterval;
+        public float MaxBleatInterval => Mathf.Max(minBleatInterval, maxBleatInterval);
+        public float PitchVariation => pitchVariation;
+
         private void OnValidate()
         {
             if (GetType() == typeof(SO_SheepConfig) && type != SheepType.Normal && type != SheepType.Heavy)

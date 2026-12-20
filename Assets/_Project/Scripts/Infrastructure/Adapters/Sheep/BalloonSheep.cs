@@ -10,6 +10,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private Rigidbody rb;
         private bool isFloating;
+        private float floatTimer;
 
         private void Awake()
         {
@@ -18,7 +19,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public void OnReleased()
         {
+            if (config == null)
+                return;
+
             isFloating = true;
+            floatTimer = Random.Range(config.MinFloatDuration, config.MaxFloatDuration);
         }
 
         private void FixedUpdate()
@@ -27,6 +32,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return;
 
             if (!rb.useGravity)
+            {
+                isFloating = false;
+                return;
+            }
+
+            floatTimer -= Time.fixedDeltaTime;
+            if (floatTimer <= 0f)
             {
                 isFloating = false;
                 return;

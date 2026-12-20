@@ -1,3 +1,4 @@
+using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -49,7 +50,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             for (int i = 0; i < hitCount; i++)
                 ApplyExplosionToCollider(hitBuffer[i]);
 
+            SpawnExplosionVfx();
             rb.AddForce(Vector3.up * (config.ExplosionForce * 0.5f), ForceMode.Impulse);
+        }
+
+        private void SpawnExplosionVfx()
+        {
+            VfxSpawner.Spawn(config.ExplosionVfxPrefab, transform.position, config.VfxLifetime, config.ExplosionSfx);
         }
 
         private void ApplyExplosionToCollider(Collider hit)
