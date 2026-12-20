@@ -125,6 +125,12 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
             if (playerCollider != null && heldCollider != null)
                 Physics.IgnoreCollision(playerCollider, heldCollider, true);
+
+            if (heldSheep != null)
+            {
+                heldSheep.OnEscapeRequested += Drop;
+                heldSheep.NotifyGrabbed();
+            }
         }
 
         private bool TryFindGrabbable(out RaycastHit hit)
@@ -174,6 +180,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             heldBody = null;
             heldCollider = null;
             heldSheep = null;
+
+            if (releasedSheep != null)
+                releasedSheep.OnEscapeRequested -= Drop;
 
             releasedSheep?.NotifyReleased();
         }

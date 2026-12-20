@@ -25,6 +25,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             isArmed = true;
         }
 
+        public void OnDelivered()
+        {
+            isArmed = false;
+        }
+
         private void OnCollisionEnter(Collision collision)
         {
             if (!isArmed || config == null)
@@ -65,6 +70,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (target == null || target == rb)
                 return;
 
+            target.GetComponent<SheepMovement>()?.Stun(config.StunDuration);
             target.AddExplosionForce(
                 config.ExplosionForce,
                 transform.position,

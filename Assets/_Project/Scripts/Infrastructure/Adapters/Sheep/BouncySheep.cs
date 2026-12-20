@@ -33,6 +33,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 sheepCollider.sharedMaterial = config.BouncyMaterial;
         }
 
+        public void OnDelivered()
+        {
+            isBouncyActive = false;
+            sheepCollider.sharedMaterial = originalMaterial;
+        }
+
         private void OnCollisionEnter(Collision collision)
         {
             if (!isBouncyActive || config == null)

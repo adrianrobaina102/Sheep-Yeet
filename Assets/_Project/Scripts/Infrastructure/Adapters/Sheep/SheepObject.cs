@@ -1,3 +1,4 @@
+using System;
 using SheepYeet.Architecture.Model;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -16,6 +17,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private SheepAudio sheepAudio;
 
         public SheepModel Model { get; private set; }
+        public event Action OnEscapeRequested;
 
         private void Awake()
         {
@@ -41,6 +43,19 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void MarkDelivered()
         {
             Model = Model.MarkDelivered();
+            ability?.OnDelivered();
+            if (throwTrail != null)
+                throwTrail.emitting = false;
+        }
+
+        public void NotifyGrabbed()
+        {
+            sheepAudio?.PlayBleat();
+        }
+
+        public void RequestEscape()
+        {
+            OnEscapeRequested?.Invoke();
         }
 
         public void NotifyReleased()

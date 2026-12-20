@@ -26,6 +26,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             floatTimer = Random.Range(config.MinFloatDuration, config.MaxFloatDuration);
         }
 
+        public void OnDelivered()
+        {
+            isFloating = false;
+        }
+
         private void FixedUpdate()
         {
             if (config == null || !isFloating)

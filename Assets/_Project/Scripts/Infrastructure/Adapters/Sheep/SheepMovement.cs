@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using SheepYeet.Architecture.Model;
+using SheepYeet.Infrastructure.Adapters.Sheep.States;
 using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -7,10 +10,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     [RequireComponent(typeof(Rigidbody))]
     public sealed class SheepMovement : MonoBehaviour
     {
-        private const string WalkAnimation = "walk_forward";
-        private const string RunAnimation = "run_forward";
-        private const string IdleAnimation = "idle";
-        private const float IdleChance = 0.25f;
+        public const string WalkAnimation = "walk_forward";
+        public const string RunAnimation = "run_forward";
+        public const string IdleAnimation = "idle";
         private const float FleeExitMultiplier = 1.8f;
 
         [SerializeField] private SO_SheepConfig config;
@@ -19,74 +21,88 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         [SerializeField, Min(0.05f)] private float groundCheckRadius = 0.25f;
 
         private readonly Collider[] playerHits = new Collider[1];
-        private Rigidbody rb;
-        private Vector3 wanderDirection;
-        private float wanderTimer;
+        private readonly SheepStunnedState stunnedState = new SheepStunnedState();
+        private Dictionary<SheepState, ISheepMovementState> states;
+        private ISheepMovementState activeState;
         private string currentAnimation;
-        private bool isFleeing;
+
+        public SO_SheepConfig Config => config;
+        public Rigidbody Body { get; private set; }
+        public SheepObject SheepObject { get; private set; }
+        public SheepState CurrentState { get; private set; }
+        public bool IsDelivered => SheepObject != null && SheepObject.Model.IsDelivered;
 
         private void Awake()
         {
             InitializeComponents();
-            PickNextWanderState();
+            InitializeStates();
+            ChangeState(SheepState.Idle);
         }
 
         private void FixedUpdate()
         {
-            if (!CanMoveOnGround())
-            {
-                isFleeing = false;
-                if (rb.useGravity)
-                {
-                    rb.constraints = RigidbodyConstraints.None;
-                    PlayAnimation(IdleAnimation);
-                }
-                SetAnimatorPaused(!rb.useGravity);
+            if (config == null || activeState == null)
                 return;
-            }
 
-            rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
-            SetAnimatorPaused(false);
-
-            if (TryGetFleeDirection(out Vector3 fleeDirection))
-            {
-                isFleeing = true;
-                MoveTowards(fleeDirection, config.FleeSpeed, RunAnimation);
-                return;
-            }
-
-            isFleeing = false;
-            UpdateWander();
+            activeState.FixedUpdate(this);
         }
 
-        private void InitializeComponents()
+        public void ChangeState(SheepState nextState)
         {
-            rb = GetComponent<Rigidbody>();
-            rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+            if (states == null || !states.TryGetValue(nextState, out ISheepMovementState next))
+                return;
 
-            if (animator == null)
-                animator = GetComponentInChildren<Animator>();
-
-            if (animator != null)
-                animator.applyRootMotion = false;
+            activeState?.Exit(this);
+            CurrentState = nextState;
+            activeState = next;
+            activeState.Enter(this);
         }
 
-        private bool CanMoveOnGround()
+        public void Stun(float duration)
+        {
+            stunnedState.SetDuration(duration);
+            ChangeState(SheepState.Stunned);
+        }
+
+        public bool TryTransitionCommonGroundBreaks()
+        {
+            if (!Body.useGravity)
+            {
+                ChangeState(SheepState.Held);
+                return true;
+            }
+
+            if (!IsGrounded())
+            {
+                ChangeState(SheepState.Airborne);
+                return true;
+            }
+
+            if (IsDelivered)
+            {
+                ChangeState(SheepState.Delivered);
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool IsGrounded()
         {
             return config != null &&
-                   rb.useGravity &&
                    GroundChecker.IsGrounded(groundCheck, transform, groundCheckRadius, config.GroundLayer);
         }
 
-        private bool TryGetFleeDirection(out Vector3 direction)
+        public bool IsUpright()
         {
-            float checkRadius = isFleeing ? config.FleeRadius * FleeExitMultiplier : config.FleeRadius;
+            return Vector3.Angle(transform.up, Vector3.up) < 45f;
+        }
+
+        public bool TryGetFleeDirection(bool useExitMultiplier, out Vector3 direction)
+        {
+            float radius = useExitMultiplier ? config.FleeRadius * FleeExitMultiplier : config.FleeRadius;
             int hitCount = Physics.OverlapSphereNonAlloc(
-                transform.position,
-                checkRadius,
-                playerHits,
-                config.PlayerLayer,
-                QueryTriggerInteraction.Ignore);
+                transform.position, radius, playerHits, config.PlayerLayer, QueryTriggerInteraction.Ignore);
 
             if (hitCount == 0)
             {
@@ -100,23 +116,15 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             return true;
         }
 
-        private void UpdateWander()
+        public void MoveTowards(Vector3 direction, float speed, string animationName)
         {
-            wanderTimer -= Time.fixedDeltaTime;
-            if (wanderTimer <= 0f)
-                PickNextWanderState();
-
-            if (wanderDirection.sqrMagnitude > 0.001f)
-            {
-                MoveTowards(wanderDirection, config.WalkSpeed, WalkAnimation);
-                return;
-            }
-
-            RecoverUpright();
-            PlayAnimation(IdleAnimation);
+            Vector3 velocity = direction * speed;
+            Body.linearVelocity = new Vector3(velocity.x, Body.linearVelocity.y, velocity.z);
+            RotateTowards(direction);
+            PlayAnimation(animationName);
         }
 
-        private void RecoverUpright()
+        public void RecoverUpright()
         {
             Vector3 flatForward = transform.forward;
             flatForward.y = 0f;
@@ -124,40 +132,32 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 RotateTowards(flatForward.normalized);
         }
 
-        private void PickNextWanderState()
+        public void RecoverFromFlip()
         {
-            wanderTimer = config != null ? config.WanderInterval : 3f;
-
-            if (Random.value < IdleChance)
-            {
-                wanderDirection = Vector3.zero;
-                return;
-            }
-
-            Vector2 randomCircle = Random.insideUnitCircle.normalized;
-            wanderDirection = new Vector3(randomCircle.x, 0f, randomCircle.y);
+            Body.AddForce(Vector3.up * (4.5f * Body.mass), ForceMode.Impulse);
         }
 
-        private void MoveTowards(Vector3 direction, float speed, string animationName)
+        public void RotateTowardsUprightStep(float degreesPerSecond)
         {
-            ApplyHorizontalVelocity(direction, speed);
-            RotateTowards(direction);
-            PlayAnimation(animationName);
+            Vector3 flatForward = transform.forward;
+            flatForward.y = 0f;
+            Vector3 forward = flatForward.sqrMagnitude > 0.001f ? flatForward.normalized : Vector3.forward;
+
+            Quaternion target = Quaternion.LookRotation(forward, Vector3.up);
+            Body.MoveRotation(Quaternion.RotateTowards(Body.rotation, target, degreesPerSecond * Time.fixedDeltaTime));
         }
 
-        private void ApplyHorizontalVelocity(Vector3 direction, float speed)
+        public void RestoreUprightConstraints()
         {
-            Vector3 velocity = direction * speed;
-            rb.linearVelocity = new Vector3(velocity.x, rb.linearVelocity.y, velocity.z);
+            Vector3 flatForward = transform.forward;
+            flatForward.y = 0f;
+            if (flatForward.sqrMagnitude > 0.001f)
+                Body.MoveRotation(Quaternion.LookRotation(flatForward.normalized, Vector3.up));
+
+            Body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
         }
 
-        private void RotateTowards(Vector3 direction)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
-            rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRotation, config.TurnSpeed * Time.fixedDeltaTime));
-        }
-
-        private void PlayAnimation(string animationName)
+        public void PlayAnimation(string animationName)
         {
             if (animator == null || currentAnimation == animationName)
                 return;
@@ -166,10 +166,42 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             animator.Play(animationName);
         }
 
-        private void SetAnimatorPaused(bool paused)
+        public void SetAnimatorPaused(bool paused)
         {
             if (animator != null)
                 animator.speed = paused ? 0f : 1f;
+        }
+
+        private void InitializeComponents()
+        {
+            Body = GetComponent<Rigidbody>();
+            SheepObject = GetComponent<SheepObject>();
+            RestoreUprightConstraints();
+
+            if (animator == null)
+                animator = GetComponentInChildren<Animator>();
+
+            if (animator != null)
+                animator.applyRootMotion = false;
+        }
+
+        private void InitializeStates()
+        {
+            states = new Dictionary<SheepState, ISheepMovementState>
+            {
+                { SheepState.Idle, new SheepIdleState() },
+                { SheepState.Flee, new SheepFleeState() },
+                { SheepState.Held, new SheepHeldState() },
+                { SheepState.Airborne, new SheepAirborneState() },
+                { SheepState.Stunned, stunnedState },
+                { SheepState.Delivered, new SheepDeliveredState() }
+            };
+        }
+
+        private void RotateTowards(Vector3 direction)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
+            Body.MoveRotation(Quaternion.Slerp(Body.rotation, targetRotation, config.TurnSpeed * Time.fixedDeltaTime));
         }
 
         private void OnDrawGizmosSelected()

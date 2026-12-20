@@ -17,6 +17,8 @@ namespace SheepYeet.Infrastructure.Config
         [SerializeField, Min(0.5f)] private float fleeRadius = 3.5f;
         [SerializeField, Min(0f)] private float turnSpeed = 8f;
         [SerializeField, Min(0.5f)] private float wanderInterval = 3f;
+        [SerializeField, Min(0f)] private float stunDuration = 1.5f;
+        [SerializeField, Min(0f)] private float maxHoldDuration = 4.5f;
         [SerializeField] private LayerMask playerLayer;
         [SerializeField] private LayerMask groundLayer;
 
@@ -28,6 +30,8 @@ namespace SheepYeet.Infrastructure.Config
         public float FleeRadius => fleeRadius;
         public float TurnSpeed => turnSpeed;
         public float WanderInterval => wanderInterval;
+        public float StunDuration => stunDuration;
+        public float MaxHoldDuration => maxHoldDuration;
         public LayerMask PlayerLayer => playerLayer;
         public LayerMask GroundLayer => groundLayer;
 
