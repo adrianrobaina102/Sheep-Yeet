@@ -11,15 +11,22 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private SO_PlayerLook config;
         private PlayerInputReader input;
+        private Rigidbody playerRb;
         private float sensitivity;
         private bool invertY;
         private float pitch;
+        private float yaw;
 
         public void Initialize(SO_PlayerLook config, PlayerInputReader input)
         {
             this.config = config;
             this.input = input;
             sensitivity = config != null ? config.Sensitivity : 0.15f;
+            if (playerBody != null)
+            {
+                playerRb = playerBody.GetComponent<Rigidbody>();
+                yaw = playerBody.eulerAngles.y;
+            }
         }
 
         public void ApplySettings(UserSettings settings)
@@ -44,8 +51,14 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             float yDelta = invertY ? look.y : -look.y;
 
             pitch = Mathf.Clamp(pitch + yDelta, config.MinPitch, config.MaxPitch);
+            yaw += look.x;
             cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-            playerBody.Rotate(Vector3.up * look.x);
+
+            Quaternion targetYaw = Quaternion.Euler(0f, yaw, 0f);
+            if (playerRb != null)
+                playerRb.rotation = targetYaw;
+            else
+                playerBody.rotation = targetYaw;
         }
     }
 }

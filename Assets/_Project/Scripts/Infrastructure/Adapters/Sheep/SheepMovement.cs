@@ -25,12 +25,15 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private Dictionary<SheepState, ISheepMovementState> states;
         private ISheepMovementState activeState;
         private string currentAnimation;
+        private Vector3 panicOrigin;
+        private float panicTimer;
 
         public SO_SheepConfig Config => config;
         public Rigidbody Body { get; private set; }
         public SheepObject SheepObject { get; private set; }
         public SheepState CurrentState { get; private set; }
         public bool IsDelivered => SheepObject != null && SheepObject.Model.IsDelivered;
+        public bool IsAbilityControllingMovement { get; set; }
 
         private void Awake()
         {
@@ -43,6 +46,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             if (config == null || activeState == null)
                 return;
+
+            if (IsAbilityControllingMovement)
+            {
+                TryTransitionCommonGroundBreaks();
+                return;
+            }
 
             activeState.FixedUpdate(this);
         }
@@ -62,6 +71,17 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             stunnedState.SetDuration(duration);
             ChangeState(SheepState.Stunned);
+        }
+
+        public void PanicAwayFrom(Vector3 origin, float duration)
+        {
+            if (IsDelivered || CurrentState == SheepState.Held || CurrentState == SheepState.Airborne)
+                return;
+
+            panicOrigin = origin;
+            panicTimer = Mathf.Max(panicTimer, duration);
+            if (CurrentState != SheepState.Flee)
+                ChangeState(SheepState.Flee);
         }
 
         public bool TryTransitionCommonGroundBreaks()
@@ -100,6 +120,15 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public bool TryGetFleeDirection(bool useExitMultiplier, out Vector3 direction)
         {
+            if (panicTimer > 0f)
+            {
+                panicTimer -= Time.fixedDeltaTime;
+                Vector3 awayFromPanic = transform.position - panicOrigin;
+                awayFromPanic.y = 0f;
+                direction = awayFromPanic.sqrMagnitude > 0.001f ? awayFromPanic.normalized : transform.forward;
+                return true;
+            }
+
             float radius = useExitMultiplier ? config.FleeRadius * FleeExitMultiplier : config.FleeRadius;
             int hitCount = Physics.OverlapSphereNonAlloc(
                 transform.position, radius, playerHits, config.PlayerLayer, QueryTriggerInteraction.Ignore);
