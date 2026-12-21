@@ -11,5 +11,17 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Fase inicial (documentación, arquitectura y reglas base configuradas).
-- **Paso actual:** Añadir los assets del proyecto (en curso según indicaciones del usuario).
+- **Estado actual:** Prototipo jugable en `develop` (tag `v0.0.1` en `master`) con jugador, mando Xbox, corral con puntuación, 5 variantes de ovejas y 3 variantes de cabras con etiquetas en español para testeo.
+- **Paso actual:** Ajustar variantes pendientes antes de pasar al evento del OVNI.
+
+---
+
+## 3. Notas de Testeo y Ajustes Pendientes *(Para el Adri del futuro)*
+1. **Cabra Embiste Jugador (`ChargePlayerGoat`):**
+   - Hacer la embestida más fuerte (o variable).
+   - **Detalle técnico detectado:** cuando el Player está quieto se nota el empujón, pero cuando está en movimiento casi no se nota (causa probable: `PlayerMovement.FixedUpdate()` está sobrescribiendo `rb.linearVelocity` justo después del golpe, igual que pasaba con `SheepMovement` antes de añadir `Stun`!).
+2. **Oveja Pesada (`Heavy`):**
+   - Darle una vuelta de diseño para que aporte algo divertido en vez de ser solo un estorbo pesado (por ejemplo: que no se la pueda llevar el OVNI o que al lanzarla aplaste/empuje a otras).
+3. **Cabra Embiste Ovejas (`ChargeSheepGoat`):**
+   - Volverla aún más loca/agresiva en ciertos momentos (menor cooldown o ráfagas de embestidas seguidas).
+4. **Ovejas pendientes de ajuste fino:** `Bouncy` (rebotona) y `Balloon` (globo).
