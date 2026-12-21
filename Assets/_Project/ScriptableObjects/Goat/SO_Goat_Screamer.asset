@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 296cba0fc6812c54d9179e8752c9c3ac, type: 3}
+  m_Name: SO_Goat_Screamer
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_ScreamerGoat
+  type: 5
+  mass: 1.5
+  basePoints: 200
+  walkSpeed: 2
+  fleeSpeed: 3.8
+  fleeRadius: 3.5
+  turnSpeed: 8
+  wanderInterval: 5
+  stunDuration: 1.5
+  maxHoldDuration: 4.5
+  playerLayer:
+    serializedVersion: 2
+    m_Bits: 256
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  bleatClips:
+  - {fileID: 8300000, guid: 4c098b3c63310064080ffd3265dd16da, type: 3}
+  - {fileID: 8300000, guid: 7ad623af03aa83b46bf333f14dcd5d12, type: 3}
+  - {fileID: 8300000, guid: 691a0726a82ea9844b6e6358f64941c8, type: 3}
+  - {fileID: 8300000, guid: 033df03c65c30024eb51af760ee1d8e1, type: 3}
+  minBleatInterval: 30
+  maxBleatInterval: 120
+  pitchVariation: 0.1
+  screamRadius: 8
+  screamCooldown: 18
+  panicDuration: 2.5
+  affectedSheepLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  screamSfx: {fileID: 8300000, guid: 691a0726a82ea9844b6e6358f64941c8, type: 3}
+  minScreamPitch: 1.25
+  maxScreamPitch: 1.5
+  screamVfxPrefab: {fileID: 8531166019229726396, guid: c4f829cb7dd4b864caf8832ec5b1ee55, type: 3}
+  vfxLifetime: 3
