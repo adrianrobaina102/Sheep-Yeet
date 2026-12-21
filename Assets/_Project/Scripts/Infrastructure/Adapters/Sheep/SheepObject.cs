@@ -11,6 +11,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     {
         [SerializeField] private SO_SheepConfig config;
         [SerializeField] private TrailRenderer throwTrail;
+        [SerializeField] private bool showTypeLabel = true;
 
         private Rigidbody rb;
         private ISheepAbility ability;
@@ -38,6 +39,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             {
                 Model = new SheepModel(GetInstanceID(), SheepType.Normal, 100);
             }
+
+            if (showTypeLabel)
+                SheepDebugLabel.Attach(gameObject, Model.Type);
         }
 
         public void MarkDelivered()
