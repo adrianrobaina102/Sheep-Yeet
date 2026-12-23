@@ -70,5 +70,17 @@ namespace SheepYeet.Tests.EditMode
             Assert.AreEqual(0, operation.CurrentScore.TotalScore);
             Assert.AreEqual(0, operation.CurrentScore.DeliveredCount);
         }
+
+        [Test]
+        public void Execute_WhenLocked_ReturnsFalseAndIgnoresPoints()
+        {
+            var operation = new DeliverSheepOperation();
+            operation.Lock();
+
+            bool delivered = operation.Execute(new Sheep(1, SheepType.Normal, 100));
+
+            Assert.IsFalse(delivered);
+            Assert.AreEqual(0, operation.CurrentScore.TotalScore);
+        }
     }
 }
