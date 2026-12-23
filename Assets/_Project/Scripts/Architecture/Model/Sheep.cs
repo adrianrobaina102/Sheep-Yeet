@@ -22,6 +22,11 @@ namespace SheepYeet.Architecture.Model
             return IsDelivered ? this : new Sheep(Id, Type, BasePoints, true);
         }
 
+        public Sheep UnmarkDelivered()
+        {
+            return IsDelivered ? new Sheep(Id, Type, BasePoints, false) : this;
+        }
+
         public bool Equals(Sheep other)
             => Id == other.Id && Type == other.Type && BasePoints == other.BasePoints && IsDelivered == other.IsDelivered;
 

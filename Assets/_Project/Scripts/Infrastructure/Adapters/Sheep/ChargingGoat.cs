@@ -12,6 +12,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private readonly ChargingTargetDetector targetDetector = new ChargingTargetDetector();
         private SheepMovement movement;
+        private AudioSource audioSource;
         private Vector3 chargeDirection;
         private float chargeTimer;
         private float cooldownTimer;
@@ -20,7 +21,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private bool isCharging;
         private bool isDisabled;
 
-        private void Awake() => movement = GetComponent<SheepMovement>();
+        private void Awake()
+        {
+            movement = GetComponent<SheepMovement>();
+            audioSource = GetComponent<AudioSource>();
+        }
 
         private void FixedUpdate()
         {
@@ -104,7 +109,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (!isCharging || isDisabled || config == null)
                 return;
 
-            if ((config.TargetLayer.value & (1 << collision.gameObject.layer)) == 0)
+            int hitLayer = collision.collider != null ? collision.collider.gameObject.layer : collision.gameObject.layer;
+            bool matchesTarget = (config.TargetLayer.value & (1 << collision.gameObject.layer)) != 0 ||
+                                 (config.TargetLayer.value & (1 << hitLayer)) != 0;
+            if (!matchesTarget)
                 return;
 
             ApplyHit(collision.rigidbody);
@@ -132,6 +140,22 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
             Vector3 impulse = chargeDirection * config.HitForce + Vector3.up * config.UpwardHitForce;
             targetBody.AddForce(impulse, ForceMode.Impulse);
+            PlayHitSfx();
+        }
+
+        private void PlayHitSfx()
+        {
+            if (config.HitSfx == null)
+                return;
+
+            if (audioSource != null)
+            {
+                audioSource.pitch = 1f;
+                audioSource.PlayOneShot(config.HitSfx, 1.2f);
+                return;
+            }
+
+            AudioSource.PlayClipAtPoint(config.HitSfx, transform.position);
         }
 
         private void EndCharge(bool hitTarget)

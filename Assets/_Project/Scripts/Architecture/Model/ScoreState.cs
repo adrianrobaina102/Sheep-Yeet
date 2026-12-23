@@ -18,6 +18,11 @@ namespace SheepYeet.Architecture.Model
             return new ScoreState(TotalScore + Math.Max(0, points), DeliveredCount + 1);
         }
 
+        public ScoreState RemoveSheep(int points)
+        {
+            return new ScoreState(TotalScore - Math.Max(0, points), DeliveredCount - 1);
+        }
+
         public bool Equals(ScoreState other)
             => TotalScore == other.TotalScore && DeliveredCount == other.DeliveredCount;
 

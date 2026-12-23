@@ -50,6 +50,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 throwTrail.emitting = false;
         }
 
+        public void UnmarkDelivered()
+        {
+            Model = Model.UnmarkDelivered();
+        }
+
         public void NotifyGrabbed()
         {
             sheepAudio?.PlayBleat();

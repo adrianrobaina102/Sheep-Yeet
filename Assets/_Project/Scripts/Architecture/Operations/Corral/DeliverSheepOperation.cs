@@ -18,5 +18,15 @@ namespace SheepYeet.Architecture.Operations.Corral
             OnScoreChanged?.Invoke(CurrentScore);
             return true;
         }
+
+        public bool Undo(Sheep sheep)
+        {
+            if (!sheep.IsDelivered)
+                return false;
+
+            CurrentScore = CurrentScore.RemoveSheep(sheep.BasePoints);
+            OnScoreChanged?.Invoke(CurrentScore);
+            return true;
+        }
     }
 }

@@ -13,6 +13,7 @@ namespace SheepYeet.Infrastructure.Config
         [SerializeField, Min(0f)] private float upwardHitForce = 3.5f;
         [SerializeField, Min(0.5f)] private float chargeCooldown = 3f;
         [SerializeField, Min(0.5f)] private float chargeDuration = 2f;
+        [SerializeField] private AudioClip hitSfx;
 
         [Header("Burst & Boost")]
         [SerializeField, Min(1)] private int maxBurstCharges = 1;
@@ -28,6 +29,7 @@ namespace SheepYeet.Infrastructure.Config
         public float UpwardHitForce => upwardHitForce;
         public float ChargeCooldown => chargeCooldown;
         public float ChargeDuration => chargeDuration;
+        public AudioClip HitSfx => hitSfx;
         public int MaxBurstCharges => maxBurstCharges;
         public float BurstPause => burstPause;
         public float PlayerKnockbackDuration => playerKnockbackDuration;

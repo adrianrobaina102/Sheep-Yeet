@@ -7,6 +7,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     public sealed class BalloonSheep : MonoBehaviour, ISheepAbility
     {
         [SerializeField] private SO_BalloonSheep config;
+        [SerializeField] private Transform visualTarget;
 
         private Rigidbody rb;
         private Vector3 originalScale;
@@ -16,7 +17,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
-            originalScale = transform.localScale;
+            if (visualTarget == null)
+                visualTarget = FindChildRecursive(transform, "Root_joint") ?? transform;
+            originalScale = visualTarget.localScale;
         }
 
         public void OnReleased()
@@ -35,12 +38,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private void FixedUpdate()
         {
-            if (config == null)
-                return;
-
-            UpdateScale();
-
-            if (!isFloating)
+            if (config == null || !isFloating)
                 return;
 
             if (!rb.useGravity)
@@ -60,12 +58,36 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             ApplySpin();
         }
 
+        private void LateUpdate()
+        {
+            if (config != null)
+                UpdateScale();
+        }
+
         private void UpdateScale()
         {
-            Vector3 targetScale = isFloating ? originalScale * config.InflatedScale : originalScale;
-            if (transform.localScale != targetScale)
-                transform.localScale = Vector3.MoveTowards(
-                    transform.localScale, targetScale, config.InflateSpeed * Time.fixedDeltaTime);
+            if (visualTarget == null)
+                return;
+
+            Vector3 targetScale = isFloating ? Vector3.Scale(originalScale, config.InflatedScale) : originalScale;
+            if (visualTarget.localScale != targetScale)
+                visualTarget.localScale = Vector3.MoveTowards(
+                    visualTarget.localScale, targetScale, config.InflateSpeed * Time.deltaTime);
+        }
+
+        private static Transform FindChildRecursive(Transform parent, string targetName)
+        {
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                if (child.name == targetName)
+                    return child;
+
+                Transform nested = FindChildRecursive(child, targetName);
+                if (nested != null)
+                    return nested;
+            }
+            return null;
         }
 
         private void ApplyFloatForce()

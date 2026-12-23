@@ -15,6 +15,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             audioSource = GetComponent<AudioSource>();
             audioSource.spatialBlend = 1f;
+            audioSource.minDistance = 4f;
             ResetTimer();
         }
 

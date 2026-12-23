@@ -9,8 +9,10 @@ namespace SheepYeet.Infrastructure.Composition
     {
         [SerializeField] private CorralZone corralZone;
         [SerializeField] private ScoreUI scoreUI;
+        [SerializeField] private CorralAudio corralAudio;
 
         private DeliverSheepOperation deliverOperation;
+        private int lastDeliveredCount;
 
         private void Awake()
         {
@@ -34,6 +36,9 @@ namespace SheepYeet.Infrastructure.Composition
         private void HandleScoreChanged(ScoreState state)
         {
             scoreUI?.UpdateScore(state);
+            if (state.DeliveredCount > lastDeliveredCount)
+                corralAudio?.PlayDelivered();
+            lastDeliveredCount = state.DeliveredCount;
         }
     }
 }
