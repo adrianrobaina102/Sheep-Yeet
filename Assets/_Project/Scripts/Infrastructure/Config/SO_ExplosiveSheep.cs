@@ -1,16 +1,15 @@
-using SheepYeet.Architecture.Model;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Config
 {
     [CreateAssetMenu(fileName = "SO_ExplosiveSheep", menuName = "Sheep Yeet/Config/Explosive Sheep")]
-    public sealed class SO_ExplosiveSheep : SO_SheepConfig
+    public sealed class SO_ExplosiveSheep : ScriptableObject
     {
-        public override SheepType Type => SheepType.Explosive;
-        [SerializeField, Min(0f)] private float explosionForce = 20f;
-        [SerializeField, Min(0.5f)] private float explosionRadius = 5f;
-        [SerializeField, Min(0f)] private float upwardModifier = 1.2f;
-        [SerializeField, Min(0f)] private float minImpactSpeed = 5f;
+        [Header("Explosion")]
+        [SerializeField, Min(0f)] private float explosionForce = 30f;
+        [SerializeField, Min(0.5f)] private float explosionRadius = 9f;
+        [SerializeField, Min(0f)] private float upwardModifier = 2.5f;
+        [SerializeField, Min(0f)] private float minImpactSpeed = 2.5f;
         [SerializeField] private LayerMask affectedLayers;
         [SerializeField] private GameObject explosionVfxPrefab;
         [SerializeField] private AudioClip explosionSfx;
@@ -24,10 +23,5 @@ namespace SheepYeet.Infrastructure.Config
         public GameObject ExplosionVfxPrefab => explosionVfxPrefab;
         public AudioClip ExplosionSfx => explosionSfx;
         public float VfxLifetime => vfxLifetime;
-
-        private void OnValidate()
-        {
-            type = SheepType.Explosive;
-        }
     }
 }

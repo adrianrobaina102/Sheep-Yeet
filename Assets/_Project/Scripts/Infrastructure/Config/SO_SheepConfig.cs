@@ -1,16 +1,10 @@
-using SheepYeet.Architecture.Model;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Config
 {
-    [CreateAssetMenu(fileName = "SO_SheepConfig", menuName = "Sheep Yeet/Config/Sheep")]
-    public class SO_SheepConfig : ScriptableObject
+    [CreateAssetMenu(fileName = "SO_SheepConfig", menuName = "Sheep Yeet/Config/Sheep Common")]
+    public sealed class SO_SheepConfig : ScriptableObject
     {
-        [Header("Identity")]
-        [SerializeField] protected SheepType type = SheepType.Normal;
-        [SerializeField, Min(0.1f)] private float mass = 1.5f;
-        [SerializeField, Min(0)] private int basePoints = 100;
-
         [Header("Movement & Flee")]
         [SerializeField, Min(0f)] private float walkSpeed = 1.5f;
         [SerializeField, Min(0f)] private float fleeSpeed = 3.8f;
@@ -22,9 +16,6 @@ namespace SheepYeet.Infrastructure.Config
         [SerializeField] private LayerMask playerLayer;
         [SerializeField] private LayerMask groundLayer;
 
-        public virtual SheepType Type => type;
-        public float Mass => mass;
-        public int BasePoints => basePoints;
         public float WalkSpeed => walkSpeed;
         public float FleeSpeed => fleeSpeed;
         public float FleeRadius => fleeRadius;
@@ -45,14 +36,5 @@ namespace SheepYeet.Infrastructure.Config
         public float MinBleatInterval => minBleatInterval;
         public float MaxBleatInterval => Mathf.Max(minBleatInterval, maxBleatInterval);
         public float PitchVariation => pitchVariation;
-
-        private void OnValidate()
-        {
-            if (GetType() == typeof(SO_SheepConfig) && type != SheepType.Normal && type != SheepType.Heavy)
-            {
-                Debug.LogWarning($"Use the specific config asset for {type} sheep instead of base SO_SheepConfig.", this);
-                type = SheepType.Normal;
-            }
-        }
     }
 }

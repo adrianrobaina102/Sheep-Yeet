@@ -1,12 +1,10 @@
-using SheepYeet.Architecture.Model;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Config
 {
     [CreateAssetMenu(fileName = "SO_BouncySheep", menuName = "Sheep Yeet/Config/Bouncy Sheep")]
-    public sealed class SO_BouncySheep : SO_SheepConfig
+    public sealed class SO_BouncySheep : ScriptableObject
     {
-        public override SheepType Type => SheepType.Bouncy;
         [Header("Bouncy")]
         [SerializeField] private PhysicsMaterial bouncyMaterial;
         [SerializeField, Min(1)] private int minBounces = 2;
@@ -25,10 +23,5 @@ namespace SheepYeet.Infrastructure.Config
         public AudioClip BounceSfx => bounceSfx;
         public float MinVfxImpactSpeed => minVfxImpactSpeed;
         public float VfxLifetime => vfxLifetime;
-
-        private void OnValidate()
-        {
-            type = SheepType.Bouncy;
-        }
     }
 }

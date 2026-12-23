@@ -1,6 +1,5 @@
 using System;
 using SheepYeet.Architecture.Model;
-using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 using SheepModel = SheepYeet.Architecture.Model.Sheep;
 
@@ -9,7 +8,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     [RequireComponent(typeof(Rigidbody))]
     public sealed class SheepObject : MonoBehaviour
     {
-        [SerializeField] private SO_SheepConfig config;
+        [Header("Identity")]
+        [SerializeField] private SheepType sheepType = SheepType.Normal;
+        [SerializeField, Min(0.1f)] private float mass = 1.5f;
+        [SerializeField, Min(0)] private int basePoints = 100;
+
+        [Header("Visuals")]
         [SerializeField] private TrailRenderer throwTrail;
         [SerializeField] private bool showTypeLabel = true;
 
@@ -24,21 +28,15 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.mass = mass;
+
             ability = GetComponent<ISheepAbility>();
             sheepAudio = GetComponent<SheepAudio>();
             if (throwTrail == null)
                 throwTrail = GetComponentInChildren<TrailRenderer>();
             ConfigureThrowTrail();
 
-            if (config != null)
-            {
-                rb.mass = config.Mass;
-                Model = new SheepModel(GetInstanceID(), config.Type, config.BasePoints);
-            }
-            else
-            {
-                Model = new SheepModel(GetInstanceID(), SheepType.Normal, 100);
-            }
+            Model = new SheepModel(GetInstanceID(), sheepType, basePoints);
 
             if (showTypeLabel)
                 SheepDebugLabel.Attach(gameObject, Model.Type);

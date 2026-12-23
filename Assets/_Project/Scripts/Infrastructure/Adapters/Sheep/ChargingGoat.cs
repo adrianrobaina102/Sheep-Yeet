@@ -1,4 +1,5 @@
 using SheepYeet.Architecture.Model;
+using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private Vector3 chargeDirection;
         private float chargeTimer;
         private float cooldownTimer;
+        private float missBoostTimer;
+        private int remainingBurst;
         private bool isCharging;
         private bool isDisabled;
 
@@ -27,6 +30,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 movement.IsAbilityControllingMovement = false;
                 return;
             }
+
+            if (missBoostTimer > 0f)
+                missBoostTimer -= Time.fixedDeltaTime;
 
             if (cooldownTimer > 0f)
             {
@@ -43,6 +49,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void OnReleased()
         {
             isCharging = false;
+            remainingBurst = 0;
             movement.IsAbilityControllingMovement = false;
             if (config != null)
                 cooldownTimer = config.ChargeCooldown * 0.5f;
@@ -52,6 +59,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             isDisabled = true;
             isCharging = false;
+            remainingBurst = 0;
             movement.IsAbilityControllingMovement = false;
         }
 
@@ -68,6 +76,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (toTarget.sqrMagnitude < 0.01f)
                 return;
 
+            if (remainingBurst <= 0)
+                remainingBurst = config.MaxBurstCharges;
+
             chargeDirection = toTarget.normalized;
             chargeTimer = config.ChargeDuration;
             isCharging = true;
@@ -79,11 +90,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             chargeTimer -= Time.fixedDeltaTime;
             if (chargeTimer <= 0f)
             {
-                EndCharge();
+                missBoostTimer = config.MissBoostDuration;
+                EndCharge(hitTarget: false);
                 return;
             }
 
-            movement.MoveTowards(chargeDirection, config.ChargeSpeed, SheepMovement.RunAnimation);
+            float speed = missBoostTimer > 0f ? config.ChargeSpeed * config.MissSpeedMultiplier : config.ChargeSpeed;
+            movement.MoveTowards(chargeDirection, speed, SheepMovement.RunAnimation);
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -95,7 +108,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return;
 
             ApplyHit(collision.rigidbody);
-            EndCharge();
+            EndCharge(hitTarget: true);
         }
 
         private void ApplyHit(Rigidbody targetBody)
@@ -106,20 +119,27 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             SheepObject sheep = targetBody.GetComponent<SheepObject>();
             if (sheep != null)
             {
-                if (sheep.Model.IsDelivered)
+                if (sheep.Model.IsDelivered || sheep.Model.Type == SheepType.Heavy)
                     return;
-                targetBody.GetComponent<SheepMovement>()?.Stun(config.StunDuration);
+
+                float stunDuration = movement.Config != null ? movement.Config.StunDuration : 1.5f;
+                targetBody.GetComponent<SheepMovement>()?.Stun(stunDuration);
+            }
+            else
+            {
+                targetBody.GetComponent<PlayerMovement>()?.ApplyKnockback(config.PlayerKnockbackDuration);
             }
 
             Vector3 impulse = chargeDirection * config.HitForce + Vector3.up * config.UpwardHitForce;
             targetBody.AddForce(impulse, ForceMode.Impulse);
         }
 
-        private void EndCharge()
+        private void EndCharge(bool hitTarget)
         {
             isCharging = false;
             movement.IsAbilityControllingMovement = false;
-            cooldownTimer = config.ChargeCooldown;
+            remainingBurst = hitTarget ? remainingBurst - 1 : 0;
+            cooldownTimer = remainingBurst > 0 ? config.BurstPause : config.ChargeCooldown;
         }
 
         private void OnDrawGizmosSelected()

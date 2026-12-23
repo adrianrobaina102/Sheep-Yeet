@@ -13,11 +13,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private readonly Collider[] hitBuffer = new Collider[MaxAffectedBodies];
         private Rigidbody rb;
+        private SheepMovement selfMovement;
         private bool isArmed;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
+            selfMovement = GetComponent<SheepMovement>();
         }
 
         public void OnReleased()
@@ -70,7 +72,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (target == null || target == rb)
                 return;
 
-            target.GetComponent<SheepMovement>()?.Stun(config.StunDuration);
+            float stunDuration = selfMovement != null && selfMovement.Config != null ? selfMovement.Config.StunDuration : 1.5f;
+            target.GetComponent<SheepMovement>()?.Stun(stunDuration);
             target.AddExplosionForce(
                 config.ExplosionForce,
                 transform.position,

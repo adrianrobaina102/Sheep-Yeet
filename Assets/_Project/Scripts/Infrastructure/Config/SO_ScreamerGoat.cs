@@ -1,13 +1,10 @@
-using SheepYeet.Architecture.Model;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Config
 {
     [CreateAssetMenu(fileName = "SO_ScreamerGoat", menuName = "Sheep Yeet/Config/Screamer Goat")]
-    public sealed class SO_ScreamerGoat : SO_SheepConfig
+    public sealed class SO_ScreamerGoat : ScriptableObject
     {
-        public override SheepType Type => SheepType.ScreamerGoat;
-
         [Header("Screamer")]
         [SerializeField, Min(1f)] private float screamRadius = 8f;
         [SerializeField, Min(0.5f)] private float screamCooldown = 18f;
@@ -28,11 +25,5 @@ namespace SheepYeet.Infrastructure.Config
         public float MaxScreamPitch => Mathf.Max(minScreamPitch, maxScreamPitch);
         public GameObject ScreamVfxPrefab => screamVfxPrefab;
         public float VfxLifetime => vfxLifetime;
-
-        private void OnValidate()
-        {
-            type = SheepType.ScreamerGoat;
-            affectedSheepLayer &= ~PlayerLayer;
-        }
     }
 }

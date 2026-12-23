@@ -9,12 +9,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         [SerializeField] private SO_BalloonSheep config;
 
         private Rigidbody rb;
+        private Vector3 originalScale;
         private bool isFloating;
         private float floatTimer;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
+            originalScale = transform.localScale;
         }
 
         public void OnReleased()
@@ -33,7 +35,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private void FixedUpdate()
         {
-            if (config == null || !isFloating)
+            if (config == null)
+                return;
+
+            UpdateScale();
+
+            if (!isFloating)
                 return;
 
             if (!rb.useGravity)
@@ -51,6 +58,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
             ApplyFloatForce();
             ApplySpin();
+        }
+
+        private void UpdateScale()
+        {
+            Vector3 targetScale = isFloating ? originalScale * config.InflatedScale : originalScale;
+            if (transform.localScale != targetScale)
+                transform.localScale = Vector3.MoveTowards(
+                    transform.localScale, targetScale, config.InflateSpeed * Time.fixedDeltaTime);
         }
 
         private void ApplyFloatForce()

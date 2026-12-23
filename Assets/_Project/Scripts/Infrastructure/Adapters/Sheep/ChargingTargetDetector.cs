@@ -1,3 +1,4 @@
+using SheepYeet.Architecture.Model;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Adapters.Sheep
@@ -46,7 +47,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return false;
 
             SheepObject sheep = candidate.GetComponentInParent<SheepObject>();
-            return sheep == null || !sheep.Model.IsDelivered;
+            return sheep == null || (!sheep.Model.IsDelivered && sheep.Model.Type != SheepType.Heavy);
         }
     }
 }

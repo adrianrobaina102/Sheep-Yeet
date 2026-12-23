@@ -13,12 +13,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private readonly Collider[] playerBuffer = new Collider[1];
         private readonly Collider[] sheepBuffer = new Collider[MaxAffectedSheep];
         private AudioSource audioSource;
+        private SheepMovement movement;
         private float cooldownTimer;
         private bool isDisabled;
 
         private void Awake()
         {
             audioSource = GetComponent<AudioSource>();
+            movement = GetComponent<SheepMovement>();
         }
 
         private void Update()
@@ -49,11 +51,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private bool IsPlayerInRange()
         {
+            if (movement == null || movement.Config == null)
+                return false;
+
             int hits = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 config.ScreamRadius,
                 playerBuffer,
-                config.PlayerLayer,
+                movement.Config.PlayerLayer,
                 QueryTriggerInteraction.Ignore);
             return hits > 0;
         }

@@ -9,6 +9,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private Rigidbody rb;
         private SO_PlayerMovement config;
         private PlayerInputReader input;
+        private float knockbackTimer;
 
         private void Awake()
         {
@@ -23,10 +24,21 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             this.input = input;
         }
 
+        public void ApplyKnockback(float duration)
+        {
+            knockbackTimer = Mathf.Max(knockbackTimer, duration);
+        }
+
         private void FixedUpdate()
         {
             if (config == null || input == null)
                 return;
+
+            if (knockbackTimer > 0f)
+            {
+                knockbackTimer -= Time.fixedDeltaTime;
+                return;
+            }
 
             Vector3 moveDirection = GetMoveDirection(input.MoveInput);
             ApplyHorizontalMovement(moveDirection);
