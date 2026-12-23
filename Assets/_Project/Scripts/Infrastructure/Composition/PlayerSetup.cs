@@ -1,4 +1,5 @@
 using SheepYeet.Architecture.Model;
+using SheepYeet.Architecture.Operations.Round;
 using SheepYeet.Architecture.Operations.Settings;
 using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Adapters.Settings;
@@ -24,6 +25,8 @@ namespace SheepYeet.Infrastructure.Composition
 
         [Header("HUD")]
         [SerializeField] private ThrowChargeUI throwChargeUI;
+
+        private RoundTimerOperation boundRoundTimer;
 
         private void Awake()
         {
@@ -70,7 +73,22 @@ namespace SheepYeet.Infrastructure.Composition
                 playerGrab.OnChargeChanged -= throwChargeUI.ShowCharge;
                 playerGrab.OnChargeEnded -= throwChargeUI.Hide;
             }
+
+            if (boundRoundTimer != null)
+                boundRoundTimer.OnRoundEnded -= HandleRoundEnded;
         }
+
+        public void BindRoundTimer(RoundTimerOperation roundTimer)
+        {
+            if (boundRoundTimer != null)
+                boundRoundTimer.OnRoundEnded -= HandleRoundEnded;
+
+            boundRoundTimer = roundTimer;
+            if (boundRoundTimer != null)
+                boundRoundTimer.OnRoundEnded += HandleRoundEnded;
+        }
+
+        private void HandleRoundEnded() => SetGameplayActive(false);
 
         private void OnSettingsChanged(UserSettings settings)
         {
@@ -83,6 +101,17 @@ namespace SheepYeet.Infrastructure.Composition
             playerLook.enabled = !isOpen;
             if (playerGrab != null)
                 playerGrab.enabled = !isOpen;
+        }
+
+        public void SetGameplayActive(bool active)
+        {
+            if (playerMovement != null) playerMovement.enabled = active;
+            if (playerJump != null) playerJump.enabled = active;
+            if (playerLook != null) playerLook.enabled = active;
+            if (playerGrab != null) playerGrab.enabled = active;
+
+            Cursor.lockState = active ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !active;
         }
     }
 }

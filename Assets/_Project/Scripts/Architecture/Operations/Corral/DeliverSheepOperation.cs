@@ -6,12 +6,15 @@ namespace SheepYeet.Architecture.Operations.Corral
     public sealed class DeliverSheepOperation
     {
         public ScoreState CurrentScore { get; private set; }
+        public bool IsLocked { get; private set; }
 
         public event Action<ScoreState> OnScoreChanged;
 
+        public void Lock() => IsLocked = true;
+
         public bool Execute(Sheep sheep)
         {
-            if (sheep.IsDelivered)
+            if (IsLocked || sheep.IsDelivered)
                 return false;
 
             CurrentScore = CurrentScore.AddSheep(sheep.BasePoints);
@@ -21,7 +24,7 @@ namespace SheepYeet.Architecture.Operations.Corral
 
         public bool Undo(Sheep sheep)
         {
-            if (!sheep.IsDelivered)
+            if (IsLocked || !sheep.IsDelivered)
                 return false;
 
             CurrentScore = CurrentScore.RemoveSheep(sheep.BasePoints);

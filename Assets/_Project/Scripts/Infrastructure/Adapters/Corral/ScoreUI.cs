@@ -16,5 +16,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
 
             scoreText.text = string.Format(scoreFormat, state.TotalScore, state.DeliveredCount);
         }
+
+        public void SetVisible(bool visible) => gameObject.SetActive(visible);
     }
 }
