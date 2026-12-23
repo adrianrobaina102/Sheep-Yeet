@@ -1947,8 +1947,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 161257865d193984eb82be7389a50e64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Sheep.SheepObject
-  config: {fileID: 11400000, guid: c1731c75f416cc2409372f89afee3493, type: 2}
+  sheepType: 0
+  mass: 1.5
+  basePoints: 100
   throwTrail: {fileID: 1900000106}
+  showTypeLabel: 1
 --- !u!114 &1900000104
 MonoBehaviour:
   m_ObjectHideFlags: 0

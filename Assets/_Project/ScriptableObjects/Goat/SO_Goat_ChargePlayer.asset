@@ -40,8 +40,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   detectRadius: 7
-  chargeSpeed: 7
-  hitForce: 14
-  upwardHitForce: 3
-  chargeCooldown: 3
+  chargeSpeed: 7.5
+  hitForce: 20
+  upwardHitForce: 3.5
+  chargeCooldown: 5
   chargeDuration: 2
+  maxBurstCharges: 1
+  burstPause: 0.4
+  playerKnockbackDuration: 0.35
+  missSpeedMultiplier: 1.45
+  missBoostDuration: 2

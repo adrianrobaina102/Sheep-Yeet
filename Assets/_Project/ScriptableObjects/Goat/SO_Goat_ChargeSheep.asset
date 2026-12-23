@@ -39,9 +39,14 @@ MonoBehaviour:
   targetLayer:
     serializedVersion: 2
     m_Bits: 128
-  detectRadius: 7
-  chargeSpeed: 6.5
-  hitForce: 12
-  upwardHitForce: 2.5
-  chargeCooldown: 3
+  detectRadius: 8
+  chargeSpeed: 9.5
+  hitForce: 16
+  upwardHitForce: 5.5
+  chargeCooldown: 9
   chargeDuration: 2
+  maxBurstCharges: 3
+  burstPause: 0.35
+  playerKnockbackDuration: 0
+  missSpeedMultiplier: 1.3
+  missBoostDuration: 1.5

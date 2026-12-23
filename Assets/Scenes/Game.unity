@@ -4405,6 +4405,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: P_Sheep_Balloon
       objectReference: {fileID: 0}
+    - target: {fileID: 1868461999194698450, guid: b24a7df339e4480b9df5914ad8f1a392, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

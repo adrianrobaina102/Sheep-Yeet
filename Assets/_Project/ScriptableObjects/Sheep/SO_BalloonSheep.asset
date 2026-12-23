@@ -42,3 +42,5 @@ MonoBehaviour:
   spinTorque: 2
   minFloatDuration: 2
   maxFloatDuration: 5
+  inflatedScale: 1.7
+  inflateSpeed: 3.5

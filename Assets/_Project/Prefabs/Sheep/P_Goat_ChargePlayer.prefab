@@ -4424,8 +4424,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 161257865d193984eb82be7389a50e64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Sheep.SheepObject
-  config: {fileID: 11400000, guid: 50c11b7ffa4c52346a605a0893a99bf8, type: 2}
+  sheepType: 7
+  mass: 2
+  basePoints: 250
   throwTrail: {fileID: 1900000106}
+  showTypeLabel: 1
 --- !u!114 &1900000104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4438,7 +4441,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1768d42408a19bd46b261061f661834e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Sheep.SheepMovement
-  config: {fileID: 11400000, guid: 50c11b7ffa4c52346a605a0893a99bf8, type: 2}
+  config: {fileID: 11400000, guid: c1731c75f416cc2409372f89afee3493, type: 2}
   animator: {fileID: 4026167085268298928}
   groundCheck: {fileID: 0}
   groundCheckRadius: 0.25
@@ -4585,7 +4588,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ae9771dab317884c986a90c8eb69a5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Sheep.SheepAudio
-  config: {fileID: 11400000, guid: 50c11b7ffa4c52346a605a0893a99bf8, type: 2}
+  config: {fileID: 11400000, guid: c1731c75f416cc2409372f89afee3493, type: 2}
 --- !u!82 &1900000108
 AudioSource:
   m_ObjectHideFlags: 0
