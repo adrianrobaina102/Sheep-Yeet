@@ -12,35 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c92d933e0ac48741b0ad82d7336e379, type: 3}
   m_Name: SO_BalloonSheep
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_BalloonSheep
-  type: 2
-  mass: 1.5
-  basePoints: 180
-  walkSpeed: 2
-  fleeSpeed: 3.8
-  fleeRadius: 3.5
-  turnSpeed: 8
-  wanderInterval: 5
-  stunDuration: 1.5
-  maxHoldDuration: 4.5
-  flipRecoverDelay: 10
-  playerLayer:
-    serializedVersion: 2
-    m_Bits: 256
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  bleatClips:
-  - {fileID: 8300000, guid: 4c098b3c63310064080ffd3265dd16da, type: 3}
-  - {fileID: 8300000, guid: 7ad623af03aa83b46bf333f14dcd5d12, type: 3}
-  - {fileID: 8300000, guid: 691a0726a82ea9844b6e6358f64941c8, type: 3}
-  - {fileID: 8300000, guid: 033df03c65c30024eb51af760ee1d8e1, type: 3}
-  minBleatInterval: 30
-  maxBleatInterval: 120
-  pitchVariation: 0.1
   floatAcceleration: 11.5
   maxRiseSpeed: 4
   spinTorque: 2
   minFloatDuration: 2
   maxFloatDuration: 5
-  inflatedScale: 1.7
-  inflateSpeed: 3.5
+  inflatedScale: {x: 3, y: 1, z: 1}
+  inflateSpeed: 6
