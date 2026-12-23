@@ -18,10 +18,14 @@
 
 ## 3. Notas de Testeo y Ajustes Pendientes *(Para el Adri del futuro)*
 1. **Cabra Embiste Jugador (`ChargePlayerGoat`):**
-   - Hacer la embestida más fuerte (o variable).
-   - **Detalle técnico detectado:** cuando el Player está quieto se nota el empujón, pero cuando está en movimiento casi no se nota (causa probable: `PlayerMovement.FixedUpdate()` está sobrescribiendo `rb.linearVelocity` justo después del golpe, igual que pasaba con `SheepMovement` antes de añadir `Stun`!).
+   - Ajustar fuerza de embestida y boost tras fallar tras últimas pruebas.
 2. **Oveja Pesada (`Heavy`):**
-   - Darle una vuelta de diseño para que aporte algo divertido en vez de ser solo un estorbo pesado (por ejemplo: que no se la pueda llevar el OVNI o que al lanzarla aplaste/empuje a otras).
+   - Darle una mecánica extra divertida (por ejemplo mini temblor al caer fuerte; ya es inmune a cabezazos de `ChargeSheepGoat`).
 3. **Cabra Embiste Ovejas (`ChargeSheepGoat`):**
-   - Volverla aún más loca/agresiva en ciertos momentos (menor cooldown o ráfagas de embestidas seguidas).
-4. **Ovejas pendientes de ajuste fino:** `Bouncy` (rebotona) y `Balloon` (globo).
+   - Terminar de balancear ráfagas (`MaxBurstCharges`) y cooldown (`9s`).
+4. **Ovejas `Bouncy` y `Balloon`:**
+   - Ajuste fino de rebotes/fuerzas y del hinchado en `Root_joint`.
+5. **Fin de Ronda (`RoundEndUI`):**
+   - Ahora solo muestra el botón **Reiniciar**. En el futuro añadir desglose de puntos por tipo, medallas/récord y menú principal.
+6. **Evento OVNI:**
+   - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.

@@ -38,8 +38,12 @@
           <mxGeometry x="1030" y="45" width="290" height="155" as="geometry" />
         </mxCell>
 
-        <mxCell id="dev_time_controls" value="&lt;b&gt;DevTimeControls [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;(UNITY_EDITOR || DEVELOPMENT_BUILD)&lt;/i&gt;&lt;hr&gt;- timerOp : RoundTimerOperation&lt;br&gt;- isSectionActive : bool&lt;hr&gt;+ Initialize(op, config, ui) : void&lt;br&gt;- Update() : void &lt;i&gt;(1: toggle, +/-: time, P: pause, 9: end)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="1030" y="215" width="310" height="145" as="geometry" />
+        <mxCell id="dev_time_controls" value="&lt;b&gt;DevTimeControls&lt;/b&gt;&lt;br&gt;&lt;i&gt;(UNITY_EDITOR || DEVELOPMENT_BUILD)&lt;/i&gt;&lt;hr&gt;- timerOp : RoundTimerOperation&lt;br&gt;- isSectionActive : bool&lt;hr&gt;+ Initialize(op, config, ui) : void&lt;br&gt;- Update() : void &lt;i&gt;(1: toggle, +/-: time, P: pause, 9: end)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1030" y="220" width="290" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="round_end_ui" value="&lt;b&gt;RoundEndUI [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- panelRoot : GameObject&lt;br&gt;- summaryText : TMP_Text&lt;br&gt;- restartButton : Button&lt;hr&gt;+ Show(ScoreState) / Hide() : void&lt;br&gt;- RestartScene() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1340" y="45" width="185" height="165" as="geometry" />
         </mxCell>
 
         <!-- Architecture Container -->
