@@ -56,5 +56,19 @@ namespace SheepYeet.Tests.EditMode
             Assert.AreEqual(100, updated.TotalScore);
             Assert.AreEqual(2, updated.DeliveredCount);
         }
+
+        [Test]
+        public void Undo_WhenSheepDelivered_RemovesPointsAndDecrementsCount()
+        {
+            var operation = new DeliverSheepOperation();
+            var sheep = new Sheep(1, SheepType.Normal, 100);
+            operation.Execute(sheep);
+
+            bool undone = operation.Undo(sheep.MarkDelivered());
+
+            Assert.IsTrue(undone);
+            Assert.AreEqual(0, operation.CurrentScore.TotalScore);
+            Assert.AreEqual(0, operation.CurrentScore.DeliveredCount);
+        }
     }
 }
