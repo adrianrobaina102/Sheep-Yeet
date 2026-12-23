@@ -5,6 +5,7 @@ Este archivo contiene las **reglas siempre activas** del proyecto. La documentac
 - **[Arquitectura, Nomenclatura y Unity](docs/agent/architecture.md):** Estructura `Assets/_Project/`, Arquitectura Hexagonal (`.asmdef`), Clean Code, Pure DI y Layers/Physics.
 - **[Diseño de Juego y Paleta](docs/agent/game-design.md):** Temática, pilares de *Sheep Yeet*, código de color, audio dinámico y alcance multijugador.
 - **[GitFlow, Versionado y Roadmap](docs/agent/roadmap.md):** Ramas, tags (`v1.0.0` – `v3.0.0`), estado actual y tareas inmediatas (TODO).
+- **Skills del Proyecto (`.agents/skills/`):** Guías bajo demanda para [YAML/Prefabs de Unity](.agents/skills/unity-yaml-prefabs/SKILL.md), [Flujo Hexagonal](.agents/skills/hexagonal-feature/SKILL.md) y [GitFlow/Commits Atómicos](.agents/skills/gitflow-atomic-commits/SKILL.md).
 
 ---
 
