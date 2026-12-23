@@ -24,6 +24,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private SO_RoundConfig roundConfig;
         [SerializeField] private RoundTimerUI roundTimerUI;
         [SerializeField] private DevTimeControls devTimeControls;
+        [SerializeField] private RoundEndUI roundEndUI;
 
         private DeliverSheepOperation deliverOperation;
         private RoundTimerOperation roundTimerOperation;
@@ -48,6 +49,7 @@ namespace SheepYeet.Infrastructure.Composition
             scoreUI?.SetVisible(false);
             roundTimerUI?.SetDevOverlayVisible(false);
             roundTimerUI?.SetVisible(false);
+            roundEndUI?.Hide();
             devTimeControls?.Initialize(null, roundConfig, roundTimerUI);
         }
 
@@ -62,6 +64,7 @@ namespace SheepYeet.Infrastructure.Composition
             scoreUI?.UpdateScore(deliverOperation.CurrentScore);
             roundTimerUI?.SetVisible(true);
             roundTimerUI?.Initialize(roundTimerOperation);
+            roundEndUI?.Hide();
             devTimeControls?.Initialize(roundTimerOperation, roundConfig, roundTimerUI);
 
             BindPlayers();
@@ -108,6 +111,11 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void HandleTimeChanged(RoundState state) => roundTimerUI?.UpdateTimer(state);
 
-        private void HandleRoundEnded() => deliverOperation?.Lock();
+        private void HandleRoundEnded()
+        {
+            deliverOperation?.Lock();
+            if (deliverOperation != null)
+                roundEndUI?.Show(deliverOperation.CurrentScore);
+        }
     }
 }
