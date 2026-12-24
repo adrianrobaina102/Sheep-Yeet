@@ -29,3 +29,5 @@
    - Ahora solo muestra el botón **Reiniciar**. En el futuro añadir desglose de puntos por tipo, medallas/récord y menú principal.
 6. **Evento OVNI:**
    - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.
+7. **Armas Melee (`PlayerMelee` / `SO_MeleeWeapon`):**
+   - Añadir barra/slider de carga o fuerza para golpes melee (similar al de lanzamiento), además de ajustar rotaciones de agarre y sonidos por arma (`BaseballBat`, `FryingPan`, `ToyHammer`).
