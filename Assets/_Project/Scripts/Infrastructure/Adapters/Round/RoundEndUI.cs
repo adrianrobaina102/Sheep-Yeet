@@ -33,6 +33,9 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
             if (summaryText != null)
                 summaryText.text = string.Format(summaryFormat, finalScore.TotalScore, finalScore.DeliveredCount);
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         public void Hide()
@@ -43,6 +46,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
         private static void RestartScene()
         {
+            Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
     }

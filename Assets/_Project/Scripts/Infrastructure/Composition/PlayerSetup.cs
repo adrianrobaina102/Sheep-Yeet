@@ -21,6 +21,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerGrab playerGrab;
 
         [Header("Settings")]
+        [SerializeField] private PauseMenuUI pauseMenu;
         [SerializeField] private SettingsMenuUI settingsMenu;
 
         [Header("HUD")]
@@ -56,8 +57,12 @@ namespace SheepYeet.Infrastructure.Composition
             {
                 settingsMenu.Initialize(currentSettings, defaults, saveSettings);
                 settingsMenu.OnSettingsChanged += OnSettingsChanged;
-                settingsMenu.OnMenuToggled += OnSettingsMenuToggled;
+                if (pauseMenu == null)
+                    settingsMenu.OnMenuToggled += OnSettingsMenuToggled;
             }
+
+            if (pauseMenu != null)
+                pauseMenu.OnPauseToggled += OnSettingsMenuToggled;
         }
 
         private void OnDestroy()
@@ -67,6 +72,9 @@ namespace SheepYeet.Infrastructure.Composition
                 settingsMenu.OnSettingsChanged -= OnSettingsChanged;
                 settingsMenu.OnMenuToggled -= OnSettingsMenuToggled;
             }
+
+            if (pauseMenu != null)
+                pauseMenu.OnPauseToggled -= OnSettingsMenuToggled;
 
             if (playerGrab != null && throwChargeUI != null)
             {
@@ -88,7 +96,11 @@ namespace SheepYeet.Infrastructure.Composition
                 boundRoundTimer.OnRoundEnded += HandleRoundEnded;
         }
 
-        private void HandleRoundEnded() => SetGameplayActive(false);
+        private void HandleRoundEnded()
+        {
+            pauseMenu?.SetCanPause(false);
+            SetGameplayActive(false);
+        }
 
         private void OnSettingsChanged(UserSettings settings)
         {
