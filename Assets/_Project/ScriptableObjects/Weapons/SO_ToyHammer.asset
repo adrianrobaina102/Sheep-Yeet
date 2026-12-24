@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: SO_ToyHammer
   m_EditorClassIdentifier: 
   weaponName: Toy Hammer
-  force: 18
-  upwardForce: 8
+  force: 12
+  upwardForce: 5.5
   range: 3
   hitRadius: 1.5
   cooldown: 0.55
@@ -27,4 +27,4 @@ MonoBehaviour:
   swingAngle: 65
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
-  hitVfxPrefab: {fileID: 0}
+  hitVfxPrefab: {fileID: 3538170396574824354, guid: 265d3a5ba69981a4698ceabcedf368b0, type: 3}
