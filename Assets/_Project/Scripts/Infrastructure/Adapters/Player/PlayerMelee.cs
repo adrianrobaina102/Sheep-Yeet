@@ -134,11 +134,15 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (cameraTransform == null)
                 return;
 
-            Vector3 center = cameraTransform.position + cameraTransform.forward * (config.Range * 0.6f);
-            Collider[] colliders = Physics.OverlapSphere(center, config.HitRadius, config.HitLayerMask, QueryTriggerInteraction.Ignore);
+            Vector3 horizontalForward = GetHorizontalForward();
+            Vector3 center = transform.position + horizontalForward * (config.Range * 0.55f);
+            Vector3 bottom = center + Vector3.down * 0.5f;
+            Vector3 top = center + Vector3.up * 1.5f;
+
+            Collider[] colliders = Physics.OverlapCapsule(bottom, top, config.HitRadius, config.HitLayerMask, QueryTriggerInteraction.Ignore);
 
             hitBodies.Clear();
-            Vector3 impulse = cameraTransform.forward * config.Force + Vector3.up * config.UpwardForce;
+            Vector3 impulse = horizontalForward * config.Force + Vector3.up * config.UpwardForce;
             bool hitAny = false;
 
             for (int i = 0; i < colliders.Length; i++)
@@ -147,12 +151,23 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 if (body == null || body == playerBody || body.isKinematic || !hitBodies.Add(body))
                     continue;
 
-                body.AddForce(impulse, ForceMode.VelocityChange);
+                Sheep.SheepMovement movement = body.GetComponent<Sheep.SheepMovement>();
+                if (movement != null)
+                    movement.ApplyKnockback(impulse);
+                else
+                    body.AddForce(impulse, ForceMode.VelocityChange);
+
                 hitAny = true;
             }
 
             if (hitAny && equippedWeapon != null)
                 equippedWeapon.PlayHitFeedback(center);
+        }
+
+        private Vector3 GetHorizontalForward()
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
+            return flat.sqrMagnitude > 0.001f ? flat.normalized : transform.forward;
         }
 
         private void OnDrawGizmosSelected()
@@ -161,9 +176,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
 
             SO_MeleeWeapon config = equippedWeapon.Config;
-            Vector3 center = cameraTransform.position + cameraTransform.forward * (config.Range * 0.6f);
+            Vector3 center = transform.position + GetHorizontalForward() * (config.Range * 0.55f);
             Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.5f);
-            Gizmos.DrawWireSphere(center, config.HitRadius);
+            Gizmos.DrawWireSphere(center + Vector3.down * 0.5f, config.HitRadius);
+            Gizmos.DrawWireSphere(center + Vector3.up * 1.5f, config.HitRadius);
         }
 
         private void BreakEquippedWeapon()

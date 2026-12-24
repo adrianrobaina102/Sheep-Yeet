@@ -12,6 +12,18 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         public SO_MeleeWeapon Config => config;
 
+        private Collider[] allColliders;
+
+        private void Awake()
+        {
+            allColliders = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < allColliders.Length; i++)
+            {
+                if (allColliders[i] != null)
+                    allColliders[i].gameObject.layer = gameObject.layer;
+            }
+        }
+
         private void Reset()
         {
             rb = GetComponent<Rigidbody>();
@@ -21,6 +33,15 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         public void SetEquipped(bool equipped, Transform holdPoint)
         {
+            if (allColliders == null || allColliders.Length == 0)
+                allColliders = GetComponentsInChildren<Collider>(true);
+
+            for (int i = 0; i < allColliders.Length; i++)
+            {
+                if (allColliders[i] != null)
+                    allColliders[i].enabled = !equipped;
+            }
+
             if (worldCollider != null)
                 worldCollider.enabled = !equipped;
 
