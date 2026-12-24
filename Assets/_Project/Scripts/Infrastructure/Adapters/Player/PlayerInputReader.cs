@@ -73,6 +73,13 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             return WasKeyReleased(dropThrowKey) || WasGamepadDropThrowReleased();
         }
 
+        public bool ConsumeAttackPressed()
+        {
+            bool mouse = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+            bool gamepad = Gamepad.current != null && Gamepad.current.rightShoulder.wasPressedThisFrame;
+            return mouse || gamepad;
+        }
+
         private static bool IsKeyHeld(Key key) => Keyboard.current != null && Keyboard.current[key].isPressed;
 
         private static bool WasKeyPressed(Key key) => Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;

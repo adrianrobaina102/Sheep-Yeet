@@ -9,7 +9,7 @@ namespace SheepYeet.Architecture.Model
 
         public ScoreState(int totalScore, int deliveredCount)
         {
-            TotalScore = Math.Max(0, totalScore);
+            TotalScore = totalScore;
             DeliveredCount = Math.Max(0, deliveredCount);
         }
 
@@ -21,6 +21,16 @@ namespace SheepYeet.Architecture.Model
         public ScoreState RemoveSheep(int points)
         {
             return new ScoreState(TotalScore - Math.Max(0, points), DeliveredCount - 1);
+        }
+
+        public ScoreState SubtractPenalty(int penaltyPoints)
+        {
+            return new ScoreState(TotalScore - Math.Max(0, penaltyPoints), DeliveredCount);
+        }
+
+        public ScoreState RestorePenalty(int penaltyPoints)
+        {
+            return new ScoreState(TotalScore + Math.Max(0, penaltyPoints), DeliveredCount);
         }
 
         public bool Equals(ScoreState other)

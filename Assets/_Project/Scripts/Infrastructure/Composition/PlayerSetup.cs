@@ -19,6 +19,8 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerJump playerJump;
         [SerializeField] private PlayerLook playerLook;
         [SerializeField] private PlayerGrab playerGrab;
+        [SerializeField] private PlayerMelee playerMelee;
+        [SerializeField] private Transform cameraTransform;
 
         [Header("Settings")]
         [SerializeField] private PauseMenuUI pauseMenu;
@@ -36,13 +38,16 @@ namespace SheepYeet.Infrastructure.Composition
             playerLook.Initialize(lookConfig, playerInput);
             if (playerGrab != null)
             {
-                playerGrab.Initialize(grabConfig, playerInput);
+                playerGrab.Initialize(grabConfig, playerInput, playerMelee);
                 if (throwChargeUI != null)
                 {
                     playerGrab.OnChargeChanged += throwChargeUI.ShowCharge;
                     playerGrab.OnChargeEnded += throwChargeUI.Hide;
                 }
             }
+
+            if (playerMelee != null)
+                playerMelee.Initialize(playerInput, cameraTransform);
 
             JsonSettingsRepository repository = new JsonSettingsRepository();
             LoadSettingsOperation loadSettings = new LoadSettingsOperation(repository);
@@ -113,6 +118,8 @@ namespace SheepYeet.Infrastructure.Composition
             playerLook.enabled = !isOpen;
             if (playerGrab != null)
                 playerGrab.enabled = !isOpen;
+            if (playerMelee != null)
+                playerMelee.enabled = !isOpen;
         }
 
         public void SetGameplayActive(bool active)
@@ -121,6 +128,7 @@ namespace SheepYeet.Infrastructure.Composition
             if (playerJump != null) playerJump.enabled = active;
             if (playerLook != null) playerLook.enabled = active;
             if (playerGrab != null) playerGrab.enabled = active;
+            if (playerMelee != null) playerMelee.enabled = active;
 
             Cursor.lockState = active ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !active;

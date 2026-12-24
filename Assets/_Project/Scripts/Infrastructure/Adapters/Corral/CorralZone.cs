@@ -8,6 +8,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
     public sealed class CorralZone : MonoBehaviour
     {
         [SerializeField] private LayerMask sheepLayer;
+        [SerializeField] private LayerMask goatLayer;
         [SerializeField] private int deliveredLayer;
 
         private DeliverSheepOperation deliverOperation;
@@ -26,37 +27,44 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
 
         private void OnTriggerEnter(Collider other)
         {
-            if (deliverOperation == null || !IsInLayer(other.gameObject.layer))
+            int layer = other.gameObject.layer;
+            bool isSheep = IsInMask(sheepLayer, layer);
+            bool isGoat = IsInMask(goatLayer, layer);
+            if (deliverOperation == null || (!isSheep && !isGoat))
                 return;
 
-            SheepObject sheep = other.GetComponentInParent<SheepObject>();
-            if (sheep == null || sheep.Model.IsDelivered)
+            SheepObject animal = other.GetComponentInParent<SheepObject>();
+            if (animal == null || animal.Model.IsDelivered)
                 return;
 
-            if (!deliverOperation.Execute(sheep.Model))
+            if (!deliverOperation.Execute(animal.Model, isGoat))
                 return;
 
-            sheep.MarkDelivered();
-            sheep.gameObject.layer = deliveredLayer;
+            animal.MarkDelivered();
+            if (isSheep)
+                animal.gameObject.layer = deliveredLayer;
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (deliverOperation == null || other.gameObject.layer != deliveredLayer)
+            int layer = other.gameObject.layer;
+            bool isGoat = IsInMask(goatLayer, layer);
+            if (deliverOperation == null || (layer != deliveredLayer && !isGoat))
                 return;
 
-            SheepObject sheep = other.GetComponentInParent<SheepObject>();
-            if (sheep == null || !sheep.Model.IsDelivered)
+            SheepObject animal = other.GetComponentInParent<SheepObject>();
+            if (animal == null || !animal.Model.IsDelivered)
                 return;
 
-            if (!deliverOperation.Undo(sheep.Model))
+            if (!deliverOperation.Undo(animal.Model, isGoat))
                 return;
 
-            sheep.UnmarkDelivered();
-            sheep.gameObject.layer = sheepLayerIndex;
+            animal.UnmarkDelivered();
+            if (!isGoat)
+                animal.gameObject.layer = sheepLayerIndex;
         }
 
-        private bool IsInLayer(int layer) => (sheepLayer.value & (1 << layer)) != 0;
+        private static bool IsInMask(LayerMask mask, int layer) => (mask.value & (1 << layer)) != 0;
 
         private static int ExtractFirstLayerIndex(int mask)
         {
