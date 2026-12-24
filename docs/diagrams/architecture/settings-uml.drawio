@@ -18,7 +18,7 @@
           <mxGeometry x="25" y="205" width="295" height="85" as="geometry" />
         </mxCell>
 
-        <mxCell id="pause_ui" value="&lt;b&gt;PauseMenuUI&lt;/b&gt; &lt;i&gt;[NUEVO]&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- pausePanel, settingsMenu&lt;br&gt;- resumeButton, settingsButton, quitButton&lt;hr&gt;+ event Action&amp;lt;bool&amp;gt; OnPauseToggled&lt;br&gt;+ SetCanPause(bool) / Resume() : void&lt;br&gt;- Escape -&gt; Time.timeScale (0 / 1) &amp;amp; Cursor" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+        <mxCell id="pause_ui" value="&lt;b&gt;PauseMenuUI&lt;/b&gt; &lt;i&gt;[NUEVO]&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- pausePanel, settingsMenu&lt;br&gt;- resumeButton, settingsButton, quitButton&lt;hr&gt;+ event Action&amp;lt;bool&amp;gt; OnPauseToggled&lt;br&gt;+ SetCanPause(bool) / Resume() : void&lt;br&gt;- Escape / Start / B -&gt; Time.timeScale &amp;amp; EventSystem focus" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
           <mxGeometry x="345" y="45" width="305" height="145" as="geometry" />
         </mxCell>
 
