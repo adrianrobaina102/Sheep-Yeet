@@ -6,24 +6,28 @@
         <mxCell id="1" parent="0" />
 
         <!-- Infrastructure -->
-        <mxCell id="infra_box" value="Infrastructure - Settings (Unity .asmdef -&gt; references Architecture)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="30" y="20" width="1050" height="320" as="geometry" />
+        <mxCell id="infra_box" value="Infrastructure - Settings &amp; Pause (Unity .asmdef -&gt; references Architecture)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1080" height="330" as="geometry" />
         </mxCell>
 
-        <mxCell id="playersetup_ref" value="&lt;b&gt;PlayerSetup&lt;/b&gt; &lt;i&gt;(ya creado)&lt;/i&gt;&lt;hr&gt;Carga defaults, aplica a PlayerLook&lt;br&gt;y PlayerInputReader, y suscribe&lt;br&gt;OnSettingsChanged / OnMenuToggled" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="30" y="50" width="260" height="105" as="geometry" />
+        <mxCell id="playersetup_ref" value="&lt;b&gt;PlayerSetup&lt;/b&gt;&lt;hr&gt;Carga defaults, aplica a PlayerLook&lt;br&gt;y PlayerInputReader, suscribe&lt;br&gt;OnPauseToggled / OnSettingsChanged&lt;br&gt;y llama SetCanPause(false) al fin de ronda" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="45" width="275" height="115" as="geometry" />
         </mxCell>
 
-        <mxCell id="player_refs" value="&lt;b&gt;PlayerLook / PlayerInputReader&lt;/b&gt; &lt;i&gt;(ya creados)&lt;/i&gt;&lt;hr&gt;+ PlayerLook.ApplySettings(UserSettings)&lt;br&gt;+ PlayerInputReader.ApplyKeyBindings(UserSettings)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="30" y="195" width="290" height="90" as="geometry" />
+        <mxCell id="player_refs" value="&lt;b&gt;PlayerLook / PlayerInputReader&lt;/b&gt;&lt;hr&gt;+ PlayerLook.ApplySettings(UserSettings)&lt;br&gt;+ PlayerInputReader.ApplyKeyBindings(UserSettings)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="205" width="295" height="85" as="geometry" />
         </mxCell>
 
-        <mxCell id="settings_ui" value="&lt;b&gt;SettingsMenuUI&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- sensitivitySlider, invertYToggle, resetButton&lt;br&gt;- grabKeyButton, dropThrowKeyButton&lt;hr&gt;+ event Action&amp;lt;UserSettings&amp;gt; OnSettingsChanged&lt;br&gt;+ event Action&amp;lt;bool&amp;gt; OnMenuToggled&lt;br&gt;+ Initialize(initial, defaults, saveOp) : void&lt;br&gt;- ListenForKeyRebind(...) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="360" y="45" width="350" height="165" as="geometry" />
+        <mxCell id="pause_ui" value="&lt;b&gt;PauseMenuUI&lt;/b&gt; &lt;i&gt;[NUEVO]&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- pausePanel, settingsMenu&lt;br&gt;- resumeButton, settingsButton, quitButton&lt;hr&gt;+ event Action&amp;lt;bool&amp;gt; OnPauseToggled&lt;br&gt;+ SetCanPause(bool) / Resume() : void&lt;br&gt;- Escape -&gt; Time.timeScale (0 / 1) &amp;amp; Cursor" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="345" y="45" width="305" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="settings_ui" value="&lt;b&gt;SettingsMenuUI&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- pcTabButton, gamepadTabButton, backButton&lt;br&gt;- pcSection (editable), gamepadSection (solo lectura)&lt;br&gt;- gamepadStatusText (Gamepad.current)&lt;br&gt;- sensitivitySlider, invertYToggle, rebind keys&lt;hr&gt;+ IsOpen / IsRebinding : bool&lt;br&gt;+ event Action OnBackRequested&lt;br&gt;+ SetMenuOpen(bool) / RefreshGamepadStatus()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="685" y="40" width="370" height="165" as="geometry" />
         </mxCell>
 
         <mxCell id="json_repo" value="&lt;b&gt;JsonSettingsRepository&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Adapter&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- filePath : string (settings.json)&lt;hr&gt;+ Load() : UserSettings?&lt;br&gt;+ Save(settings : UserSettings) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="760" y="185" width="260" height="110" as="geometry" />
+          <mxGeometry x="760" y="215" width="260" height="100" as="geometry" />
         </mxCell>
 
         <!-- Architecture -->
@@ -44,8 +48,19 @@
         </mxCell>
 
         <!-- Edges -->
-        <mxCell id="e_setup_ui" value="Initialize &amp; subscribe" style="endArrow=open;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.4;" edge="1" parent="infra_box" source="playersetup_ref" target="settings_ui">
+        <mxCell id="e_setup_pause" value="subscribes OnPauseToggled" style="endArrow=open;html=1;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="infra_box" source="playersetup_ref" target="pause_ui">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pause_settings" value="opens / OnBackRequested" style="endArrow=open;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="infra_box" source="pause_ui" target="settings_ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_setup_ui" value="Initialize &amp; OnSettingsChanged" style="endArrow=open;html=1;exitX=0.7;exitY=1;entryX=0.2;entryY=1;" edge="1" parent="infra_box" source="playersetup_ref" target="settings_ui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="218" y="195" />
+              <mxPoint x="759" y="195" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="e_setup_pl" value="applies settings" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.45;entryY=0;" edge="1" parent="infra_box" source="playersetup_ref" target="player_refs">
           <mxGeometry relative="1" as="geometry" />
