@@ -82,5 +82,36 @@ namespace SheepYeet.Tests.EditMode
             Assert.IsFalse(delivered);
             Assert.AreEqual(0, operation.CurrentScore.TotalScore);
         }
+
+        [Test]
+        public void Execute_WithPenalty_SubtractsPointsWithoutChangingDeliveredCount()
+        {
+            var operation = new DeliverSheepOperation();
+            operation.Execute(new Sheep(1, SheepType.Normal, 100));
+            var goat = new Sheep(2, SheepType.ChargePlayerGoat, 30);
+
+            bool applied = operation.Execute(goat, isPenalty: true);
+
+            Assert.IsTrue(applied);
+            Assert.AreEqual(70, operation.CurrentScore.TotalScore);
+            Assert.AreEqual(1, operation.CurrentScore.DeliveredCount);
+        }
+
+        [Test]
+        public void Undo_WithPenalty_RestoresFullPenaltyPoints()
+        {
+            var operation = new DeliverSheepOperation();
+            operation.Execute(new Sheep(1, SheepType.Normal, 15));
+            var goat = new Sheep(2, SheepType.ChargePlayerGoat, 50);
+            operation.Execute(goat, isPenalty: true);
+
+            Assert.AreEqual(-35, operation.CurrentScore.TotalScore);
+
+            bool undone = operation.Undo(goat.MarkDelivered(), isPenalty: true);
+
+            Assert.IsTrue(undone);
+            Assert.AreEqual(15, operation.CurrentScore.TotalScore);
+            Assert.AreEqual(1, operation.CurrentScore.DeliveredCount);
+        }
     }
 }
