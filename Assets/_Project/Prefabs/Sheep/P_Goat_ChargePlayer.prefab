@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167083506042234}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: breast_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083586698218}
   - component: {fileID: 4026167083586698217}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -129,7 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083640612187}
   - component: {fileID: 4026167083640612186}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -215,7 +215,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083762519621}
   - component: {fileID: 4026167083762519620}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -300,7 +300,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167083779969913}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: HipFront_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -333,7 +333,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083783337447}
   - component: {fileID: 4026167083783337446}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark30
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -418,7 +418,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167083797770480}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Toes_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -450,7 +450,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083821470852}
   - component: {fileID: 4026167083821470851}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -535,7 +535,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167083825138163}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Rump_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -568,7 +568,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083860227991}
   - component: {fileID: 4026167083860227990}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark25
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -654,7 +654,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083868145448}
   - component: {fileID: 4026167083868145495}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -741,7 +741,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083914977940}
   - component: {fileID: 4026167083914977939}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -826,7 +826,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167083933980448}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Goat_Dark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -893,7 +893,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167083996007341}
   - component: {fileID: 4026167083996007340}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark33
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -979,7 +979,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084007580753}
   - component: {fileID: 4026167084007580752}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1065,7 +1065,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084008846357}
   - component: {fileID: 4026167084008846356}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1150,7 +1150,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084016830498}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: ToesFront_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1181,7 +1181,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084022005375}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Hip_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1213,7 +1213,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084028590752}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: HipFront_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1246,7 +1246,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084039460181}
   - component: {fileID: 4026167084039460180}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark32
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1331,7 +1331,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084041111771}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Root_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1363,7 +1363,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084076145029}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Eye_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1395,7 +1395,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084137526215}
   - component: {fileID: 4026167084137526214}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1480,7 +1480,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084153149284}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: KneeFront_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1512,7 +1512,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084177263490}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Neck1_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1545,7 +1545,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084205339817}
   - component: {fileID: 4026167084205339816}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1630,7 +1630,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084207864275}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Toes_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1662,7 +1662,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084237312263}
   - component: {fileID: 4026167084237312262}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1748,7 +1748,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084312466472}
   - component: {fileID: 4026167084312466519}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark27
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1834,7 +1834,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084395519386}
   - component: {fileID: 4026167084395519385}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark35
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1921,7 +1921,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084439827272}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Ear1_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1952,7 +1952,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084448062783}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: mamilla3_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1983,7 +1983,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084457134536}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Pelvis_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2019,7 +2019,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084465276037}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: AnkleFront_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2052,7 +2052,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084466388468}
   - component: {fileID: 4026167084466388467}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2137,7 +2137,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084469509034}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Tail1_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2168,7 +2168,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084615008714}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: mamilla3_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2199,7 +2199,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084622000097}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Base_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2231,7 +2231,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084646551526}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Eye_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2262,7 +2262,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084674947351}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Ankle_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2294,7 +2294,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084699160110}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Spine1_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2326,7 +2326,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084707932183}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Rump_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2358,7 +2358,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084715846535}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: ToesFront_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2389,7 +2389,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084719196555}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Neck_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2421,7 +2421,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084750308406}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Knee_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2455,7 +2455,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084753533190}
   - component: {fileID: 4026167084753533189}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark34
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2542,7 +2542,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084770063529}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Ear1_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2574,7 +2574,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084813770753}
   - component: {fileID: 4026167084813770752}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark21
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2659,7 +2659,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084820944619}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: RumpFront_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2692,7 +2692,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084851736122}
   - component: {fileID: 4026167084851736121}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2777,7 +2777,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084897054668}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Jaw_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2808,7 +2808,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084918756933}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Spine2_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2843,7 +2843,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084947387696}
   - component: {fileID: 4026167084947387711}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2929,7 +2929,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167084954981019}
   - component: {fileID: 4026167084954981018}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3014,7 +3014,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167084980839393}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Head_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3051,7 +3051,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085019463389}
   - component: {fileID: 4026167085019463388}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3136,7 +3136,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085143834069}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: KneeFront_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3169,7 +3169,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085183658348}
   - component: {fileID: 4026167085183658347}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark28
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3255,7 +3255,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085183728954}
   - component: {fileID: 4026167085183728953}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3340,7 +3340,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085186221253}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: AnkleFront_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3372,7 +3372,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085214076810}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: RumpFront_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3405,7 +3405,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085226824579}
   - component: {fileID: 4026167085226824578}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3500,7 +3500,7 @@ GameObject:
   - component: {fileID: 1900000106}
   - component: {fileID: 1900000107}
   - component: {fileID: 1900000108}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: P_Goat_ChargePlayer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3554,7 +3554,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085326133819}
   - component: {fileID: 4026167085326133818}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3640,7 +3640,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085341613914}
   - component: {fileID: 4026167085341613913}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark26
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3725,7 +3725,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085386521473}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Hip_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3758,7 +3758,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085388659171}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Ankle_R_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3790,7 +3790,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085406995336}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Knee_L_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3822,7 +3822,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4026167085416959642}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Tail0_M_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3855,7 +3855,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085454242607}
   - component: {fileID: 4026167085454242606}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark29
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3943,7 +3943,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085516423385}
   - component: {fileID: 4026167085516423384}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4029,7 +4029,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085519377220}
   - component: {fileID: 4026167085519377219}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4115,7 +4115,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085551653620}
   - component: {fileID: 4026167085551653619}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4201,7 +4201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085552247532}
   - component: {fileID: 4026167085552247531}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark22
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4287,7 +4287,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4026167085552765326}
   - component: {fileID: 4026167085552765325}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: GoatDark14
   m_TagString: Untagged
   m_Icon: {fileID: 0}

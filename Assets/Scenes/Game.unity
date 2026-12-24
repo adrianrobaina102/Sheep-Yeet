@@ -684,6 +684,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1192019164}
+  - {fileID: 1900000502}
   m_Father: {fileID: 876410212}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
@@ -1682,6 +1683,9 @@ MonoBehaviour:
   sheepLayer:
     serializedVersion: 2
     m_Bits: 128
+  goatLayer:
+    serializedVersion: 2
+    m_Bits: 512
   deliveredLayer: 0
 --- !u!114 &842532928
 MonoBehaviour:
@@ -1824,6 +1828,7 @@ GameObject:
   - component: {fileID: 876410214}
   - component: {fileID: 876410218}
   - component: {fileID: 876410219}
+  - component: {fileID: 1900000503}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -1948,6 +1953,8 @@ MonoBehaviour:
   playerJump: {fileID: 876410214}
   playerLook: {fileID: 876410218}
   playerGrab: {fileID: 876410219}
+  playerMelee: {fileID: 1900000503}
+  cameraTransform: {fileID: 330585546}
   pauseMenu: {fileID: 1900000401}
   settingsMenu: {fileID: 489648977}
   throwChargeUI: {fileID: 1900000020}
@@ -7838,6 +7845,75 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900000472}
   m_CullTransparentMesh: 1
+--- !u!1 &1900000501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900000502}
+  m_Layer: 0
+  m_Name: WeaponHoldPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1900000502
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.2164396, y: 0, z: 0, w: 0.976296}
+  m_LocalPosition: {x: 0.45, y: -0.35, z: 0.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 330585546}
+  m_LocalEulerAnglesHint: {x: 25, y: 0, z: 0}
+--- !u!114 &1900000503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876410208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d6791a10e454ea3933abe60c2c24e2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponHoldPoint: {fileID: 1900000502}
+--- !u!1001 &1900000504
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 100002, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
+      propertyPath: m_Name
+      value: ToyHammer
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
