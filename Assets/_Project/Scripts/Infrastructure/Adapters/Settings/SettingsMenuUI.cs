@@ -3,6 +3,7 @@ using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Settings;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
@@ -47,6 +48,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         public bool IsOpen => isOpen;
         public bool IsRebinding => rebindTarget != RebindTarget.None;
+        public GameObject DefaultSelectable => pcTabButton != null ? pcTabButton.gameObject : null;
 
         public event Action<UserSettings> OnSettingsChanged;
         public event Action<bool> OnMenuToggled;
@@ -239,6 +241,12 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
             if (menuPanel != null)
                 menuPanel.SetActive(isOpen);
+
+            if (isOpen && EventSystem.current != null && DefaultSelectable != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+                EventSystem.current.SetSelectedGameObject(DefaultSelectable);
+            }
 
             OnMenuToggled?.Invoke(isOpen);
         }

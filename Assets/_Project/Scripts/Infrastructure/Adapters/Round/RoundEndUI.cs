@@ -1,6 +1,7 @@
 using SheepYeet.Architecture.Model;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -36,6 +37,12 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
+            if (restartButton != null && EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+                EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
+            }
         }
 
         public void Hide()

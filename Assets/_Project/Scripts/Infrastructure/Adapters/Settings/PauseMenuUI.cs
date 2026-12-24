@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -44,17 +45,31 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         private void Update()
         {
-            if (!canPause || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (!canPause)
                 return;
 
             if (settingsMenu != null && settingsMenu.IsOpen)
             {
-                if (!settingsMenu.IsRebinding)
-                    CloseSettingsToPause();
+                HandleSettingsNavigation();
                 return;
             }
 
-            SetPaused(!isPaused);
+            if (WasPausePressed())
+            {
+                SetPaused(!isPaused);
+                return;
+            }
+
+            if (!isPaused)
+                return;
+
+            if (WasBackPressed())
+            {
+                SetPaused(false);
+                return;
+            }
+
+            EnsureSelection(resumeButton != null ? resumeButton.gameObject : null);
         }
 
         public void SetCanPause(bool allowed)
@@ -103,6 +118,9 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             settingsMenu?.SetMenuOpen(false);
             if (pausePanel != null && isPaused)
                 pausePanel.SetActive(true);
+
+            if (isPaused)
+                SelectObject(settingsButton != null ? settingsButton.gameObject : null);
         }
 
         private void SetPaused(bool paused)
@@ -118,8 +136,49 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
             Cursor.lockState = isPaused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = isPaused;
+            SelectObject(isPaused && resumeButton != null ? resumeButton.gameObject : null);
 
             OnPauseToggled?.Invoke(isPaused);
+        }
+
+        private void HandleSettingsNavigation()
+        {
+            if (settingsMenu.IsRebinding)
+                return;
+
+            if (WasPausePressed() || WasBackPressed())
+            {
+                CloseSettingsToPause();
+                return;
+            }
+
+            EnsureSelection(settingsMenu.DefaultSelectable);
+        }
+
+        private static bool WasPausePressed()
+        {
+            bool key = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+            bool pad = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
+            return key || pad;
+        }
+
+        private static bool WasBackPressed() =>
+            Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
+
+        private static void EnsureSelection(GameObject fallback)
+        {
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && fallback != null)
+                SelectObject(fallback);
+        }
+
+        private static void SelectObject(GameObject target)
+        {
+            if (EventSystem.current == null)
+                return;
+
+            EventSystem.current.SetSelectedGameObject(null);
+            if (target != null)
+                EventSystem.current.SetSelectedGameObject(target);
         }
 
         private static void QuitGame()
