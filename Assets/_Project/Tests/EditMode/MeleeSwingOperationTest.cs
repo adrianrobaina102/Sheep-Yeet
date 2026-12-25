@@ -6,40 +6,42 @@ namespace SheepYeet.Tests.EditMode
 {
     public sealed class MeleeSwingOperationTest
     {
+        private static WeaponData CreateSampleWeapon(int durability = 3)
+            => new WeaponData(8f, 20f, 1.5f, 5f, 2.2f, 0.9f, 0.5f, durability);
+
         [Test]
-        public void TryConsumeSwing_StartsCooldownAndDecrementsDurability()
+        public void TryConsumeSwing_StartsCooldownWithoutConsumingDurability()
         {
-            WeaponData data = new WeaponData(18f, 5f, 2.2f, 0.9f, 0.5f, 3);
-            MeleeSwingOperation op = new MeleeSwingOperation(data);
+            MeleeSwingOperation op = new MeleeSwingOperation(CreateSampleWeapon(3));
 
             bool swung = op.TryConsumeSwing();
 
             Assert.IsTrue(swung);
             Assert.IsFalse(op.CanSwing);
-            Assert.AreEqual(2, op.RemainingHits);
+            Assert.AreEqual(3, op.RemainingHits);
             Assert.AreEqual(0.5f, op.CooldownRemaining, 0.001f);
             Assert.IsFalse(op.IsBroken);
         }
 
         [Test]
-        public void TryConsumeSwing_ReturnsFalseWhileOnCooldown()
+        public void ConsumeHit_DecrementsDurabilityAndBreaksAtZero()
         {
-            WeaponData data = new WeaponData(18f, 5f, 2.2f, 0.9f, 0.5f, 3);
-            MeleeSwingOperation op = new MeleeSwingOperation(data);
-            op.TryConsumeSwing();
+            MeleeSwingOperation op = new MeleeSwingOperation(CreateSampleWeapon(2));
 
-            op.Tick(0.25f);
+            op.ConsumeHit();
+            Assert.AreEqual(1, op.RemainingHits);
+            Assert.IsFalse(op.IsBroken);
 
+            op.ConsumeHit();
+            Assert.AreEqual(0, op.RemainingHits);
+            Assert.IsTrue(op.IsBroken);
             Assert.IsFalse(op.CanSwing);
-            Assert.IsFalse(op.TryConsumeSwing());
-            Assert.AreEqual(2, op.RemainingHits);
         }
 
         [Test]
         public void Tick_RestoresSwingAfterCooldownExpires()
         {
-            WeaponData data = new WeaponData(18f, 5f, 2.2f, 0.9f, 0.5f, 3);
-            MeleeSwingOperation op = new MeleeSwingOperation(data);
+            MeleeSwingOperation op = new MeleeSwingOperation(CreateSampleWeapon(3));
             op.TryConsumeSwing();
 
             op.Tick(0.5f);
@@ -47,38 +49,33 @@ namespace SheepYeet.Tests.EditMode
             Assert.IsTrue(op.CanSwing);
             Assert.AreEqual(0f, op.CooldownRemaining, 0.001f);
             Assert.IsTrue(op.TryConsumeSwing());
-            Assert.AreEqual(1, op.RemainingHits);
         }
 
         [Test]
-        public void TryConsumeSwing_BreaksWeaponWhenDurabilityReachesZero()
+        public void InfiniteOverride_NeverBreaksEvenWithFiniteDurability()
         {
-            WeaponData data = new WeaponData(18f, 5f, 2.2f, 0.9f, 0.4f, 1);
-            MeleeSwingOperation op = new MeleeSwingOperation(data);
-
-            Assert.IsTrue(op.TryConsumeSwing());
-            op.Tick(1f);
-
-            Assert.IsTrue(op.IsBroken);
-            Assert.IsFalse(op.CanSwing);
-            Assert.IsFalse(op.TryConsumeSwing());
-        }
-
-        [Test]
-        public void InfiniteDurabilityWeapon_NeverBreaks()
-        {
-            WeaponData data = new WeaponData(18f, 5f, 2.2f, 0.9f, 0.2f, 0);
-            MeleeSwingOperation op = new MeleeSwingOperation(data);
+            MeleeSwingOperation op = new MeleeSwingOperation(CreateSampleWeapon(1), infiniteOverride: true);
 
             for (int i = 0; i < 5; i++)
             {
                 Assert.IsTrue(op.TryConsumeSwing());
-                op.Tick(0.2f);
+                op.ConsumeHit();
+                op.Tick(0.5f);
             }
 
             Assert.IsTrue(op.IsInfiniteDurability);
             Assert.IsFalse(op.IsBroken);
             Assert.IsTrue(op.CanSwing);
+        }
+
+        [Test]
+        public void CalculateForce_InterpolatesAndClampsBetweenMinAndMax()
+        {
+            MeleeSwingOperation op = new MeleeSwingOperation(CreateSampleWeapon());
+
+            Assert.AreEqual(8f, op.CalculateForce(-0.5f), 0.001f);
+            Assert.AreEqual(14f, op.CalculateForce(0.5f), 0.001f);
+            Assert.AreEqual(20f, op.CalculateForce(1.5f), 0.001f);
         }
     }
 }
