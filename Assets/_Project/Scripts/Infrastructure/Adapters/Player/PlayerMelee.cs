@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SheepYeet.Architecture.Operations.Melee;
 using SheepYeet.Infrastructure.Config;
@@ -9,6 +10,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
     {
         private const float DropDistance = 0.9f;
         private const float DropForwardSpeed = 3.5f;
+        private const float WindupAngle = 25f;
 
         [SerializeField] private Transform weaponHoldPoint;
 
@@ -20,8 +22,17 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private MeleeSwingOperation swingOp;
         private Quaternion baseHoldRotation = Quaternion.identity;
         private float swingTimer;
+        private float charge01;
+        private float activeSwingCharge;
+        private bool infiniteDurability;
+        private bool isCharging;
         private bool isSwinging;
         private bool pendingHit;
+
+        public event Action<float> OnChargeChanged;
+        public event Action OnChargeEnded;
+        public event Action<string, int, int, bool> OnWeaponStatusChanged;
+        public event Action OnWeaponCleared;
 
         public bool HasWeapon => equippedWeapon != null;
 
@@ -38,6 +49,19 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             playerBody = GetComponent<Rigidbody>();
         }
 
+        public void SetInfiniteDurability(bool infinite)
+        {
+            infiniteDurability = infinite;
+            if (equippedWeapon != null && equippedWeapon.Config != null)
+            {
+                swingOp = new MeleeSwingOperation(
+                    equippedWeapon.Config.ToWeaponData(),
+                    infiniteDurability,
+                    equippedWeapon.SavedRemainingHits);
+                NotifyWeaponStatus();
+            }
+        }
+
         public void Equip(MeleeWeaponObject weapon)
         {
             if (weapon == null || weapon.Config == null)
@@ -46,15 +70,21 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (equippedWeapon != null)
                 DropWeapon();
 
+            CancelCharge();
             equippedWeapon = weapon;
-            swingOp = new MeleeSwingOperation(weapon.Config.ToWeaponData());
+            swingOp = new MeleeSwingOperation(
+                weapon.Config.ToWeaponData(),
+                infiniteDurability,
+                weapon.SavedRemainingHits);
             isSwinging = false;
             pendingHit = false;
             equippedWeapon.SetEquipped(true, weaponHoldPoint);
+            NotifyWeaponStatus();
         }
 
         public void DropWeapon()
         {
+            CancelCharge();
             if (equippedWeapon == null)
                 return;
 
@@ -70,6 +100,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             ClearEquippedState();
         }
 
+        private void OnDisable()
+        {
+            CancelCharge();
+        }
+
         private void Update()
         {
             if (equippedWeapon == null || swingOp == null || input == null)
@@ -78,21 +113,51 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             swingOp.Tick(Time.deltaTime);
             UpdateSwing();
 
-            if (input.ConsumeAttackPressed() && swingOp.TryConsumeSwing())
-            {
-                StartSwing();
+            if (isSwinging)
                 return;
-            }
+
+            if (HandleChargeInput())
+                return;
 
             if (input.ConsumeDropThrowReleased())
                 DropWeapon();
         }
 
-        private void StartSwing()
+        private bool HandleChargeInput()
+        {
+            if (!swingOp.CanSwing)
+            {
+                CancelCharge();
+                return false;
+            }
+
+            if (input.IsAttackHeld)
+            {
+                isCharging = true;
+                charge01 = Mathf.Clamp01(charge01 + Time.deltaTime * swingOp.Data.ChargeSpeed);
+                OnChargeChanged?.Invoke(charge01);
+                ApplyHoldRotation(-charge01 * WindupAngle);
+                return true;
+            }
+
+            if (isCharging && input.ConsumeAttackReleased())
+            {
+                float releasedCharge = charge01;
+                CancelCharge();
+                if (swingOp.TryConsumeSwing())
+                    StartSwing(releasedCharge);
+                return true;
+            }
+
+            return false;
+        }
+
+        private void StartSwing(float swingCharge01)
         {
             isSwinging = true;
             pendingHit = true;
             swingTimer = 0f;
+            activeSwingCharge = swingCharge01;
             equippedWeapon.PlaySwingSound();
         }
 
@@ -115,14 +180,12 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 ? Mathf.Lerp(0f, config.SwingAngle, swingTimer / halfDuration)
                 : Mathf.Lerp(config.SwingAngle, 0f, (swingTimer - halfDuration) / halfDuration);
 
-            if (weaponHoldPoint != null)
-                weaponHoldPoint.localRotation = baseHoldRotation * Quaternion.Euler(angle, 0f, 0f);
+            ApplyHoldRotation(angle);
 
             if (swingTimer >= config.SwingDuration)
             {
                 isSwinging = false;
-                if (weaponHoldPoint != null)
-                    weaponHoldPoint.localRotation = baseHoldRotation;
+                ApplyHoldRotation(0f);
 
                 if (swingOp != null && swingOp.IsBroken)
                     BreakEquippedWeapon();
@@ -131,7 +194,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private void ExecuteHitbox(SO_MeleeWeapon config)
         {
-            if (cameraTransform == null)
+            if (cameraTransform == null || swingOp == null)
                 return;
 
             Vector3 horizontalForward = GetHorizontalForward();
@@ -142,7 +205,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             Collider[] colliders = Physics.OverlapCapsule(bottom, top, config.HitRadius, config.HitLayerMask, QueryTriggerInteraction.Ignore);
 
             hitBodies.Clear();
-            Vector3 impulse = horizontalForward * config.Force + Vector3.up * config.UpwardForce;
+            float appliedForce = swingOp.CalculateForce(activeSwingCharge);
+            Vector3 impulse = horizontalForward * appliedForce + Vector3.up * config.UpwardForce;
             bool hitAny = false;
 
             for (int i = 0; i < colliders.Length; i++)
@@ -157,11 +221,30 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 else
                     body.AddForce(impulse, ForceMode.VelocityChange);
 
+                if (equippedWeapon != null)
+                    equippedWeapon.PlayHitFeedback(body.worldCenterOfMass);
+
                 hitAny = true;
             }
 
             if (hitAny && equippedWeapon != null)
-                equippedWeapon.PlayHitFeedback(center);
+            {
+                swingOp.ConsumeHit();
+                equippedWeapon.SavedRemainingHits = swingOp.RemainingHits;
+                NotifyWeaponStatus();
+            }
+        }
+
+        private void NotifyWeaponStatus()
+        {
+            if (equippedWeapon == null || equippedWeapon.Config == null || swingOp == null)
+                return;
+
+            OnWeaponStatusChanged?.Invoke(
+                equippedWeapon.Config.WeaponName,
+                swingOp.RemainingHits,
+                equippedWeapon.Config.MaxDurability,
+                swingOp.IsInfiniteDurability);
         }
 
         private Vector3 GetHorizontalForward()
@@ -170,20 +253,26 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             return flat.sqrMagnitude > 0.001f ? flat.normalized : transform.forward;
         }
 
-        private void OnDrawGizmosSelected()
+        private void CancelCharge()
         {
-            if (cameraTransform == null || equippedWeapon == null || equippedWeapon.Config == null)
+            if (!isCharging)
                 return;
 
-            SO_MeleeWeapon config = equippedWeapon.Config;
-            Vector3 center = transform.position + GetHorizontalForward() * (config.Range * 0.55f);
-            Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.5f);
-            Gizmos.DrawWireSphere(center + Vector3.down * 0.5f, config.HitRadius);
-            Gizmos.DrawWireSphere(center + Vector3.up * 1.5f, config.HitRadius);
+            isCharging = false;
+            charge01 = 0f;
+            ApplyHoldRotation(0f);
+            OnChargeEnded?.Invoke();
+        }
+
+        private void ApplyHoldRotation(float xAngle)
+        {
+            if (weaponHoldPoint != null)
+                weaponHoldPoint.localRotation = baseHoldRotation * Quaternion.Euler(xAngle, 0f, 0f);
         }
 
         private void BreakEquippedWeapon()
         {
+            CancelCharge();
             if (equippedWeapon != null)
                 Destroy(equippedWeapon.gameObject);
 
@@ -196,8 +285,20 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             swingOp = null;
             isSwinging = false;
             pendingHit = false;
-            if (weaponHoldPoint != null)
-                weaponHoldPoint.localRotation = baseHoldRotation;
+            ApplyHoldRotation(0f);
+            OnWeaponCleared?.Invoke();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (cameraTransform == null || equippedWeapon == null || equippedWeapon.Config == null)
+                return;
+
+            SO_MeleeWeapon config = equippedWeapon.Config;
+            Vector3 center = transform.position + GetHorizontalForward() * (config.Range * 0.55f);
+            Gizmos.color = new Color(1f, 0.35f, 0.1f, 0.5f);
+            Gizmos.DrawWireSphere(center + Vector3.down * 0.5f, config.HitRadius);
+            Gizmos.DrawWireSphere(center + Vector3.up * 1.5f, config.HitRadius);
         }
     }
 }

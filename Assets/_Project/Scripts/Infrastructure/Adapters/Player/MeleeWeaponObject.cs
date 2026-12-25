@@ -11,6 +11,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         [SerializeField] private AudioSource audioSource;
 
         public SO_MeleeWeapon Config => config;
+        public int? SavedRemainingHits { get; set; }
 
         private Collider[] allColliders;
 
@@ -87,6 +88,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (config.HitVfxPrefab != null)
             {
                 GameObject vfx = Instantiate(config.HitVfxPrefab, hitPosition, Quaternion.identity);
+                vfx.transform.localScale = Vector3.one * config.HitVfxScale;
                 Destroy(vfx, 2f);
             }
         }

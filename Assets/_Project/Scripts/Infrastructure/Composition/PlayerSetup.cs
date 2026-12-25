@@ -28,6 +28,7 @@ namespace SheepYeet.Infrastructure.Composition
 
         [Header("HUD")]
         [SerializeField] private ThrowChargeUI throwChargeUI;
+        [SerializeField] private WeaponDurabilityUI weaponDurabilityUI;
 
         private RoundTimerOperation boundRoundTimer;
 
@@ -47,7 +48,19 @@ namespace SheepYeet.Infrastructure.Composition
             }
 
             if (playerMelee != null)
+            {
                 playerMelee.Initialize(playerInput, cameraTransform);
+                if (throwChargeUI != null)
+                {
+                    playerMelee.OnChargeChanged += throwChargeUI.ShowCharge;
+                    playerMelee.OnChargeEnded += throwChargeUI.Hide;
+                }
+                if (weaponDurabilityUI != null)
+                {
+                    playerMelee.OnWeaponStatusChanged += weaponDurabilityUI.Show;
+                    playerMelee.OnWeaponCleared += weaponDurabilityUI.Hide;
+                }
+            }
 
             JsonSettingsRepository repository = new JsonSettingsRepository();
             LoadSettingsOperation loadSettings = new LoadSettingsOperation(repository);
@@ -87,9 +100,23 @@ namespace SheepYeet.Infrastructure.Composition
                 playerGrab.OnChargeEnded -= throwChargeUI.Hide;
             }
 
+            if (playerMelee != null && throwChargeUI != null)
+            {
+                playerMelee.OnChargeChanged -= throwChargeUI.ShowCharge;
+                playerMelee.OnChargeEnded -= throwChargeUI.Hide;
+            }
+
+            if (playerMelee != null && weaponDurabilityUI != null)
+            {
+                playerMelee.OnWeaponStatusChanged -= weaponDurabilityUI.Show;
+                playerMelee.OnWeaponCleared -= weaponDurabilityUI.Hide;
+            }
+
             if (boundRoundTimer != null)
                 boundRoundTimer.OnRoundEnded -= HandleRoundEnded;
         }
+
+        public void SetInfiniteWeaponDurability(bool infinite) => playerMelee?.SetInfiniteDurability(infinite);
 
         public void BindRoundTimer(RoundTimerOperation roundTimer)
         {

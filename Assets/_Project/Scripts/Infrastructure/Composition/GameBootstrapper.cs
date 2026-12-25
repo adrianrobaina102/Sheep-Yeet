@@ -51,6 +51,7 @@ namespace SheepYeet.Infrastructure.Composition
             roundTimerUI?.SetVisible(false);
             roundEndUI?.Hide();
             devTimeControls?.Initialize(null, roundConfig, roundTimerUI);
+            BindPlayers(true);
         }
 
         private void SetupRoundMode()
@@ -67,16 +68,23 @@ namespace SheepYeet.Infrastructure.Composition
             roundEndUI?.Hide();
             devTimeControls?.Initialize(roundTimerOperation, roundConfig, roundTimerUI);
 
-            BindPlayers();
+            bool infiniteWeapons = roundConfig != null && roundConfig.EffectiveMode != GameMode.Normal;
+            BindPlayers(infiniteWeapons);
         }
 
-        private void BindPlayers()
+        private void BindPlayers(bool infiniteWeapons)
         {
             if (playerSetups == null)
                 return;
 
             for (int i = 0; i < playerSetups.Length; i++)
-                playerSetups[i]?.BindRoundTimer(roundTimerOperation);
+            {
+                if (playerSetups[i] == null)
+                    continue;
+
+                playerSetups[i].BindRoundTimer(roundTimerOperation);
+                playerSetups[i].SetInfiniteWeaponDurability(infiniteWeapons);
+            }
         }
 
         private void OnEnable()
