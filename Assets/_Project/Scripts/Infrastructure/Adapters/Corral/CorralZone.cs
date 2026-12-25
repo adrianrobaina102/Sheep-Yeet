@@ -1,5 +1,6 @@
 using SheepYeet.Architecture.Operations.Corral;
 using SheepYeet.Infrastructure.Adapters.Sheep;
+using TMPro;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Adapters.Corral
@@ -13,10 +14,36 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
 
         private DeliverSheepOperation deliverOperation;
         private int sheepLayerIndex;
+        private TextMeshPro labelText;
 
         public void Initialize(DeliverSheepOperation operation)
         {
             deliverOperation = operation;
+        }
+
+        public void SetVersusLabel(bool visible, string text, Color color)
+        {
+            if (!visible)
+            {
+                if (labelText != null)
+                    labelText.gameObject.SetActive(false);
+                return;
+            }
+
+            if (labelText == null)
+            {
+                GameObject labelGo = new GameObject("CorralVersusLabel");
+                labelGo.transform.SetParent(transform, false);
+                labelGo.transform.localPosition = new Vector3(0f, 3.2f, 0f);
+                labelText = labelGo.AddComponent<TextMeshPro>();
+                labelText.alignment = TextAlignmentOptions.Center;
+                labelText.fontSize = 10f;
+                labelText.fontStyle = FontStyles.Bold;
+            }
+
+            labelText.gameObject.SetActive(true);
+            labelText.text = text;
+            labelText.color = color;
         }
 
         private void Awake()

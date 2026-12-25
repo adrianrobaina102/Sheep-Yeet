@@ -35,6 +35,27 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             if (summaryText != null)
                 summaryText.text = string.Format(summaryFormat, finalScore.TotalScore, finalScore.DeliveredCount);
 
+            EnableCursorAndFocus();
+        }
+
+        public void ShowVersus(ScoreState p1Score, ScoreState p2Score, VersusResult result)
+        {
+            if (panelRoot != null)
+                panelRoot.SetActive(true);
+
+            if (summaryText != null)
+            {
+                string title = result == VersusResult.Player1Wins
+                    ? "¡Gana Jugador 1!"
+                    : (result == VersusResult.Player2Wins ? "¡Gana Jugador 2!" : "¡Empate!");
+                summaryText.text = $"{title}\nP1: {p1Score.TotalScore} pts ({p1Score.DeliveredCount})  |  P2: {p2Score.TotalScore} pts ({p2Score.DeliveredCount})";
+            }
+
+            EnableCursorAndFocus();
+        }
+
+        private void EnableCursorAndFocus()
+        {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
