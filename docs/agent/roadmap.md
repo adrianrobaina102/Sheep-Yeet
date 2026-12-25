@@ -30,4 +30,10 @@
 6. **Evento OVNI:**
    - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.
 7. **Armas Melee (`PlayerMelee` / `SO_MeleeWeapon`):**
-   - Añadir barra/slider de carga o fuerza para golpes melee (similar al de lanzamiento), además de ajustar rotaciones de agarre y sonidos por arma (`BaseballBat`, `FryingPan`, `ToyHammer`).
+   - Ajustar rotaciones de agarre por arma (`BaseballBat`, `FryingPan`, `ToyHammer`) y balance fino de durabilidad/fuerzas.
+8. **Refactor de `GameBootstrapper` (Clean Code — futuro):**
+   - Evitar que `GameBootstrapper` siga creciendo como `GameManager` cuando se añadan nuevos sistemas (como Eventos Aleatorios o el OVNI): que cada nuevo subsistema reciba sus dependencias una vez y gestione sus propias suscripciones.
+9. **Sistema de Eventos Aleatorios (Modular — 4 Buenos vs 4 Cabrones/Caos):**
+   - Arquitectura base en `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation`, `IGameEventEffect`, `SO_RandomEventsConfig` con duraciones configurables según tamaño final del mapa y atajos en modo `Developer`).
+   - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Ovejas Seguidoras (Flautista)*.
+   - **4 Cabrones/Caos:** *Ovejas Pinball*, *Mundo al Revés*, *Gravedad Lunar + Huracán* y *Terremoto / Controles Invertidos*.
