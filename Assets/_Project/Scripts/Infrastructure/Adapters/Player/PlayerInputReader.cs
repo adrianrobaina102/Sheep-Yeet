@@ -1,45 +1,56 @@
 using System;
-using System.Collections.Generic;
 using SheepYeet.Architecture.Model;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 
 namespace SheepYeet.Infrastructure.Adapters.Player
 {
     public sealed class PlayerInputReader : MonoBehaviour
     {
+        private const string KeyboardGroup = "Keyboard&Mouse";
+
+        [SerializeField] private PlayerInput playerInput;
         [SerializeField] private InputActionAsset inputActions;
 
-        private readonly List<InputAction> actions = new List<InputAction>();
         private InputAction moveAction;
         private InputAction lookAction;
         private InputAction jumpAction;
-        private Key grabKey = Key.E;
-        private Key dropThrowKey = Key.Q;
-        private string attackBinding = UserSettings.DefaultAttackKey;
+        private InputAction interactAction;
+        private InputAction dropThrowAction;
+        private InputAction attackAction;
+        private bool ownsClonedAsset;
+        private InputActionAsset runtimeAsset;
         private bool jumpQueued;
 
         public Vector2 MoveInput => moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 LookInput => lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
         public bool IsLookFromGamepad => lookAction != null && lookAction.activeControl?.device is Gamepad;
-        public bool IsDropThrowHeld => IsKeyHeld(dropThrowKey) || IsGamepadDropThrowHeld();
-        public bool IsAttackHeld => IsBindingHeld(attackBinding) || IsGamepadAttackHeld();
+        public bool IsDropThrowHeld => dropThrowAction != null && dropThrowAction.IsPressed();
+        public bool IsAttackHeld => attackAction != null && attackAction.IsPressed();
 
         private void Awake()
         {
-            if (inputActions == null)
+            if (playerInput == null)
+                playerInput = GetComponent<PlayerInput>();
+
+            InputActionAsset source = ResolveActionAsset();
+            if (source == null)
                 return;
 
-            InputActionMap playerMap = inputActions.FindActionMap("Player", true);
-            moveAction = RegisterAction(playerMap, "Move");
-            lookAction = RegisterAction(playerMap, "Look");
-            jumpAction = RegisterAction(playerMap, "Jump");
+            InputActionMap playerMap = source.FindActionMap("Player", true);
+            moveAction = playerMap.FindAction("Move", true);
+            lookAction = playerMap.FindAction("Look", true);
+            jumpAction = playerMap.FindAction("Jump", true);
+            interactAction = playerMap.FindAction("Interact", true);
+            dropThrowAction = playerMap.FindAction("DropThrow", true);
+            attackAction = playerMap.FindAction("Attack", true);
         }
 
         private void OnEnable()
         {
-            SetActionsEnabled(true);
+            if (ownsClonedAsset && runtimeAsset != null)
+                runtimeAsset.Enable();
+
             if (jumpAction != null)
                 jumpAction.performed += OnJumpPerformed;
         }
@@ -48,14 +59,22 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             if (jumpAction != null)
                 jumpAction.performed -= OnJumpPerformed;
-            SetActionsEnabled(false);
+
+            if (ownsClonedAsset && runtimeAsset != null)
+                runtimeAsset.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            if (ownsClonedAsset && runtimeAsset != null)
+                Destroy(runtimeAsset);
         }
 
         public void ApplyKeyBindings(UserSettings settings)
         {
-            grabKey = ParseKey(settings.GrabKey, Key.E);
-            dropThrowKey = ParseKey(settings.DropThrowKey, Key.Q);
-            attackBinding = string.IsNullOrWhiteSpace(settings.AttackKey) ? UserSettings.DefaultAttackKey : settings.AttackKey;
+            ApplyKeyboardOverride(interactAction, settings.GrabKey, UserSettings.DefaultGrabKey);
+            ApplyKeyboardOverride(dropThrowAction, settings.DropThrowKey, UserSettings.DefaultDropThrowKey);
+            ApplyKeyboardOverride(attackAction, settings.AttackKey, UserSettings.DefaultAttackKey);
         }
 
         public bool ConsumeJumpPressed()
@@ -67,113 +86,66 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             return true;
         }
 
-        public bool ConsumeInteractPressed()
+        public bool ConsumeInteractPressed() => interactAction != null && interactAction.WasPressedThisFrame();
+
+        public bool ConsumeDropThrowReleased() => dropThrowAction != null && dropThrowAction.WasReleasedThisFrame();
+
+        public bool ConsumeAttackPressed() => attackAction != null && attackAction.WasPressedThisFrame();
+
+        public bool ConsumeAttackReleased() => attackAction != null && attackAction.WasReleasedThisFrame();
+
+        private InputActionAsset ResolveActionAsset()
         {
-            return WasKeyPressed(grabKey) || WasGamepadInteractPressed();
-        }
+            if (playerInput != null && playerInput.actions != null)
+            {
+                runtimeAsset = playerInput.actions;
+                ownsClonedAsset = false;
+                return runtimeAsset;
+            }
 
-        public bool ConsumeDropThrowReleased()
-        {
-            return WasKeyReleased(dropThrowKey) || WasGamepadDropThrowReleased();
-        }
-
-        public bool ConsumeAttackPressed()
-        {
-            bool pc = WasBindingPressed(attackBinding);
-            bool gamepad = Gamepad.current != null && Gamepad.current.rightShoulder.wasPressedThisFrame;
-            return pc || gamepad;
-        }
-
-        public bool ConsumeAttackReleased()
-        {
-            bool pc = WasBindingReleased(attackBinding);
-            bool gamepad = Gamepad.current != null && Gamepad.current.rightShoulder.wasReleasedThisFrame;
-            return pc || gamepad;
-        }
-
-        private static bool IsBindingHeld(string binding)
-        {
-            ButtonControl mouseBtn = GetMouseButton(binding);
-            if (mouseBtn != null)
-                return mouseBtn.isPressed;
-
-            return IsKeyHeld(ParseKey(binding, Key.None));
-        }
-
-        private static bool WasBindingPressed(string binding)
-        {
-            ButtonControl mouseBtn = GetMouseButton(binding);
-            if (mouseBtn != null)
-                return mouseBtn.wasPressedThisFrame;
-
-            return WasKeyPressed(ParseKey(binding, Key.None));
-        }
-
-        private static bool WasBindingReleased(string binding)
-        {
-            ButtonControl mouseBtn = GetMouseButton(binding);
-            if (mouseBtn != null)
-                return mouseBtn.wasReleasedThisFrame;
-
-            return WasKeyReleased(ParseKey(binding, Key.None));
-        }
-
-        private static ButtonControl GetMouseButton(string binding)
-        {
-            if (Mouse.current == null || string.IsNullOrWhiteSpace(binding))
+            if (inputActions == null)
                 return null;
 
-            if (string.Equals(binding, "Mouse0", StringComparison.OrdinalIgnoreCase))
-                return Mouse.current.leftButton;
-            if (string.Equals(binding, "Mouse1", StringComparison.OrdinalIgnoreCase))
-                return Mouse.current.rightButton;
-            if (string.Equals(binding, "Mouse2", StringComparison.OrdinalIgnoreCase))
-                return Mouse.current.middleButton;
-
-            return null;
+            runtimeAsset = Instantiate(inputActions);
+            ownsClonedAsset = true;
+            return runtimeAsset;
         }
 
-        private static bool IsGamepadAttackHeld() => Gamepad.current != null && Gamepad.current.rightShoulder.isPressed;
+        private void OnJumpPerformed(InputAction.CallbackContext context) => jumpQueued = true;
 
-        private static bool IsKeyHeld(Key key) => key != Key.None && Keyboard.current != null && Keyboard.current[key].isPressed;
-
-        private static bool WasKeyPressed(Key key) => key != Key.None && Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
-
-        private static bool WasKeyReleased(Key key) => key != Key.None && Keyboard.current != null && Keyboard.current[key].wasReleasedThisFrame;
-
-        // Fixed Xbox gamepad bindings (rebinding applies to keyboard only for now)
-        private static bool WasGamepadInteractPressed() => Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame;
-
-        private static bool IsGamepadDropThrowHeld() => Gamepad.current != null && Gamepad.current.rightTrigger.isPressed;
-
-        private static bool WasGamepadDropThrowReleased() => Gamepad.current != null && Gamepad.current.rightTrigger.wasReleasedThisFrame;
-
-        private static Key ParseKey(string keyName, Key fallback)
+        private static void ApplyKeyboardOverride(InputAction action, string bindingName, string fallback)
         {
-            return Enum.TryParse(keyName, true, out Key parsed) && parsed != Key.None ? parsed : fallback;
-        }
+            if (action == null)
+                return;
 
-        private InputAction RegisterAction(InputActionMap map, string actionName)
-        {
-            InputAction action = map.FindAction(actionName, true);
-            actions.Add(action);
-            return action;
-        }
+            string resolved = string.IsNullOrWhiteSpace(bindingName) ? fallback : bindingName;
+            string controlPath = ToInputSystemPath(resolved);
+            if (string.IsNullOrEmpty(controlPath))
+                return;
 
-        private void SetActionsEnabled(bool enabled)
-        {
-            for (int i = 0; i < actions.Count; i++)
+            for (int i = 0; i < action.bindings.Count; i++)
             {
-                if (enabled)
-                    actions[i].Enable();
-                else
-                    actions[i].Disable();
+                if (!action.bindings[i].groups.Contains(KeyboardGroup, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                action.ApplyBindingOverride(i, controlPath);
+                return;
             }
         }
 
-        private void OnJumpPerformed(InputAction.CallbackContext context)
+        private static string ToInputSystemPath(string keyName)
         {
-            jumpQueued = true;
+            if (string.Equals(keyName, "Mouse0", StringComparison.OrdinalIgnoreCase))
+                return "<Mouse>/leftButton";
+            if (string.Equals(keyName, "Mouse1", StringComparison.OrdinalIgnoreCase))
+                return "<Mouse>/rightButton";
+            if (string.Equals(keyName, "Mouse2", StringComparison.OrdinalIgnoreCase))
+                return "<Mouse>/middleButton";
+
+            if (Enum.TryParse(keyName, true, out Key key) && key != Key.None)
+                return $"<Keyboard>/{key.ToString().ToLowerInvariant()}";
+
+            return null;
         }
     }
 }
