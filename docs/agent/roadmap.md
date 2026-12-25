@@ -37,3 +37,6 @@
    - Arquitectura base en `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation`, `IGameEventEffect`, `SO_RandomEventsConfig` con duraciones configurables según tamaño final del mapa y atajos en modo `Developer`).
    - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Ovejas Seguidoras (Flautista)*.
    - **4 Cabrones/Caos:** *Ovejas Pinball*, *Mundo al Revés*, *Gravedad Lunar + Huracán* y *Terremoto / Controles Invertidos*.
+10. **Multijugador Local en Pantalla Dividida (2 Jugadores):**
+    - Entrada independiente por dispositivo mediante `PlayerInput` (Teclado+Ratón vs Mando o 2 Mandos), cámaras *split-screen* (`Camera.rect`) y HUD por mitad de pantalla.
+    - **Dos modos seleccionables:** **Cooperativo** (mismo corral y puntuación compartida) y **Versus 1v1** (2 corrales rivales, permitiendo sabotear metiendo cabras en el corral contrario).
