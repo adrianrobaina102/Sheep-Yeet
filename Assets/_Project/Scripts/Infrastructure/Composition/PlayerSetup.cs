@@ -5,6 +5,7 @@ using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Adapters.Settings;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SheepYeet.Infrastructure.Composition
 {
@@ -21,6 +22,9 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerGrab playerGrab;
         [SerializeField] private PlayerMelee playerMelee;
         [SerializeField] private Transform cameraTransform;
+        [SerializeField] private Camera playerCamera;
+        [SerializeField] private AudioListener audioListener;
+        [SerializeField] private PlayerInput playerInputComponent;
 
         [Header("Settings")]
         [SerializeField] private PauseMenuUI pauseMenu;
@@ -117,6 +121,52 @@ namespace SheepYeet.Infrastructure.Composition
         }
 
         public void SetInfiniteWeaponDurability(bool infinite) => playerMelee?.SetInfiniteDurability(infinite);
+
+        public void ConfigureSplitScreen(int playerIndex, int totalPlayers)
+        {
+            bool isActive = playerIndex < totalPlayers;
+            gameObject.SetActive(isActive);
+            if (!isActive)
+                return;
+
+            bool isSplit = totalPlayers > 1;
+            if (playerCamera != null)
+            {
+                playerCamera.rect = !isSplit
+                    ? new Rect(0f, 0f, 1f, 1f)
+                    : (playerIndex == 0 ? new Rect(0f, 0f, 0.5f, 1f) : new Rect(0.5f, 0f, 0.5f, 1f));
+            }
+
+            if (audioListener != null)
+                audioListener.enabled = !isSplit || playerIndex == 0;
+
+            ConfigureInputDevice(playerIndex, isSplit);
+        }
+
+        private void ConfigureInputDevice(int playerIndex, bool isSplit)
+        {
+            if (playerInputComponent == null)
+                return;
+
+            playerInputComponent.neverAutoSwitchControlSchemes = isSplit;
+            if (!isSplit)
+                return;
+
+            if (Gamepad.all.Count >= 2 && playerIndex < Gamepad.all.Count)
+            {
+                playerInputComponent.SwitchCurrentControlScheme("Gamepad", Gamepad.all[playerIndex]);
+                return;
+            }
+
+            if (playerIndex == 0 && Keyboard.current != null && Mouse.current != null)
+            {
+                playerInputComponent.SwitchCurrentControlScheme("Keyboard&Mouse", Keyboard.current, Mouse.current);
+                return;
+            }
+
+            if (playerIndex == 1 && Gamepad.all.Count >= 1)
+                playerInputComponent.SwitchCurrentControlScheme("Gamepad", Gamepad.all[0]);
+        }
 
         public void BindRoundTimer(RoundTimerOperation roundTimer)
         {

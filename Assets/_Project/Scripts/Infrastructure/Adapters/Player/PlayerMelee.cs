@@ -217,9 +217,17 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
                 Sheep.SheepMovement movement = body.GetComponent<Sheep.SheepMovement>();
                 if (movement != null)
+                {
                     movement.ApplyKnockback(impulse);
+                }
                 else
+                {
+                    PlayerMovement targetPlayer = body.GetComponent<PlayerMovement>();
+                    if (targetPlayer != null)
+                        targetPlayer.ApplyKnockback(0.35f);
+
                     body.AddForce(impulse, ForceMode.VelocityChange);
+                }
 
                 if (equippedWeapon != null)
                     equippedWeapon.PlayHitFeedback(body.worldCenterOfMass);
