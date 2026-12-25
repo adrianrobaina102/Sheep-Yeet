@@ -11,17 +11,23 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` (tag `v0.0.1` en `master`) con jugador, mando Xbox, corral con puntuación, 5 variantes de ovejas y 3 variantes de cabras con etiquetas en español para testeo.
-- **Paso actual:** Ajustar variantes pendientes antes de pasar al evento del OVNI.
+- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.5`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Paso actual:** Pulido de balances y siguiente gran hito: evento del OVNI.
 
 ---
 
 ## 3. Notas de Testeo y Ajustes Pendientes *(Para el Adri del futuro)*
 1. **Cabra Embiste Jugador (`ChargePlayerGoat`):**
-   - Hacer la embestida más fuerte (o variable).
-   - **Detalle técnico detectado:** cuando el Player está quieto se nota el empujón, pero cuando está en movimiento casi no se nota (causa probable: `PlayerMovement.FixedUpdate()` está sobrescribiendo `rb.linearVelocity` justo después del golpe, igual que pasaba con `SheepMovement` antes de añadir `Stun`!).
+   - Ajustar fuerza de embestida y boost tras fallar tras últimas pruebas.
 2. **Oveja Pesada (`Heavy`):**
-   - Darle una vuelta de diseño para que aporte algo divertido en vez de ser solo un estorbo pesado (por ejemplo: que no se la pueda llevar el OVNI o que al lanzarla aplaste/empuje a otras).
+   - Darle una mecánica extra divertida (por ejemplo mini temblor al caer fuerte; ya es inmune a cabezazos de `ChargeSheepGoat`).
 3. **Cabra Embiste Ovejas (`ChargeSheepGoat`):**
-   - Volverla aún más loca/agresiva en ciertos momentos (menor cooldown o ráfagas de embestidas seguidas).
-4. **Ovejas pendientes de ajuste fino:** `Bouncy` (rebotona) y `Balloon` (globo).
+   - Terminar de balancear ráfagas (`MaxBurstCharges`) y cooldown (`9s`).
+4. **Ovejas `Bouncy` y `Balloon`:**
+   - Ajuste fino de rebotes/fuerzas y del hinchado en `Root_joint`.
+5. **Fin de Ronda (`RoundEndUI`):**
+   - Ahora solo muestra el botón **Reiniciar**. En el futuro añadir desglose de puntos por tipo, medallas/récord y menú principal.
+6. **Evento OVNI:**
+   - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.
+7. **Armas Melee (`PlayerMelee` / `SO_MeleeWeapon`):**
+   - Añadir barra/slider de carga o fuerza para golpes melee (similar al de lanzamiento), además de ajustar rotaciones de agarre y sonidos por arma (`BaseballBat`, `FryingPan`, `ToyHammer`).

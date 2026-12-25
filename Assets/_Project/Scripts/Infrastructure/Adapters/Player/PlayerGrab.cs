@@ -13,6 +13,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private Collider playerCollider;
         private SO_PlayerGrab config;
         private PlayerInputReader input;
+        private PlayerMelee playerMelee;
         private Rigidbody heldBody;
         private Collider heldCollider;
         private SheepObject heldSheep;
@@ -30,10 +31,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             playerCollider = GetComponent<Collider>();
         }
 
-        public void Initialize(SO_PlayerGrab config, PlayerInputReader input)
+        public void Initialize(SO_PlayerGrab config, PlayerInputReader input, PlayerMelee playerMelee = null)
         {
             this.config = config;
             this.input = input;
+            this.playerMelee = playerMelee;
         }
 
         private void Update()
@@ -106,6 +108,16 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             if (cameraTransform == null || !TryFindGrabbable(out RaycastHit hit))
                 return;
+
+            MeleeWeaponObject weapon = hit.collider.GetComponentInParent<MeleeWeaponObject>();
+            if (weapon != null && playerMelee != null)
+            {
+                playerMelee.Equip(weapon);
+                return;
+            }
+
+            if (playerMelee != null && playerMelee.HasWeapon)
+                playerMelee.DropWeapon();
 
             Rigidbody target = hit.rigidbody;
             if (target == null || target.isKinematic)

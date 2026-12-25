@@ -1,0 +1,71 @@
+<mxfile host="app.diagrams.net" modified="2026-12-24T13:42:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="melee-uml" name="Melee Weapons UML (Option B)">
+    <mxGraphModel dx="1280" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Infrastructure -->
+        <mxCell id="infra_box" value="Infrastructure - Melee Weapons (Unity .asmdef -&gt; references Architecture)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1100" height="390" as="geometry" />
+        </mxCell>
+
+        <mxCell id="playersetup" value="&lt;b&gt;PlayerSetup&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- PlayerMelee playerMelee&lt;hr&gt;Inyecta PlayerInputReader,&lt;br&gt;Camera y PlayerGrab / Melee" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="45" width="230" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="playergrab" value="&lt;b&gt;PlayerGrab&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;Al pulsar Coger:&lt;br&gt;1. Si golpea MeleeWeaponObject -&gt; PlayerMelee.Equip(...)&lt;br&gt;2. Si golpea SheepObject -&gt; coge oveja&lt;br&gt;(si lleva arma, la suelta o bloquea)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="185" width="285" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="playermelee" value="&lt;b&gt;PlayerMelee&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- Transform weaponHoldPoint&lt;br&gt;- MeleeWeaponObject equippedWeapon&lt;br&gt;- MeleeSwingOperation swingOp&lt;hr&gt;+ event Action&amp;lt;float&amp;gt; OnChargeChanged&lt;br&gt;+ event Action OnChargeEnded&lt;br&gt;+ Equip / DropWeapon : void&lt;br&gt;- Charge (Clamp01) -&gt; OverlapCapsule" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="355" y="45" width="350" height="165" as="geometry" />
+        </mxCell>
+
+        <mxCell id="weaponobj" value="&lt;b&gt;MeleeWeaponObject&lt;/b&gt; &lt;i&gt;[NUEVO - MonoBehaviour]&lt;/i&gt;&lt;hr&gt;- SO_MeleeWeapon config&lt;br&gt;- Rigidbody rb, Collider worldCollider&lt;br&gt;- AudioSource audioSource&lt;hr&gt;+ Config : SO_MeleeWeapon&lt;br&gt;+ SetEquipped(bool, Transform) : void&lt;br&gt;+ PlayHitFeedback(Vector3 hitPos) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="355" y="235" width="350" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="so_weapon" value="&lt;b&gt;SO_MeleeWeapon&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;+ weaponName : string&lt;br&gt;+ minForce / maxForce / chargeSpeed&lt;br&gt;+ upwardForce / range / hitRadius&lt;br&gt;+ cooldown / hitDelay / maxDurability&lt;br&gt;+ hitClip / hitVfxPrefab&lt;hr&gt;+ ToWeaponData() : WeaponData" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="755" y="45" width="315" height="185" as="geometry" />
+        </mxCell>
+
+        <!-- Architecture -->
+        <mxCell id="arch_box" value="Architecture - Melee (C# Puro .asmdef - No Engine References)" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="440" width="1100" height="240" as="geometry" />
+        </mxCell>
+
+        <mxCell id="weapon_data" value="&lt;b&gt;WeaponData&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;+ float MinForce, MaxForce&lt;br&gt;+ float ChargeSpeed, UpwardForce&lt;br&gt;+ float Range, HitRadius&lt;br&gt;+ float Cooldown&lt;br&gt;+ int MaxDurability" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="755" y="55" width="315" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="swing_op" value="&lt;b&gt;MeleeSwingOperation&lt;/b&gt; &lt;i&gt;[NUEVO - Operation]&lt;/i&gt;&lt;hr&gt;- WeaponData data&lt;br&gt;- float cooldownRemaining&lt;br&gt;- int remainingHits&lt;hr&gt;+ CanSwing : bool&lt;br&gt;+ IsBroken : bool&lt;br&gt;+ Tick(float deltaTime) : void&lt;br&gt;+ TryConsumeSwing() : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="355" y="45" width="350" height="155" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="initializes" style="endArrow=open;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" edge="1" parent="infra_box" source="playersetup" target="playermelee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="Equip / Drop" style="endArrow=open;html=1;exitX=1;exitY=0.4;entryX=0;entryY=0.7;" edge="1" parent="infra_box" source="playergrab" target="playermelee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="owns &amp; swings" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="infra_box" source="playermelee" target="weaponobj">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="reads config" style="endArrow=open;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" edge="1" parent="infra_box" source="weaponobj" target="so_weapon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="creates" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="so_weapon" target="weapon_data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="delegates rules" style="endArrow=open;html=1;exitX=0.2;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="playermelee" target="swing_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="uses" style="endArrow=open;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="arch_box" source="swing_op" target="weapon_data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

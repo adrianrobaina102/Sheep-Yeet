@@ -27,6 +27,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private string currentAnimation;
         private Vector3 panicOrigin;
         private float panicTimer;
+        private float knockbackTimer;
 
         public SO_SheepConfig Config => config;
         public Rigidbody Body { get; private set; }
@@ -44,6 +45,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private void FixedUpdate()
         {
+            if (knockbackTimer > 0f)
+                knockbackTimer -= Time.fixedDeltaTime;
+
             if (config == null || activeState == null)
                 return;
 
@@ -145,8 +149,17 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             return true;
         }
 
+        public void ApplyKnockback(Vector3 impulse)
+        {
+            knockbackTimer = 0.25f;
+            Body.AddForce(impulse, ForceMode.VelocityChange);
+        }
+
         public void MoveTowards(Vector3 direction, float speed, string animationName)
         {
+            if (knockbackTimer > 0f)
+                return;
+
             Vector3 velocity = direction * speed;
             Body.linearVelocity = new Vector3(velocity.x, Body.linearVelocity.y, velocity.z);
             RotateTowards(direction);

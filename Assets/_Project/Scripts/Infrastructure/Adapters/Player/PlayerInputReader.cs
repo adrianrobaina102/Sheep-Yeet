@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SheepYeet.Architecture.Model;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace SheepYeet.Infrastructure.Adapters.Player
 {
@@ -16,12 +17,14 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private InputAction jumpAction;
         private Key grabKey = Key.E;
         private Key dropThrowKey = Key.Q;
+        private string attackBinding = UserSettings.DefaultAttackKey;
         private bool jumpQueued;
 
         public Vector2 MoveInput => moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 LookInput => lookAction != null ? lookAction.ReadValue<Vector2>() : Vector2.zero;
         public bool IsLookFromGamepad => lookAction != null && lookAction.activeControl?.device is Gamepad;
         public bool IsDropThrowHeld => IsKeyHeld(dropThrowKey) || IsGamepadDropThrowHeld();
+        public bool IsAttackHeld => IsBindingHeld(attackBinding) || IsGamepadAttackHeld();
 
         private void Awake()
         {
@@ -52,6 +55,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             grabKey = ParseKey(settings.GrabKey, Key.E);
             dropThrowKey = ParseKey(settings.DropThrowKey, Key.Q);
+            attackBinding = string.IsNullOrWhiteSpace(settings.AttackKey) ? UserSettings.DefaultAttackKey : settings.AttackKey;
         }
 
         public bool ConsumeJumpPressed()
@@ -73,11 +77,69 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             return WasKeyReleased(dropThrowKey) || WasGamepadDropThrowReleased();
         }
 
-        private static bool IsKeyHeld(Key key) => Keyboard.current != null && Keyboard.current[key].isPressed;
+        public bool ConsumeAttackPressed()
+        {
+            bool pc = WasBindingPressed(attackBinding);
+            bool gamepad = Gamepad.current != null && Gamepad.current.rightShoulder.wasPressedThisFrame;
+            return pc || gamepad;
+        }
 
-        private static bool WasKeyPressed(Key key) => Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+        public bool ConsumeAttackReleased()
+        {
+            bool pc = WasBindingReleased(attackBinding);
+            bool gamepad = Gamepad.current != null && Gamepad.current.rightShoulder.wasReleasedThisFrame;
+            return pc || gamepad;
+        }
 
-        private static bool WasKeyReleased(Key key) => Keyboard.current != null && Keyboard.current[key].wasReleasedThisFrame;
+        private static bool IsBindingHeld(string binding)
+        {
+            ButtonControl mouseBtn = GetMouseButton(binding);
+            if (mouseBtn != null)
+                return mouseBtn.isPressed;
+
+            return IsKeyHeld(ParseKey(binding, Key.None));
+        }
+
+        private static bool WasBindingPressed(string binding)
+        {
+            ButtonControl mouseBtn = GetMouseButton(binding);
+            if (mouseBtn != null)
+                return mouseBtn.wasPressedThisFrame;
+
+            return WasKeyPressed(ParseKey(binding, Key.None));
+        }
+
+        private static bool WasBindingReleased(string binding)
+        {
+            ButtonControl mouseBtn = GetMouseButton(binding);
+            if (mouseBtn != null)
+                return mouseBtn.wasReleasedThisFrame;
+
+            return WasKeyReleased(ParseKey(binding, Key.None));
+        }
+
+        private static ButtonControl GetMouseButton(string binding)
+        {
+            if (Mouse.current == null || string.IsNullOrWhiteSpace(binding))
+                return null;
+
+            if (string.Equals(binding, "Mouse0", StringComparison.OrdinalIgnoreCase))
+                return Mouse.current.leftButton;
+            if (string.Equals(binding, "Mouse1", StringComparison.OrdinalIgnoreCase))
+                return Mouse.current.rightButton;
+            if (string.Equals(binding, "Mouse2", StringComparison.OrdinalIgnoreCase))
+                return Mouse.current.middleButton;
+
+            return null;
+        }
+
+        private static bool IsGamepadAttackHeld() => Gamepad.current != null && Gamepad.current.rightShoulder.isPressed;
+
+        private static bool IsKeyHeld(Key key) => key != Key.None && Keyboard.current != null && Keyboard.current[key].isPressed;
+
+        private static bool WasKeyPressed(Key key) => key != Key.None && Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+
+        private static bool WasKeyReleased(Key key) => key != Key.None && Keyboard.current != null && Keyboard.current[key].wasReleasedThisFrame;
 
         // Fixed Xbox gamepad bindings (rebinding applies to keyboard only for now)
         private static bool WasGamepadInteractPressed() => Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame;
