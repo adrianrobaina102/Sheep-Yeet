@@ -22,7 +22,7 @@
           <mxGeometry x="345" y="45" width="305" height="145" as="geometry" />
         </mxCell>
 
-        <mxCell id="settings_ui" value="&lt;b&gt;SettingsMenuUI&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- pcTabButton, gamepadTabButton, backButton&lt;br&gt;- pcSection (editable), gamepadSection (solo lectura)&lt;br&gt;- gamepadStatusText (Gamepad.current)&lt;br&gt;- sensitivitySlider, invertYToggle, rebind keys&lt;hr&gt;+ IsOpen / IsRebinding : bool&lt;br&gt;+ event Action OnBackRequested&lt;br&gt;+ SetMenuOpen(bool) / RefreshGamepadStatus()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+        <mxCell id="settings_ui" value="&lt;b&gt;SettingsMenuUI&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- pcTabButton, gamepadTabButton, backButton&lt;br&gt;- pcSection (editable), gamepadSection (solo lectura)&lt;br&gt;- gamepadStatusText (Gamepad.current)&lt;br&gt;- sensitivitySlider, invertYToggle, rebind keys (+Attack)&lt;hr&gt;+ IsOpen / IsRebinding : bool&lt;br&gt;+ event Action OnBackRequested&lt;br&gt;+ SetMenuOpen(bool) / RefreshGamepadStatus()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
           <mxGeometry x="685" y="40" width="370" height="165" as="geometry" />
         </mxCell>
 
@@ -35,7 +35,7 @@
           <mxGeometry x="30" y="380" width="1050" height="240" as="geometry" />
         </mxCell>
 
-        <mxCell id="user_settings" value="&lt;b&gt;UserSettings&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Sensitivity : float&lt;br&gt;+ InvertY : bool&lt;br&gt;+ GrabKey : string (&quot;E&quot;)&lt;br&gt;+ DropThrowKey : string (&quot;Q&quot;)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+        <mxCell id="user_settings" value="&lt;b&gt;UserSettings&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Sensitivity : float&lt;br&gt;+ InvertY : bool&lt;br&gt;+ GrabKey : string (&quot;E&quot;)&lt;br&gt;+ DropThrowKey : string (&quot;Q&quot;)&lt;br&gt;+ AttackKey : string (&quot;Mouse0&quot;)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
           <mxGeometry x="30" y="55" width="230" height="130" as="geometry" />
         </mxCell>
 

@@ -18,7 +18,7 @@
           <mxGeometry x="25" y="185" width="285" height="115" as="geometry" />
         </mxCell>
 
-        <mxCell id="playermelee" value="&lt;b&gt;PlayerMelee&lt;/b&gt; &lt;i&gt;[NUEVO - MonoBehaviour]&lt;/i&gt;&lt;hr&gt;- Transform weaponHoldPoint&lt;br&gt;- MeleeWeaponObject equippedWeapon&lt;br&gt;- MeleeSwingOperation swingOp&lt;hr&gt;+ Equip(MeleeWeaponObject) : void&lt;br&gt;+ DropWeapon() : void&lt;br&gt;- TrySwing() -&gt; OverlapSphere + AddForce&lt;br&gt;- AnimateSwing() (visual, sin collider fisico)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+        <mxCell id="playermelee" value="&lt;b&gt;PlayerMelee&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- Transform weaponHoldPoint&lt;br&gt;- MeleeWeaponObject equippedWeapon&lt;br&gt;- MeleeSwingOperation swingOp&lt;hr&gt;+ event Action&amp;lt;float&amp;gt; OnChargeChanged&lt;br&gt;+ event Action OnChargeEnded&lt;br&gt;+ Equip / DropWeapon : void&lt;br&gt;- Charge (Clamp01) -&gt; OverlapCapsule" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
           <mxGeometry x="355" y="45" width="350" height="165" as="geometry" />
         </mxCell>
 
@@ -26,7 +26,7 @@
           <mxGeometry x="355" y="235" width="350" height="135" as="geometry" />
         </mxCell>
 
-        <mxCell id="so_weapon" value="&lt;b&gt;SO_MeleeWeapon&lt;/b&gt; &lt;i&gt;[NUEVO - ScriptableObject]&lt;/i&gt;&lt;hr&gt;+ weaponName : string&lt;br&gt;+ force / upwardForce : float&lt;br&gt;+ range / hitRadius : float&lt;br&gt;+ cooldown / hitDelay : float&lt;br&gt;+ maxDurability : int (0 = infinito)&lt;br&gt;+ hitClip : AudioClip&lt;br&gt;+ hitVfxPrefab : GameObject&lt;hr&gt;+ ToWeaponData() : WeaponData" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+        <mxCell id="so_weapon" value="&lt;b&gt;SO_MeleeWeapon&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;+ weaponName : string&lt;br&gt;+ minForce / maxForce / chargeSpeed&lt;br&gt;+ upwardForce / range / hitRadius&lt;br&gt;+ cooldown / hitDelay / maxDurability&lt;br&gt;+ hitClip / hitVfxPrefab&lt;hr&gt;+ ToWeaponData() : WeaponData" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
           <mxGeometry x="755" y="45" width="315" height="185" as="geometry" />
         </mxCell>
 
@@ -35,7 +35,7 @@
           <mxGeometry x="30" y="440" width="1100" height="240" as="geometry" />
         </mxCell>
 
-        <mxCell id="weapon_data" value="&lt;b&gt;WeaponData&lt;/b&gt; &lt;i&gt;[NUEVO - readonly struct]&lt;/i&gt;&lt;hr&gt;+ float Force, UpwardForce&lt;br&gt;+ float Range, HitRadius&lt;br&gt;+ float Cooldown&lt;br&gt;+ int MaxDurability" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+        <mxCell id="weapon_data" value="&lt;b&gt;WeaponData&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;+ float MinForce, MaxForce&lt;br&gt;+ float ChargeSpeed, UpwardForce&lt;br&gt;+ float Range, HitRadius&lt;br&gt;+ float Cooldown&lt;br&gt;+ int MaxDurability" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
           <mxGeometry x="755" y="55" width="315" height="130" as="geometry" />
         </mxCell>
 

@@ -11,8 +11,8 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` (tag `v0.0.1` en `master`) con jugador, mando Xbox, corral con puntuación, 5 variantes de ovejas y 3 variantes de cabras con etiquetas en español para testeo.
-- **Paso actual:** Ajustar variantes pendientes antes de pasar al evento del OVNI.
+- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.5`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Paso actual:** Pulido de balances y siguiente gran hito: evento del OVNI.
 
 ---
 
