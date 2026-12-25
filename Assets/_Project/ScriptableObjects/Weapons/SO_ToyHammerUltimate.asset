@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: SO_ToyHammerUltimate
   m_EditorClassIdentifier: 
   weaponName: Toy Hammer Ultimate
-  force: 22
+  minForce: 12
+  maxForce: 28
+  chargeSpeed: 1.3
   upwardForce: 7.5
   range: 3.4
   hitRadius: 2.5
   cooldown: 0.75
-  maxDurability: 10
+  maxDurability: 3
   hitLayerMask:
     serializedVersion: 2
     m_Bits: 640
   hitDelay: 0.05
   swingDuration: 0.28
   swingAngle: 75
-  swingClip: {fileID: 0}
-  hitClip: {fileID: 0}
-  hitVfxPrefab: {fileID: 357695953536306332, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
+  swingClip: {fileID: 8300000, guid: c4edd3231daf42c9a30e57af9c4d69bf, type: 3}
+  hitClip: {fileID: 8300000, guid: afa18751090348f9919d7de7e5c1ce15, type: 3}
+  hitVfxPrefab: {fileID: 4593184484909914552, guid: 2e1e9506f5904a64b81744324fb7cd50, type: 3}
+  hitVfxScale: 0.55

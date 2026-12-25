@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: SO_FryingPan
   m_EditorClassIdentifier: 
   weaponName: Frying Pan
-  force: 9
+  minForce: 5
+  maxForce: 13
+  chargeSpeed: 1.5
   upwardForce: 9.5
   range: 2.6
   hitRadius: 1.8
   cooldown: 0.55
-  maxDurability: 0
+  maxDurability: 6
   hitLayerMask:
     serializedVersion: 2
     m_Bits: 640
   hitDelay: 0.1
   swingDuration: 0.25
   swingAngle: 65
-  swingClip: {fileID: 0}
-  hitClip: {fileID: 0}
-  hitVfxPrefab: {fileID: 3538170396574824354, guid: 265d3a5ba69981a4698ceabcedf368b0, type: 3}
+  swingClip: {fileID: 8300000, guid: c4edd3231daf42c9a30e57af9c4d69bf, type: 3}
+  hitClip: {fileID: 8300000, guid: 9ff4830114c24ccc8b429409bcf4fb9a, type: 3}
+  hitVfxPrefab: {fileID: 5880797563127281583, guid: 265d3a5ba69981a4698ceabcedf368b0, type: 3}
+  hitVfxScale: 0.45

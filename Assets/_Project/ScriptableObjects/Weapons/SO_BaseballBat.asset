@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: SO_BaseballBat
   m_EditorClassIdentifier: 
   weaponName: Baseball Bat
-  force: 18
+  minForce: 8
+  maxForce: 24
+  chargeSpeed: 1.8
   upwardForce: 3.5
   range: 3.2
   hitRadius: 1.2
   cooldown: 0.35
-  maxDurability: 0
+  maxDurability: 6
   hitLayerMask:
     serializedVersion: 2
     m_Bits: 640
   hitDelay: 0.08
   swingDuration: 0.2
   swingAngle: 70
-  swingClip: {fileID: 0}
-  hitClip: {fileID: 0}
-  hitVfxPrefab: {fileID: 3538170396574824354, guid: 265d3a5ba69981a4698ceabcedf368b0, type: 3}
+  swingClip: {fileID: 8300000, guid: c4edd3231daf42c9a30e57af9c4d69bf, type: 3}
+  hitClip: {fileID: 8300000, guid: 425e90f90d294e3eb71f1a9cd085ebf4, type: 3}
+  hitVfxPrefab: {fileID: 5880797563127281583, guid: 265d3a5ba69981a4698ceabcedf368b0, type: 3}
+  hitVfxScale: 0.45
