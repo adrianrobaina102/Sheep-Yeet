@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using SheepYeet.Architecture.Model;
 
 namespace SheepYeet.Architecture.Operations.Corral
 {
     public sealed class DeliverSheepOperation
     {
+        private readonly HashSet<int> deliveredIds = new HashSet<int>();
+
         public ScoreState CurrentScore { get; private set; }
         public bool IsLocked { get; private set; }
 
@@ -14,7 +17,7 @@ namespace SheepYeet.Architecture.Operations.Corral
 
         public bool Execute(Sheep sheep, bool isPenalty = false)
         {
-            if (IsLocked || sheep.IsDelivered)
+            if (IsLocked || sheep.IsDelivered || !deliveredIds.Add(sheep.Id))
                 return false;
 
             CurrentScore = isPenalty
@@ -27,7 +30,7 @@ namespace SheepYeet.Architecture.Operations.Corral
 
         public bool Undo(Sheep sheep, bool isPenalty = false)
         {
-            if (IsLocked || !sheep.IsDelivered)
+            if (IsLocked || !sheep.IsDelivered || !deliveredIds.Remove(sheep.Id))
                 return false;
 
             CurrentScore = isPenalty

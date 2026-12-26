@@ -18,16 +18,16 @@ namespace SheepYeet.Architecture.Operations.Settings
         public UserSettings Execute(UserSettings settings)
         {
             float clampedSensitivity = Math.Max(MinSensitivity, settings.Sensitivity);
-            string grabKey = string.IsNullOrWhiteSpace(settings.GrabKey)
-                ? UserSettings.DefaultGrabKey
-                : settings.GrabKey.Trim().ToUpperInvariant();
-            string dropThrowKey = string.IsNullOrWhiteSpace(settings.DropThrowKey)
-                ? UserSettings.DefaultDropThrowKey
-                : settings.DropThrowKey.Trim().ToUpperInvariant();
+            string grabKey = SanitizeKey(settings.GrabKey, UserSettings.DefaultGrabKey);
+            string dropThrowKey = SanitizeKey(settings.DropThrowKey, UserSettings.DefaultDropThrowKey);
+            string attackKey = SanitizeKey(settings.AttackKey, UserSettings.DefaultAttackKey);
 
-            UserSettings sanitized = new UserSettings(clampedSensitivity, settings.InvertY, grabKey, dropThrowKey);
+            UserSettings sanitized = new UserSettings(clampedSensitivity, settings.InvertY, grabKey, dropThrowKey, attackKey);
             repository.Save(sanitized);
             return sanitized;
         }
+
+        private static string SanitizeKey(string key, string fallback)
+            => string.IsNullOrWhiteSpace(key) ? fallback : key.Trim().ToUpperInvariant();
     }
 }

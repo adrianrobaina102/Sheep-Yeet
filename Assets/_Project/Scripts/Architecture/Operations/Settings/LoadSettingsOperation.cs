@@ -21,8 +21,9 @@ namespace SheepYeet.Architecture.Operations.Settings
             UserSettings value = loaded.Value;
             string grabKey = string.IsNullOrWhiteSpace(value.GrabKey) ? defaults.GrabKey : value.GrabKey;
             string dropThrowKey = string.IsNullOrWhiteSpace(value.DropThrowKey) ? defaults.DropThrowKey : value.DropThrowKey;
+            string attackKey = string.IsNullOrWhiteSpace(value.AttackKey) ? defaults.AttackKey : value.AttackKey;
 
-            return new UserSettings(value.Sensitivity, value.InvertY, grabKey, dropThrowKey);
+            return new UserSettings(value.Sensitivity, value.InvertY, grabKey, dropThrowKey, attackKey);
         }
     }
 }
