@@ -812,12 +812,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -860,15 +860,15 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1900000906}
-  - {fileID: 740006944}
   - {fileID: 1416328281}
   - {fileID: 1169127579}
   - {fileID: 1826602227}
-  - {fileID: 1900000303}
-  - {fileID: 1900000403}
   - {fileID: 1900000902}
   - {fileID: 1900000904}
   - {fileID: 1900001107}
+  - {fileID: 1900000303}
+  - {fileID: 1900000403}
+  - {fileID: 740006944}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1660,8 +1660,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2030,8 +2030,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2186,15 +2186,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4026167085268298943, guid: 7eb80694b16c1ff458be7d63b31bcc7e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.58114
+      value: -6
       objectReference: {fileID: 0}
     - target: {fileID: 4026167085268298943, guid: 7eb80694b16c1ff458be7d63b31bcc7e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.000000021285928
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 4026167085268298943, guid: 7eb80694b16c1ff458be7d63b31bcc7e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.7647002
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4026167085268298943, guid: 7eb80694b16c1ff458be7d63b31bcc7e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2343,7 +2343,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 30, y: -83}
-  m_SizeDelta: {x: 420, y: 60}
+  m_SizeDelta: {x: 820, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1826602229
 MonoBehaviour:
@@ -2392,8 +2392,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4491,8 +4491,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -8289,8 +8289,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -8355,7 +8355,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Corral.ScoreUI
   scoreText: {fileID: 1900001108}
-  scoreFormat: 'P2: {0} ({1} ovejas)'
+  scoreFormat: 'J2: {0} ({1} ovejas)'
 --- !u!1 &1900001260
 GameObject:
   m_ObjectHideFlags: 0

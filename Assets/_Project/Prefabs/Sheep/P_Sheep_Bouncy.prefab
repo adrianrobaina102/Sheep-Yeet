@@ -2201,7 +2201,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ae9771dab317884c986a90c8eb69a5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Sheep.SheepAudio
-  config: {fileID: 11400000, guid: 6d8b75d80c102a44a8db314a95109473, type: 2}
+  config: {fileID: 11400000, guid: c1731c75f416cc2409372f89afee3493, type: 2}
 --- !u!1 &1868461998597306862
 GameObject:
   m_ObjectHideFlags: 0
