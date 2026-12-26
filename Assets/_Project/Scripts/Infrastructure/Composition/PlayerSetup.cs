@@ -5,6 +5,7 @@ using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Adapters.Settings;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SheepYeet.Infrastructure.Composition
 {
@@ -21,6 +22,9 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerGrab playerGrab;
         [SerializeField] private PlayerMelee playerMelee;
         [SerializeField] private Transform cameraTransform;
+        [SerializeField] private Camera playerCamera;
+        [SerializeField] private AudioListener audioListener;
+        [SerializeField] private PlayerInput playerInputComponent;
 
         [Header("Settings")]
         [SerializeField] private PauseMenuUI pauseMenu;
@@ -31,6 +35,18 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private WeaponDurabilityUI weaponDurabilityUI;
 
         private RoundTimerOperation boundRoundTimer;
+        private int assignedPlayerIndex;
+        private bool isSplitScreenMode;
+
+        private void OnEnable() => InputSystem.onDeviceChange += HandleDeviceChanged;
+
+        private void OnDisable() => InputSystem.onDeviceChange -= HandleDeviceChanged;
+
+        private void Start()
+        {
+            if (isSplitScreenMode)
+                ConfigureInputDevice();
+        }
 
         private void Awake()
         {
@@ -117,6 +133,95 @@ namespace SheepYeet.Infrastructure.Composition
         }
 
         public void SetInfiniteWeaponDurability(bool infinite) => playerMelee?.SetInfiniteDurability(infinite);
+
+        public void ConfigureSplitScreen(int playerIndex, int totalPlayers)
+        {
+            assignedPlayerIndex = playerIndex;
+            isSplitScreenMode = totalPlayers > 1;
+
+            bool isActive = playerIndex < totalPlayers;
+            gameObject.SetActive(isActive);
+            if (!isActive)
+                return;
+
+            if (playerCamera != null)
+            {
+                playerCamera.rect = !isSplitScreenMode
+                    ? new Rect(0f, 0f, 1f, 1f)
+                    : (playerIndex == 0 ? new Rect(0f, 0f, 0.5f, 1f) : new Rect(0.5f, 0f, 0.5f, 1f));
+            }
+
+            if (audioListener != null)
+                audioListener.enabled = !isSplitScreenMode || playerIndex == 0;
+
+            ConfigureInputDevice();
+        }
+
+        private void HandleDeviceChanged(InputDevice device, InputDeviceChange change)
+        {
+            if (!isSplitScreenMode || !(device is Gamepad))
+                return;
+
+            if (change == InputDeviceChange.Added
+                || change == InputDeviceChange.Removed
+                || change == InputDeviceChange.Reconnected
+                || change == InputDeviceChange.Disconnected)
+            {
+                ConfigureInputDevice();
+            }
+        }
+
+        private void ConfigureInputDevice()
+        {
+            if (playerInputComponent == null)
+                return;
+
+            playerInputComponent.neverAutoSwitchControlSchemes = isSplitScreenMode;
+            if (!isSplitScreenMode)
+            {
+                playerInputComponent.ActivateInput();
+                return;
+            }
+
+            if (TryAssignSplitScreenDevice())
+            {
+                playerInputComponent.ActivateInput();
+                return;
+            }
+
+            UnpairAndDeactivateInput();
+        }
+
+        private bool TryAssignSplitScreenDevice()
+        {
+            if (Gamepad.all.Count >= 2 && assignedPlayerIndex < Gamepad.all.Count)
+            {
+                playerInputComponent.SwitchCurrentControlScheme("Gamepad", Gamepad.all[assignedPlayerIndex]);
+                return true;
+            }
+
+            if (assignedPlayerIndex == 0 && Keyboard.current != null && Mouse.current != null)
+            {
+                playerInputComponent.SwitchCurrentControlScheme("Keyboard&Mouse", Keyboard.current, Mouse.current);
+                return true;
+            }
+
+            if (assignedPlayerIndex == 1 && Gamepad.all.Count >= 1)
+            {
+                playerInputComponent.SwitchCurrentControlScheme("Gamepad", Gamepad.all[0]);
+                return true;
+            }
+
+            return false;
+        }
+
+        private void UnpairAndDeactivateInput()
+        {
+            if (playerInputComponent.user.valid)
+                playerInputComponent.user.UnpairDevices();
+
+            playerInputComponent.DeactivateInput();
+        }
 
         public void BindRoundTimer(RoundTimerOperation roundTimer)
         {

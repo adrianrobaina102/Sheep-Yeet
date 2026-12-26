@@ -11,8 +11,8 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.5`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
-- **Paso actual:** Pulido de balances y siguiente gran hito: evento del OVNI.
+- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.7`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Paso actual:** Pulido de balances, creación de nuevos mapas y siguiente gran hito: Sistema de Eventos Aleatorios / evento del OVNI.
 
 ---
 
@@ -30,4 +30,13 @@
 6. **Evento OVNI:**
    - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.
 7. **Armas Melee (`PlayerMelee` / `SO_MeleeWeapon`):**
-   - Añadir barra/slider de carga o fuerza para golpes melee (similar al de lanzamiento), además de ajustar rotaciones de agarre y sonidos por arma (`BaseballBat`, `FryingPan`, `ToyHammer`).
+   - Ajustar rotaciones de agarre por arma (`BaseballBat`, `FryingPan`, `ToyHammer`) y balance fino de durabilidad/fuerzas.
+8. **Refactor de `GameBootstrapper` (Clean Code — futuro):**
+   - Evitar que `GameBootstrapper` siga creciendo como `GameManager` cuando se añadan nuevos sistemas (como Eventos Aleatorios o el OVNI): que cada nuevo subsistema reciba sus dependencias una vez y gestione sus propias suscripciones.
+9. **Sistema de Eventos Aleatorios (Modular — 4 Buenos vs 4 Cabrones/Caos):**
+   - Arquitectura base en `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation`, `IGameEventEffect`, `SO_RandomEventsConfig` con duraciones configurables según tamaño final del mapa y atajos en modo `Developer`).
+   - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Ovejas Seguidoras (Flautista)*.
+   - **4 Cabrones/Caos:** *Ovejas Pinball*, *Mundo al Revés*, *Gravedad Lunar + Huracán* y *Terremoto / Controles Invertidos*.
+10. **Multijugador Local en Pantalla Dividida (2 Jugadores) *(Implementado en `v0.0.7`)*:**
+    - Base completada (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`, `SplitScreenCoordinator`, `CorralGroup` y `ResolveVersusWinnerOperation`).
+    - Pendiente futuro: decidir regla de salida de ovejas del corral en `Versus` (si permitir robar ovejas ya entregadas del corral rival).

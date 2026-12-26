@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net" modified="2026-12-25T03:04:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="events-uml" name="Random Events System UML">
+    <mxGraphModel dx="1280" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Infrastructure -->
+        <mxCell id="infra_box" value="Infrastructure - Random Events (Unity .asmdef -&gt; references Architecture)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1100" height="370" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bootstrapper" value="&lt;b&gt;RoundTimerUI / SO_RoundConfig&lt;/b&gt; &lt;i&gt;(ya creados)&lt;/i&gt;&lt;hr&gt;- SO_RoundConfig -&gt; EffectiveMode&lt;br&gt;- RoundTimerUI.OnRoundEnded -&gt; Lock()&lt;br&gt;(sin tocar GameBootstrapper)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="45" width="260" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dev_events" value="&lt;b&gt;DevEventControls&lt;/b&gt; &lt;i&gt;[NUEVO - MonoBehaviour]&lt;/i&gt;&lt;hr&gt;#if UNITY_EDITOR || DEVELOPMENT_BUILD&lt;br&gt;- F1..F8 -&gt; TriggerByIndex(i)&lt;br&gt;- R -&gt; TriggerRandom()&lt;br&gt;- 0 -&gt; StopActive()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="205" width="260" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="event_manager" value="&lt;b&gt;RandomEventManager&lt;/b&gt; &lt;i&gt;[NUEVO - MonoBehaviour]&lt;/i&gt;&lt;hr&gt;- SO_RandomEventsConfig / SO_RoundConfig&lt;br&gt;- RoundTimerUI / GameEventBehaviour[] events&lt;br&gt;- EventBannerUI bannerUI / RandomEventOperation&lt;hr&gt;+ TriggerByIndex / TriggerRandom / StopActive&lt;br&gt;- Se suscribe a RoundTimerUI.OnRoundEnded -&gt; Lock()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="340" y="45" width="350" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="event_behaviour" value="&lt;b&gt;GameEventBehaviour&lt;/b&gt; &lt;i&gt;[NUEVO - abstract]&lt;/i&gt;&lt;hr&gt;- eventName, durationSeconds, isPositive&lt;hr&gt;+ OnStart() : void (abstract)&lt;br&gt;+ OnEnd() : void (abstract)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="340" y="225" width="350" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="so_events" value="&lt;b&gt;SO_RandomEventsConfig&lt;/b&gt; &lt;i&gt;[NUEVO - SO]&lt;/i&gt;&lt;hr&gt;+ enableInNormal : bool&lt;br&gt;+ enableAutoInDeveloper : bool&lt;br&gt;+ enableInSandbox : bool&lt;br&gt;+ minIntervalSeconds : float&lt;br&gt;+ maxIntervalSeconds : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="750" y="45" width="315" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="banner_ui" value="&lt;b&gt;EventBannerUI&lt;/b&gt; &lt;i&gt;[NUEVO - MonoBehaviour]&lt;/i&gt;&lt;hr&gt;- TMP_Text bannerText&lt;hr&gt;+ Show(name, remaining, isPositive) : void&lt;br&gt;+ Hide() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="750" y="215" width="315" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- Architecture -->
+        <mxCell id="arch_box" value="Architecture - Random Events (C# Puro .asmdef - No Engine References)" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="420" width="1100" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="event_models" value="&lt;b&gt;RandomEventDefinition / RandomEventState&lt;/b&gt; &lt;i&gt;[NUEVO]&lt;/i&gt;&lt;hr&gt;+ Id, DisplayName, DurationSeconds, IsPositive&lt;br&gt;+ HasActiveEvent, ActiveIndex, ActiveRemainingSeconds" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="25" y="55" width="315" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="event_op" value="&lt;b&gt;RandomEventOperation&lt;/b&gt; &lt;i&gt;[NUEVO - Operation]&lt;/i&gt;&lt;hr&gt;+ event Action&amp;lt;int&amp;gt; OnEventStarted / OnEventEnded&lt;br&gt;+ event Action&amp;lt;RandomEventState&amp;gt; OnStateChanged&lt;hr&gt;+ Tick(float) / Lock() : void&lt;br&gt;+ TriggerRandomNow() / TriggerByIndex(int) : bool&lt;br&gt;+ StopActiveEvent() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="380" y="45" width="360" height="165" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i_event" value="&lt;b&gt;IGameEventEffect&lt;/b&gt; &lt;i&gt;[NUEVO - interface]&lt;/i&gt;&lt;hr&gt;+ Definition : RandomEventDefinition&lt;br&gt;+ OnStart() : void&lt;br&gt;+ OnEnd() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="780" y="55" width="285" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="reads mode &amp; OnRoundEnded" style="endArrow=open;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="infra_box" source="event_manager" target="bootstrapper">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="triggers" style="endArrow=open;html=1;exitX=1;exitY=0.4;entryX=0;entryY=0.75;" edge="1" parent="infra_box" source="dev_events" target="event_manager">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="reads config" style="endArrow=open;html=1;exitX=1;exitY=0.4;entryX=0;entryY=0.4;" edge="1" parent="infra_box" source="event_manager" target="so_events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="updates" style="endArrow=open;html=1;exitX=1;exitY=0.8;entryX=0;entryY=0.4;" edge="1" parent="infra_box" source="event_manager" target="banner_ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="runs OnStart/OnEnd" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="infra_box" source="event_manager" target="event_behaviour">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="delegates scheduling" style="endArrow=open;html=1;exitX=0.2;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="event_manager" target="event_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="implements" style="endArrow=block;endFill=0;dashed=1;html=1;exitX=0.8;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="event_behaviour" target="i_event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

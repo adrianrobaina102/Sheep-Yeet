@@ -16,9 +16,8 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerSetup[] playerSetups;
 
         [Header("Corral")]
-        [SerializeField] private CorralZone corralZone;
+        [SerializeField] private CorralGroup corralGroup;
         [SerializeField] private ScoreUI scoreUI;
-        [SerializeField] private CorralAudio corralAudio;
 
         [Header("Round Timer")]
         [SerializeField] private SO_RoundConfig roundConfig;
@@ -26,71 +25,85 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private DevTimeControls devTimeControls;
         [SerializeField] private RoundEndUI roundEndUI;
 
+        [Header("Split Screen")]
+        [SerializeField] private SplitScreenCoordinator splitScreenCoordinator;
+        [SerializeField] private ScoreUI scoreUI_P2;
+
+        private readonly ResolveVersusWinnerOperation versusWinnerOperation = new ResolveVersusWinnerOperation();
         private DeliverSheepOperation deliverOperation;
+        private DeliverSheepOperation deliverOperationP2;
         private RoundTimerOperation roundTimerOperation;
+        private MatchMode matchMode;
         private int lastDeliveredCount;
+        private int lastDeliveredCountP2;
 
         private void Awake()
         {
-            if (roundConfig != null && roundConfig.EffectiveMode == GameMode.Sandbox)
+            matchMode = roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer;
+            GameMode gameMode = roundConfig != null ? roundConfig.EffectiveMode : GameMode.Normal;
+            bool isSandbox = gameMode == GameMode.Sandbox;
+            bool infiniteWeapons = gameMode != GameMode.Normal;
+
+            if (isSandbox)
             {
-                SetupSandboxMode();
+                SetupSandboxMode(infiniteWeapons);
                 return;
             }
 
-            SetupRoundMode();
+            SetupRoundMode(infiniteWeapons);
         }
 
-        private void SetupSandboxMode()
+        private void SetupSandboxMode(bool infiniteWeapons)
         {
-            if (corralZone != null)
-                corralZone.gameObject.SetActive(false);
-
+            corralGroup?.ConfigureSandbox();
             scoreUI?.SetVisible(false);
+            scoreUI_P2?.SetVisible(false);
             roundTimerUI?.SetDevOverlayVisible(false);
             roundTimerUI?.SetVisible(false);
             roundEndUI?.Hide();
             devTimeControls?.Initialize(null, roundConfig, roundTimerUI);
-            BindPlayers(true);
+            splitScreenCoordinator?.Configure(matchMode, playerSetups, null, infiniteWeapons);
         }
 
-        private void SetupRoundMode()
+        private void SetupRoundMode(bool infiniteWeapons)
         {
+            bool isVersus = matchMode == MatchMode.VersusSplitScreen;
             deliverOperation = new DeliverSheepOperation();
+            deliverOperationP2 = isVersus ? new DeliverSheepOperation() : null;
+
             float initialSeconds = roundConfig != null ? roundConfig.RoundDurationSeconds : DefaultRoundSeconds;
             roundTimerOperation = new RoundTimerOperation(initialSeconds);
 
-            corralZone?.Initialize(deliverOperation);
-            scoreUI?.SetVisible(true);
-            scoreUI?.UpdateScore(deliverOperation.CurrentScore);
+            corralGroup?.ConfigureRound(isVersus, deliverOperation, deliverOperationP2);
+            ConfigureScoreUIs(isVersus);
             roundTimerUI?.SetVisible(true);
             roundTimerUI?.Initialize(roundTimerOperation);
             roundEndUI?.Hide();
             devTimeControls?.Initialize(roundTimerOperation, roundConfig, roundTimerUI);
 
-            bool infiniteWeapons = roundConfig != null && roundConfig.EffectiveMode != GameMode.Normal;
-            BindPlayers(infiniteWeapons);
+            splitScreenCoordinator?.Configure(matchMode, playerSetups, roundTimerOperation, infiniteWeapons);
         }
 
-        private void BindPlayers(bool infiniteWeapons)
+        private void ConfigureScoreUIs(bool isVersus)
         {
-            if (playerSetups == null)
-                return;
+            scoreUI?.SetVisible(true);
+            if (isVersus)
+                scoreUI?.SetStyle("J1: {0} ({1} ovejas)", new Color(0.35f, 0.8f, 1f, 1f));
+            else
+                scoreUI?.SetStyle("Puntos: {0} ({1} ovejas)", Color.white);
+            scoreUI?.UpdateScore(deliverOperation.CurrentScore);
 
-            for (int i = 0; i < playerSetups.Length; i++)
-            {
-                if (playerSetups[i] == null)
-                    continue;
-
-                playerSetups[i].BindRoundTimer(roundTimerOperation);
-                playerSetups[i].SetInfiniteWeaponDurability(infiniteWeapons);
-            }
+            scoreUI_P2?.SetVisible(isVersus);
+            if (isVersus && deliverOperationP2 != null)
+                scoreUI_P2?.UpdateScore(deliverOperationP2.CurrentScore);
         }
 
         private void OnEnable()
         {
             if (deliverOperation != null)
                 deliverOperation.OnScoreChanged += HandleScoreChanged;
+            if (deliverOperationP2 != null)
+                deliverOperationP2.OnScoreChanged += HandleScoreChangedP2;
             if (roundTimerOperation != null)
             {
                 roundTimerOperation.OnTimeChanged += HandleTimeChanged;
@@ -102,6 +115,8 @@ namespace SheepYeet.Infrastructure.Composition
         {
             if (deliverOperation != null)
                 deliverOperation.OnScoreChanged -= HandleScoreChanged;
+            if (deliverOperationP2 != null)
+                deliverOperationP2.OnScoreChanged -= HandleScoreChangedP2;
             if (roundTimerOperation != null)
             {
                 roundTimerOperation.OnTimeChanged -= HandleTimeChanged;
@@ -113,8 +128,16 @@ namespace SheepYeet.Infrastructure.Composition
         {
             scoreUI?.UpdateScore(state);
             if (state.DeliveredCount > lastDeliveredCount)
-                corralAudio?.PlayDelivered();
+                corralGroup?.PlayDeliveredP1();
             lastDeliveredCount = state.DeliveredCount;
+        }
+
+        private void HandleScoreChangedP2(ScoreState state)
+        {
+            scoreUI_P2?.UpdateScore(state);
+            if (state.DeliveredCount > lastDeliveredCountP2)
+                corralGroup?.PlayDeliveredP2();
+            lastDeliveredCountP2 = state.DeliveredCount;
         }
 
         private void HandleTimeChanged(RoundState state) => roundTimerUI?.UpdateTimer(state);
@@ -122,8 +145,19 @@ namespace SheepYeet.Infrastructure.Composition
         private void HandleRoundEnded()
         {
             deliverOperation?.Lock();
-            if (deliverOperation != null)
-                roundEndUI?.Show(deliverOperation.CurrentScore);
+            deliverOperationP2?.Lock();
+
+            if (deliverOperation == null)
+                return;
+
+            if (matchMode == MatchMode.VersusSplitScreen && deliverOperationP2 != null)
+            {
+                VersusResult winner = versusWinnerOperation.Resolve(deliverOperation.CurrentScore, deliverOperationP2.CurrentScore);
+                roundEndUI?.ShowVersus(deliverOperation.CurrentScore, deliverOperationP2.CurrentScore, winner);
+                return;
+            }
+
+            roundEndUI?.Show(deliverOperation.CurrentScore);
         }
     }
 }

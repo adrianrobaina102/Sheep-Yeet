@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: SO_RoundConfig
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_RoundConfig
   mode: 1
+  matchMode: 1
   roundDurationSeconds: 120
   devTimeStepSeconds: 10

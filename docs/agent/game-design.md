@@ -24,4 +24,4 @@
 
 ## 3. Audio y Alcance Multijugador
 - **Audio cómico dinámico:** El *pitch* del balido escala según la velocidad del `Rigidbody` de la oveja.
-- **Multijugador opcional futuro (solo local):** Sin *netcode* online; si se añade, será local en el mismo PC con cámara compartida (Input System local).
+- **Multijugador opcional futuro (solo local):** Sin *netcode* online; será local en el mismo PC en **pantalla dividida** (Input System local con `PlayerInput`) y dos modos elegibles: **Cooperativo** y **Versus 1v1**.

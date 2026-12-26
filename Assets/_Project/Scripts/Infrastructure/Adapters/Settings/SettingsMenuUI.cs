@@ -1,6 +1,7 @@
 using System;
 using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Settings;
+using SheepYeet.Infrastructure.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -40,6 +41,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         [SerializeField] private GameObject pcSection;
         [SerializeField] private GameObject gamepadSection;
         [SerializeField] private TMP_Text gamepadStatusText;
+        [SerializeField] private SO_RoundConfig roundConfig;
         [SerializeField] private Button backButton;
 
         private SaveSettingsOperation saveOperation;
@@ -340,6 +342,12 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (gamepadStatusText == null)
                 return;
 
+            if (roundConfig != null && roundConfig.MatchMode != MatchMode.SinglePlayer)
+            {
+                RefreshSplitScreenDeviceStatus();
+                return;
+            }
+
             Gamepad current = Gamepad.current;
             if (current != null)
             {
@@ -349,6 +357,27 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             }
 
             gamepadStatusText.text = "Mando: No detectado";
+            gamepadStatusText.color = DisconnectedColor;
+        }
+
+        private void RefreshSplitScreenDeviceStatus()
+        {
+            int padCount = Gamepad.all.Count;
+            if (padCount >= 2)
+            {
+                gamepadStatusText.text = $"J1: Mando 1 ({Gamepad.all[0].displayName})\nJ2: Mando 2 ({Gamepad.all[1].displayName})";
+                gamepadStatusText.color = ConnectedColor;
+                return;
+            }
+
+            if (padCount == 1)
+            {
+                gamepadStatusText.text = $"J1: Teclado + Ratón\nJ2: Mando ({Gamepad.all[0].displayName})";
+                gamepadStatusText.color = ConnectedColor;
+                return;
+            }
+
+            gamepadStatusText.text = "J1: Teclado + Ratón\nJ2: Sin mando conectado";
             gamepadStatusText.color = DisconnectedColor;
         }
 

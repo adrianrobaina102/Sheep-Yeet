@@ -2,6 +2,23 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.7] — 2026-12-26
+### Multijugador Local en Pantalla Dividida (Coop y Versus 1v1)
+- Migración de `PlayerInputReader` a acciones aisladas por dispositivo (`PlayerInput`), con asignación automática (`Teclado+Ratón` + `Mando` o `Mando 1` + `Mando 2`), bloqueo de entrada para J2 sin mando y conexión de mandos en caliente (*hot-plug*).
+- Modos de partida `MatchMode` (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`) en `SO_RoundConfig` y `SplitScreenCoordinator` (cámaras divididas, `P1HudRoot`/`P2HudRoot`, divisor vertical detrás de los menús y franjas de identificación azul/rojo).
+- Empuje melee entre jugadores (`Player` ↔ `Player2`) e indicador en vivo de dispositivo asignado a J1/J2 en **Ajustes → Mando**.
+- **Versus 1v1:** doble marcador (`ScoreText` y `ScoreText_P2`), carteles flotantes `CORRAL J1` / `CORRAL J2`, operación pura `ResolveVersusWinnerOperation` (+ tests unitarios EditMode) y pantalla de resultados comparativa en `RoundEndUI`.
+
+### Corrales Modulares y Prefabs de Entorno
+- Nuevos adaptadores `CorralSetup` (raíz de `P_Corral.prefab`) y `CorralGroup` (raíz de `Corrals.prefab`), unificando la configuración y audio de ambos corrales en un único campo de `GameBootstrapper`.
+- Prefabs reutilizables `Assets/_Project/Prefabs/Environment/P_Corral.prefab` y `Corrals.prefab` listos para diseñar nuevos mapas.
+
+### Documentación Maestra y Diagramas UML
+- Guía unificada por secciones `docs/project-guide.md` con 10 capturas anotadas del Inspector (`docs/images/inspector/`), tabla de estados activo/inactivo y checklist para crear niveles nuevos.
+- Diagramas `.drawio` actualizados (`splitscreen-uml.drawio`, `corral-uml.drawio`, `events-uml.drawio`).
+
+---
+
 ## [v0.0.5] — 2026-12-25
 ### Modos de Juego, Temporizador y Fin de Ronda
 - Temporizador de ronda (`RoundTimerOperation`) y `SO_RoundConfig` con modos **`Normal`**, **`Developer`** y **`Sandbox`**.

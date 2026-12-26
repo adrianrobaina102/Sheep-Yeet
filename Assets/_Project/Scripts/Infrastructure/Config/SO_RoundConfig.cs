@@ -7,6 +7,7 @@ namespace SheepYeet.Infrastructure.Config
     public sealed class SO_RoundConfig : ScriptableObject
     {
         [SerializeField] private GameMode mode = GameMode.Developer;
+        [SerializeField] private MatchMode matchMode = MatchMode.SinglePlayer;
         [SerializeField, Min(5f)] private float roundDurationSeconds = 120f;
         [SerializeField, Min(1f)] private float devTimeStepSeconds = 10f;
 
@@ -22,6 +23,7 @@ namespace SheepYeet.Infrastructure.Config
             }
         }
 
+        public MatchMode MatchMode => matchMode;
         public float RoundDurationSeconds => roundDurationSeconds;
         public float DevTimeStepSeconds => devTimeStepSeconds;
     }
