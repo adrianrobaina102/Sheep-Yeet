@@ -1,99 +1,101 @@
-<mxfile host="app.diagrams.net" modified="2026-12-23T21:38:00.000Z" agent="Antigravity" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-26T13:42:00.000Z" agent="Antigravity" version="24.0.0">
   <diagram id="corral-uml" name="Corral &amp; Round Timer Architecture">
-    <mxGraphModel dx="1600" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="900" math="0" shadow="0">
+    <mxGraphModel dx="1650" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="920" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- Infrastructure Container -->
         <mxCell id="infra_box" value="Infrastructure (Unity Adapters &amp; Composition)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fillOpacity=35;fontSize=14;" vertex="1" parent="1">
-          <mxGeometry x="40" y="30" width="1540" height="410" as="geometry" />
+          <mxGeometry x="30" y="25" width="1610" height="440" as="geometry" />
         </mxCell>
 
-        <mxCell id="game_bootstrapper" value="&lt;b&gt;GameBootstrapper&lt;/b&gt; &lt;i&gt;(Composition Root)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- roundConfig : SO_RoundConfig&lt;br&gt;- playerSetups : PlayerSetup[]&lt;br&gt;- corralZone : CorralZone / scoreUI : ScoreUI&lt;br&gt;- roundTimerUI : RoundTimerUI / devTimeControls&lt;hr&gt;- Awake() / BindPlayers() : void&lt;br&gt;- HandleScoreChanged / HandleTimeChanged / HandleRoundEnded" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="30" y="55" width="350" height="185" as="geometry" />
+        <mxCell id="game_bootstrapper" value="&lt;b&gt;GameBootstrapper&lt;/b&gt; &lt;i&gt;(Composition Root)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- roundConfig : SO_RoundConfig&lt;br&gt;- playerSetups : PlayerSetup[]&lt;br&gt;- corralGroup : CorralGroup&lt;br&gt;- scoreUI / scoreUI_P2 : ScoreUI&lt;br&gt;- splitScreenCoordinator : SplitScreenCoordinator&lt;br&gt;- roundTimerUI / devTimeControls / roundEndUI&lt;hr&gt;- SetupSandboxMode / SetupRoundMode()&lt;br&gt;- HandleScoreChanged / HandleScoreChangedP2&lt;br&gt;- HandleTimeChanged / HandleRoundEnded" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="45" width="335" height="220" as="geometry" />
         </mxCell>
 
-        <mxCell id="player_setup_ref" value="&lt;b&gt;PlayerSetup[]&lt;/b&gt; &lt;i&gt;(ya existente)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ BindRoundTimer(RoundTimerOperation) : void&lt;br&gt;+ SetGameplayActive(bool) : void&lt;br&gt;- HandleRoundEnded() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="340" y="275" width="300" height="110" as="geometry" />
+        <mxCell id="so_round_config" value="&lt;b&gt;SO_RoundConfig&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Mode : GameMode (Normal / Dev / Sandbox)&lt;br&gt;+ MatchMode : MatchMode (Single / Coop / Versus)&lt;br&gt;+ RoundDurationSeconds : float&lt;br&gt;+ DevTimeStepSeconds : float" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="295" width="335" height="120" as="geometry" />
         </mxCell>
 
-        <mxCell id="so_round_config" value="&lt;b&gt;SO_RoundConfig [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Mode : GameMode (Normal / Developer)&lt;br&gt;+ RoundDurationSeconds : float&lt;br&gt;+ DevTimeStepSeconds : float (10s)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="30" y="275" width="280" height="110" as="geometry" />
+        <mxCell id="corral_group" value="&lt;b&gt;CorralGroup [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour - padre Corrals&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- corralP1 : CorralSetup&lt;br&gt;- corralP2 : CorralSetup&lt;hr&gt;+ ConfigureSandbox() : void&lt;br&gt;+ ConfigureRound(isVersus, op1, op2) : void&lt;br&gt;+ PlayDeliveredP1() / PlayDeliveredP2()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="400" y="45" width="280" height="165" as="geometry" />
         </mxCell>
 
-        <mxCell id="corral_zone" value="&lt;b&gt;CorralZone&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- sheepLayer : LayerMask&lt;br&gt;- deliveredLayer : int&lt;br&gt;- deliverOperation : DeliverSheepOperation&lt;hr&gt;+ Initialize(DeliverSheepOperation) : void&lt;br&gt;- OnTriggerEnter / OnTriggerExit(Collider)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="420" y="55" width="290" height="160" as="geometry" />
+        <mxCell id="corral_setup" value="&lt;b&gt;CorralSetup [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour - raiz P_Corral.prefab&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- corralZone : CorralZone&lt;br&gt;- corralAudio : CorralAudio&lt;hr&gt;+ SetActive(bool) / SetTriggerActive(bool)&lt;br&gt;+ Initialize(DeliverSheepOperation)&lt;br&gt;+ SetVersusLabel(bool, string, Color)&lt;br&gt;+ PlayDelivered() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="400" y="235" width="280" height="180" as="geometry" />
         </mxCell>
 
-        <mxCell id="score_ui" value="&lt;b&gt;ScoreUI&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- scoreText : TMP_Text&lt;hr&gt;+ UpdateScore(ScoreState) : void&lt;br&gt;+ SetVisible(bool) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="750" y="55" width="230" height="120" as="geometry" />
+        <mxCell id="corral_zone" value="&lt;b&gt;CorralZone&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour - hijo P_Corral&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- sheepLayer / goatLayer : LayerMask&lt;br&gt;- deliveredLayer : int&lt;br&gt;- deliverOperation : DeliverSheepOperation&lt;hr&gt;+ Initialize(DeliverSheepOperation)&lt;br&gt;+ SetVersusLabel(bool, string, Color)&lt;br&gt;- OnTriggerEnter / OnTriggerExit(Collider)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="720" y="235" width="290" height="180" as="geometry" />
         </mxCell>
 
-        <mxCell id="corral_audio" value="&lt;b&gt;CorralAudio&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- deliverSfx : AudioClip&lt;hr&gt;+ PlayDelivered() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="750" y="185" width="230" height="100" as="geometry" />
+        <mxCell id="corral_audio" value="&lt;b&gt;CorralAudio&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour - hijo P_Corral&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- deliverSfx : AudioClip&lt;hr&gt;+ PlayDelivered() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="720" y="105" width="245" height="105" as="geometry" />
         </mxCell>
 
-        <mxCell id="round_timer_ui" value="&lt;b&gt;RoundTimerUI&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- timerText : TMP_Text / devOverlay&lt;br&gt;- timerOperation : RoundTimerOperation&lt;hr&gt;+ Initialize(RoundTimerOperation) : void&lt;br&gt;+ UpdateTimer(RoundState) / SetVisible(bool)&lt;br&gt;+ SetDevOverlayVisible / SetDevOverlayText&lt;br&gt;- Update() : void &lt;i&gt;(Tick)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="1030" y="45" width="290" height="155" as="geometry" />
+        <mxCell id="score_ui" value="&lt;b&gt;ScoreUI (J1 &amp;amp; J2)&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- scoreText : TMP_Text&lt;hr&gt;+ UpdateScore(ScoreState)&lt;br&gt;+ SetStyle(string, Color) / SetVisible(bool)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1045" y="45" width="265" height="120" as="geometry" />
         </mxCell>
 
-        <mxCell id="dev_time_controls" value="&lt;b&gt;DevTimeControls&lt;/b&gt;&lt;br&gt;&lt;i&gt;(UNITY_EDITOR || DEVELOPMENT_BUILD)&lt;/i&gt;&lt;hr&gt;- timerOp : RoundTimerOperation&lt;br&gt;- isSectionActive : bool&lt;hr&gt;+ Initialize(op, config, ui) : void&lt;br&gt;- Update() : void &lt;i&gt;(1: toggle, +/-: time, P: pause, 9: end)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="1030" y="220" width="290" height="145" as="geometry" />
+        <mxCell id="round_timer_ui" value="&lt;b&gt;RoundTimerUI&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- timerText : TMP_Text / devOverlay&lt;br&gt;- timerOperation : RoundTimerOperation&lt;hr&gt;+ Initialize(RoundTimerOperation)&lt;br&gt;+ UpdateTimer(RoundState) / SetVisible(bool)&lt;br&gt;- Update() : void &lt;i&gt;(Tick)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1045" y="185" width="265" height="145" as="geometry" />
         </mxCell>
 
-        <mxCell id="round_end_ui" value="&lt;b&gt;RoundEndUI [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- panelRoot : GameObject&lt;br&gt;- summaryText : TMP_Text&lt;br&gt;- restartButton : Button&lt;hr&gt;+ Show(ScoreState) / Hide() : void&lt;br&gt;- RestartScene() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="1340" y="45" width="185" height="165" as="geometry" />
+        <mxCell id="dev_time_controls" value="&lt;b&gt;DevTimeControls&lt;/b&gt;&lt;br&gt;&lt;i&gt;(UNITY_EDITOR || DEVELOPMENT_BUILD)&lt;/i&gt;&lt;hr&gt;+ Initialize(op, config, ui)&lt;br&gt;- Update() : void &lt;i&gt;(1, +/-, P, 9)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1045" y="345" width="265" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="round_end_ui" value="&lt;b&gt;RoundEndUI&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- panelRoot / summaryText / restartButton&lt;hr&gt;+ Show(ScoreState) / Hide()&lt;br&gt;+ ShowVersus(p1, p2, VersusResult)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1340" y="45" width="245" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="split_coord" value="&lt;b&gt;SplitScreenCoordinator&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour - HUD &amp;amp; Players&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- p1HudRoot / p2HudRoot&lt;br&gt;- splitScreenDivider / p1IndicatorBar&lt;hr&gt;+ Configure(MatchMode, PlayerSetup[], ...)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1340" y="215" width="245" height="145" as="geometry" />
         </mxCell>
 
         <!-- Architecture Container -->
         <mxCell id="arch_box" value="Architecture (Pure C# - No Engine References)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;fillOpacity=35;fontSize=14;" vertex="1" parent="1">
-          <mxGeometry x="40" y="470" width="1540" height="310" as="geometry" />
+          <mxGeometry x="30" y="495" width="1610" height="295" as="geometry" />
         </mxCell>
 
-        <mxCell id="deliver_op" value="&lt;b&gt;DeliverSheepOperation&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ CurrentScore : ScoreState&lt;br&gt;+ event OnScoreChanged : Action&amp;lt;ScoreState&amp;gt;&lt;hr&gt;+ Execute(Sheep) : bool&lt;br&gt;+ Undo(Sheep) : bool&lt;br&gt;+ Lock() : void &lt;b&gt;[NUEVO]&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="380" y="65" width="330" height="150" as="geometry" />
+        <mxCell id="game_mode" value="&lt;b&gt;GameMode &amp;amp; MatchMode&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;enumerations&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;GameMode: Normal / Developer / Sandbox&lt;br&gt;MatchMode: SinglePlayer / Coop / Versus" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="30" y="65" width="280" height="115" as="geometry" />
         </mxCell>
 
-        <mxCell id="score_state" value="&lt;b&gt;ScoreState&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ TotalScore : int&lt;br&gt;+ DeliveredCount : int&lt;hr&gt;+ AddSheep(int) / RemoveSheep(int) : ScoreState" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="750" y="65" width="270" height="130" as="geometry" />
+        <mxCell id="deliver_op" value="&lt;b&gt;DeliverSheepOperation&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ CurrentScore : ScoreState&lt;br&gt;+ event OnScoreChanged : Action&amp;lt;ScoreState&amp;gt;&lt;hr&gt;+ Execute(Sheep, isPenalty) : bool&lt;br&gt;+ Undo(Sheep, isPenalty) : bool&lt;br&gt;+ Lock() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="360" y="65" width="330" height="160" as="geometry" />
         </mxCell>
 
-        <mxCell id="round_timer_op" value="&lt;b&gt;RoundTimerOperation [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ State : RoundState&lt;br&gt;+ event OnTimeChanged : Action&amp;lt;RoundState&amp;gt;&lt;br&gt;+ event OnRoundEnded : Action&lt;hr&gt;+ Tick(float deltaTime) : void&lt;br&gt;+ AddTime(float seconds) : void&lt;br&gt;+ TogglePause() / ForceEnd() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="1060" y="65" width="310" height="175" as="geometry" />
+        <mxCell id="score_state" value="&lt;b&gt;ScoreState&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ TotalScore : int (admite negativos)&lt;br&gt;+ DeliveredCount : int&lt;hr&gt;+ AddSheep(int) / RemoveSheep(int)&lt;br&gt;+ AddPenalty(int) / RemovePenalty(int)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="730" y="65" width="275" height="150" as="geometry" />
         </mxCell>
 
-        <mxCell id="round_state" value="&lt;b&gt;RoundState [NUEVO]&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ RemainingSeconds : float&lt;br&gt;+ IsPaused : bool&lt;br&gt;+ IsFinished : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="1400" y="65" width="120" height="125" as="geometry" />
+        <mxCell id="round_timer_op" value="&lt;b&gt;RoundTimerOperation&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ State : RoundState&lt;br&gt;+ event OnTimeChanged / OnRoundEnded&lt;hr&gt;+ Tick(float) / AddTime(float)&lt;br&gt;+ TogglePause() / ForceEnd()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="1045" y="65" width="290" height="160" as="geometry" />
         </mxCell>
 
-        <mxCell id="game_mode" value="&lt;b&gt;GameMode&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;Normal / Developer / Sandbox" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="40" y="65" width="210" height="95" as="geometry" />
+        <mxCell id="versus_op" value="&lt;b&gt;ResolveVersusWinnerOperation&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Resolve(p1, p2) : VersusResult&lt;br&gt;(Player1Wins / Player2Wins / Draw)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="1365" y="65" width="220" height="120" as="geometry" />
         </mxCell>
 
         <!-- Edges -->
-        <mxCell id="e1" value="Initialize(op)" style="endArrow=open;endFill=0;html=1;strokeColor=#6c8ebf;" edge="1" parent="1" source="game_bootstrapper" target="corral_zone">
+        <mxCell id="e1" value="ConfigureSandbox / ConfigureRound / PlayDelivered" style="endArrow=open;endFill=0;html=1;strokeColor=#9673a6;" edge="1" parent="infra_box" source="game_bootstrapper" target="corral_group">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" value="reads" style="endArrow=open;endFill=0;html=1;strokeColor=#d6b656;" edge="1" parent="infra_box" source="game_bootstrapper" target="so_round_config">
+        <mxCell id="e2" value="manages P1 &amp; P2" style="endArrow=open;endFill=0;html=1;strokeColor=#9673a6;" edge="1" parent="infra_box" source="corral_group" target="corral_setup">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" value="creates &amp; subscribes" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="game_bootstrapper" target="deliver_op">
+        <mxCell id="e3" value="wraps" style="endArrow=open;endFill=0;html=1;strokeColor=#6c8ebf;" edge="1" parent="infra_box" source="corral_setup" target="corral_zone">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" value="creates &amp; locks" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="game_bootstrapper" target="round_timer_op">
+        <mxCell id="e4" value="wraps" style="endArrow=open;endFill=0;html=1;strokeColor=#6c8ebf;" edge="1" parent="infra_box" source="corral_setup" target="corral_audio">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_bind_players" value="BindRoundTimer" style="endArrow=open;endFill=0;html=1;strokeColor=#666666;" edge="1" parent="infra_box" source="game_bootstrapper" target="player_setup_ref">
+        <mxCell id="e5" value="reads" style="endArrow=open;endFill=0;html=1;strokeColor=#d6b656;" edge="1" parent="infra_box" source="game_bootstrapper" target="so_round_config">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_player_end" value="subscribes OnRoundEnded" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;dashed=1;" edge="1" parent="1" source="player_setup_ref" target="round_timer_op">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e5" value="controls" style="endArrow=open;endFill=0;html=1;strokeColor=#b85450;" edge="1" parent="1" source="dev_time_controls" target="round_timer_op">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e6" value="updates" style="endArrow=open;endFill=0;html=1;strokeColor=#6c8ebf;dashed=1;" edge="1" parent="infra_box" source="game_bootstrapper" target="round_timer_ui">
+        <mxCell id="e6" value="creates &amp; subscribes (1 or 2)" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="game_bootstrapper" target="deliver_op">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e7" value="Execute / Undo" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="1" source="corral_zone" target="deliver_op">
@@ -102,7 +104,7 @@
         <mxCell id="e8" value="updates" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="arch_box" source="deliver_op" target="score_state">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" value="updates" style="endArrow=open;endFill=0;html=1;strokeColor=#82b366;" edge="1" parent="arch_box" source="round_timer_op" target="round_state">
+        <mxCell id="e9" value="controls" style="endArrow=open;endFill=0;html=1;strokeColor=#b85450;" edge="1" parent="1" source="dev_time_controls" target="round_timer_op">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

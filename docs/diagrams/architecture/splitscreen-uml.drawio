@@ -1,67 +1,77 @@
-<mxfile host="app.diagrams.net" modified="2026-12-25T10:34:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-26T13:42:00.000Z" agent="Antigravity" version="24.7.17" type="device">
   <diagram id="splitscreen-uml" name="Local Split-Screen Multiplayer UML">
-    <mxGraphModel dx="1280" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="760" math="0" shadow="0">
+    <mxGraphModel dx="1340" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1260" pageHeight="780" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- Infrastructure -->
         <mxCell id="infra_box" value="Infrastructure - Local Split-Screen (Coop &amp; Versus 1v1)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="30" y="20" width="1120" height="430" as="geometry" />
+          <mxGeometry x="30" y="20" width="1200" height="440" as="geometry" />
         </mxCell>
 
-        <mxCell id="so_round" value="&lt;b&gt;SO_RoundConfig&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;+ MatchMode matchMode&lt;br&gt;(SinglePlayer / CoopSplitScreen / VersusSplitScreen)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="25" y="45" width="320" height="90" as="geometry" />
+        <mxCell id="so_round" value="&lt;b&gt;SO_RoundConfig&lt;/b&gt;&lt;hr&gt;+ MatchMode matchMode&lt;br&gt;(SinglePlayer / CoopSplitScreen / VersusSplitScreen)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="45" width="320" height="85" as="geometry" />
         </mxCell>
 
-        <mxCell id="bootstrapper" value="&lt;b&gt;GameBootstrapper&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- SplitScreenCoordinator splitCoordinator&lt;br&gt;- CorralZone corralP1 / ScoreUI scoreUI_P1&lt;hr&gt;Crea 1 o 2 DeliverSheepOperation&lt;br&gt;y delega configuracion a SplitScreenCoordinator" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="25" y="160" width="350" height="130" as="geometry" />
+        <mxCell id="bootstrapper" value="&lt;b&gt;GameBootstrapper&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- PlayerSetup[] playerSetups&lt;br&gt;- CorralGroup corralGroup&lt;br&gt;- ScoreUI scoreUI / scoreUI_P2&lt;br&gt;- SplitScreenCoordinator splitScreenCoordinator&lt;hr&gt;Crea 1 o 2 DeliverSheepOperation, configura&lt;br&gt;CorralGroup y delega HUD+Players a SplitScreenCoordinator" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="155" width="350" height="165" as="geometry" />
         </mxCell>
 
-        <mxCell id="playersetup" value="&lt;b&gt;PlayerSetup&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- Camera playerCamera / AudioListener listener&lt;br&gt;- ThrowChargeUI / WeaponDurabilityUI propios&lt;br&gt;- PlayerInput playerInputComponent&lt;hr&gt;+ ConfigureSplitScreen(index, totalPlayers, device)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="420" y="45" width="340" height="130" as="geometry" />
+        <mxCell id="corral_group" value="&lt;b&gt;CorralGroup [NUEVO]&lt;/b&gt;&lt;hr&gt;- CorralSetup corralP1 (P_Corral.prefab)&lt;br&gt;- CorralSetup corralP2 (P_Corral.prefab)&lt;hr&gt;+ ConfigureSandbox() / ConfigureRound(isVersus, op1, op2)&lt;br&gt;+ PlayDeliveredP1() / PlayDeliveredP2()&lt;br&gt;Activa P2 y carteles CORRAL J1/J2 solo en Versus" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="25" y="335" width="350" height="90" as="geometry" />
         </mxCell>
 
-        <mxCell id="inputreader" value="&lt;b&gt;PlayerInputReader&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- PlayerInput playerInput (por dispositivo)&lt;br&gt;- InputAction interact, dropThrow, attack&lt;hr&gt;Lee acciones aisladas de su dispositivo&lt;br&gt;(Teclado+Raton o Gamepad 1 / Gamepad 2)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="420" y="205" width="340" height="125" as="geometry" />
+        <mxCell id="playersetup" value="&lt;b&gt;PlayerSetup&lt;/b&gt;&lt;hr&gt;- Camera playerCamera / AudioListener listener&lt;br&gt;- ThrowChargeUI / WeaponDurabilityUI propios&lt;br&gt;- PlayerInput playerInputComponent&lt;hr&gt;+ ConfigureSplitScreen(index, totalPlayers)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="425" y="45" width="350" height="130" as="geometry" />
         </mxCell>
 
-        <mxCell id="playermelee" value="&lt;b&gt;SplitScreenCoordinator&lt;/b&gt; &lt;i&gt;[NUEVO]&lt;/i&gt;&lt;hr&gt;- p1HudRoot, p2HudRoot, dividerUI&lt;br&gt;- CorralZone corralP2, ScoreUI scoreUI_P2&lt;hr&gt;+ Configure(MatchMode, PlayerSetup[], ...)&lt;br&gt;Activa/desactiva P2, HUD2, CorralP2 y camaras" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="795" y="45" width="300" height="120" as="geometry" />
+        <mxCell id="inputreader" value="&lt;b&gt;PlayerInputReader&lt;/b&gt;&lt;hr&gt;- PlayerInput playerInput (por dispositivo)&lt;br&gt;- InputAction interact, dropThrow, attack&lt;hr&gt;Lee acciones aisladas de su dispositivo&lt;br&gt;(Teclado+Raton o Gamepad 1 / Gamepad 2)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="425" y="205" width="350" height="125" as="geometry" />
         </mxCell>
 
-        <mxCell id="roundend" value="&lt;b&gt;RoundEndUI&lt;/b&gt; &lt;i&gt;[FASE 2]&lt;/i&gt;&lt;hr&gt;- En Coop: muestra puntuacion total&lt;br&gt;- En Versus: compara P1 vs P2 y muestra ganador" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="795" y="205" width="300" height="105" as="geometry" />
+        <mxCell id="split_coordinator" value="&lt;b&gt;SplitScreenCoordinator&lt;/b&gt; &lt;i&gt;[ACTUALIZADO]&lt;/i&gt;&lt;hr&gt;- p1HudRoot, p2HudRoot&lt;br&gt;- splitScreenDivider, p1IndicatorBar&lt;hr&gt;+ Configure(MatchMode, PlayerSetup[], ...)&lt;br&gt;Activa/desactiva P2, HUD2, divisor, franjas y camaras&lt;br&gt;(0 referencias de corral: delegadas en CorralGroup)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="820" y="45" width="355" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="roundend" value="&lt;b&gt;RoundEndUI&lt;/b&gt;&lt;hr&gt;- En Coop: muestra puntuacion total&lt;br&gt;- En Versus: compara P1 vs P2 y muestra ganador" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="820" y="205" width="355" height="105" as="geometry" />
         </mxCell>
 
         <!-- Architecture -->
         <mxCell id="arch_box" value="Architecture - Match Mode &amp; Versus Scoring (C# Puro - No Engine References)" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="30" y="480" width="1120" height="230" as="geometry" />
+          <mxGeometry x="30" y="490" width="1200" height="230" as="geometry" />
         </mxCell>
 
-        <mxCell id="match_mode" value="&lt;b&gt;MatchMode&lt;/b&gt; &lt;i&gt;[NUEVO - enum]&lt;/i&gt;&lt;hr&gt;SinglePlayer = 0&lt;br&gt;CoopSplitScreen = 1&lt;br&gt;VersusSplitScreen = 2" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+        <mxCell id="match_mode" value="&lt;b&gt;MatchMode&lt;/b&gt; &lt;i&gt;[enum]&lt;/i&gt;&lt;hr&gt;SinglePlayer = 0&lt;br&gt;CoopSplitScreen = 1&lt;br&gt;VersusSplitScreen = 2" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
           <mxGeometry x="25" y="55" width="230" height="115" as="geometry" />
         </mxCell>
 
         <mxCell id="deliver_op" value="&lt;b&gt;DeliverSheepOperation&lt;/b&gt; &lt;i&gt;(1 en Coop, 2 en Versus)&lt;/i&gt;&lt;hr&gt;+ CurrentScore : ScoreState&lt;br&gt;+ Execute(Sheep, isPenalty) : bool&lt;br&gt;+ Undo(Sheep, isPenalty) : bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="320" y="55" width="330" height="115" as="geometry" />
+          <mxGeometry x="330" y="55" width="340" height="115" as="geometry" />
         </mxCell>
 
-        <mxCell id="versus_op" value="&lt;b&gt;ResolveVersusWinnerOperation&lt;/b&gt; &lt;i&gt;[FASE 2]&lt;/i&gt;&lt;hr&gt;+ Resolve(ScoreState p1, ScoreState p2) : VersusResult&lt;br&gt;(Player1Wins / Player2Wins / Draw)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="arch_box">
-          <mxGeometry x="720" y="55" width="365" height="115" as="geometry" />
+        <mxCell id="versus_op" value="&lt;b&gt;ResolveVersusWinnerOperation&lt;/b&gt;&lt;hr&gt;+ Resolve(ScoreState p1, ScoreState p2) : VersusResult&lt;br&gt;(Player1Wins / Player2Wins / Draw)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="750" y="55" width="420" height="115" as="geometry" />
         </mxCell>
 
         <!-- Edges -->
         <mxCell id="e1" value="reads MatchMode" style="endArrow=open;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="infra_box" source="bootstrapper" target="so_round">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" value="configures P1 &amp; P2" style="endArrow=open;html=1;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="infra_box" source="bootstrapper" target="playersetup">
+        <mxCell id="e_corral" value="configures P1 &amp; P2 corrals" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="infra_box" source="bootstrapper" target="corral_group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="delegates HUD &amp; players" style="endArrow=open;html=1;" edge="1" parent="infra_box" source="bootstrapper" target="split_coordinator">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_split_players" value="ConfigureSplitScreen" style="endArrow=open;html=1;" edge="1" parent="infra_box" source="split_coordinator" target="playersetup">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e3" value="reads device actions" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="infra_box" source="playersetup" target="inputreader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" value="creates 1 or 2" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.4;entryY=0;" edge="1" parent="1" source="bootstrapper" target="deliver_op">
+        <mxCell id="e4" value="binds 1 or 2" style="endArrow=open;html=1;" edge="1" parent="1" source="corral_group" target="deliver_op">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e5" value="uses" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="roundend" target="versus_op">
