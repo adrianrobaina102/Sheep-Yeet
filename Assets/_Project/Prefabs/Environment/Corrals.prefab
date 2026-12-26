@@ -1,0 +1,200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5446093528774784214
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1960817915820525406}
+  - component: {fileID: 396692921868011646}
+  m_Layer: 0
+  m_Name: Corrals
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1960817915820525406
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5446093528774784214}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5977256263455694542}
+  - {fileID: 1697941213159383053}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &396692921868011646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5446093528774784214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c044a1037e9f4c4a8b2d6f8e9c3a5022, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Corral.CorralGroup
+  corralP1: {fileID: 5977256263455694519}
+  corralP2: {fileID: 1697941213159383156}
+--- !u!1001 &1697941213159483055
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1960817915820525406}
+    m_Modifications:
+    - target: {fileID: 100001, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_Name
+      value: P2_Corral
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+--- !u!4 &1697941213159383053 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+  m_PrefabInstance: {fileID: 1697941213159483055}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1697941213159383156 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100059, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+  m_PrefabInstance: {fileID: 1697941213159483055}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c044a1026d8e4b3f9a1c5e7d8b2f4011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Corral.CorralSetup
+--- !u!1001 &5977256263455660140
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1960817915820525406}
+    m_Modifications:
+    - target: {fileID: 100001, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_Name
+      value: P_Corral
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+--- !u!114 &5977256263455694519 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100059, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+  m_PrefabInstance: {fileID: 5977256263455660140}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c044a1026d8e4b3f9a1c5e7d8b2f4011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Corral.CorralSetup
+--- !u!4 &5977256263455694542 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: c044a1015b7e4a2d9f8c3e1a6b4d7092, type: 3}
+  m_PrefabInstance: {fileID: 5977256263455660140}
+  m_PrefabAsset: {fileID: 0}
