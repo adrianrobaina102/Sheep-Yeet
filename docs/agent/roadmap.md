@@ -11,8 +11,8 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.5`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
-- **Paso actual:** Pulido de balances y siguiente gran hito: evento del OVNI.
+- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.7`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Paso actual:** Pulido de balances, creación de nuevos mapas y siguiente gran hito: Sistema de Eventos Aleatorios / evento del OVNI.
 
 ---
 
@@ -37,6 +37,6 @@
    - Arquitectura base en `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation`, `IGameEventEffect`, `SO_RandomEventsConfig` con duraciones configurables según tamaño final del mapa y atajos en modo `Developer`).
    - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Ovejas Seguidoras (Flautista)*.
    - **4 Cabrones/Caos:** *Ovejas Pinball*, *Mundo al Revés*, *Gravedad Lunar + Huracán* y *Terremoto / Controles Invertidos*.
-10. **Multijugador Local en Pantalla Dividida (2 Jugadores):**
-    - Entrada independiente por dispositivo mediante `PlayerInput` (Teclado+Ratón vs Mando o 2 Mandos), cámaras *split-screen* (`Camera.rect`) y HUD por mitad de pantalla.
-    - **Dos modos seleccionables:** **Cooperativo** (mismo corral y puntuación compartida) y **Versus 1v1** (2 corrales rivales, permitiendo sabotear metiendo cabras en el corral contrario).
+10. **Multijugador Local en Pantalla Dividida (2 Jugadores) *(Implementado en `v0.0.7`)*:**
+    - Base completada (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`, `SplitScreenCoordinator`, `CorralGroup` y `ResolveVersusWinnerOperation`).
+    - Pendiente futuro: decidir regla de salida de ovejas del corral en `Versus` (si permitir robar ovejas ya entregadas del corral rival).
