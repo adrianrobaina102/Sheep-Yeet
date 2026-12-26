@@ -16,9 +16,8 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerSetup[] playerSetups;
 
         [Header("Corral")]
-        [SerializeField] private CorralZone corralZone;
+        [SerializeField] private CorralGroup corralGroup;
         [SerializeField] private ScoreUI scoreUI;
-        [SerializeField] private CorralAudio corralAudio;
 
         [Header("Round Timer")]
         [SerializeField] private SO_RoundConfig roundConfig;
@@ -56,38 +55,47 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void SetupSandboxMode(bool infiniteWeapons)
         {
-            if (corralZone != null)
-                corralZone.gameObject.SetActive(false);
-
+            corralGroup?.ConfigureSandbox();
             scoreUI?.SetVisible(false);
+            scoreUI_P2?.SetVisible(false);
             roundTimerUI?.SetDevOverlayVisible(false);
             roundTimerUI?.SetVisible(false);
             roundEndUI?.Hide();
             devTimeControls?.Initialize(null, roundConfig, roundTimerUI);
-            splitScreenCoordinator?.Configure(matchMode, true, playerSetups, null, null, infiniteWeapons);
+            splitScreenCoordinator?.Configure(matchMode, playerSetups, null, infiniteWeapons);
         }
 
         private void SetupRoundMode(bool infiniteWeapons)
         {
+            bool isVersus = matchMode == MatchMode.VersusSplitScreen;
             deliverOperation = new DeliverSheepOperation();
-            deliverOperationP2 = matchMode == MatchMode.VersusSplitScreen ? new DeliverSheepOperation() : null;
+            deliverOperationP2 = isVersus ? new DeliverSheepOperation() : null;
 
             float initialSeconds = roundConfig != null ? roundConfig.RoundDurationSeconds : DefaultRoundSeconds;
             roundTimerOperation = new RoundTimerOperation(initialSeconds);
 
-            corralZone?.Initialize(deliverOperation);
-            scoreUI?.SetVisible(true);
-            if (matchMode == MatchMode.VersusSplitScreen)
-                scoreUI?.SetStyle("J1: {0} ({1} ovejas)", new Color(0.35f, 0.8f, 1f, 1f));
-            else
-                scoreUI?.SetStyle("Puntos: {0} ({1} ovejas)", Color.white);
-            scoreUI?.UpdateScore(deliverOperation.CurrentScore);
+            corralGroup?.ConfigureRound(isVersus, deliverOperation, deliverOperationP2);
+            ConfigureScoreUIs(isVersus);
             roundTimerUI?.SetVisible(true);
             roundTimerUI?.Initialize(roundTimerOperation);
             roundEndUI?.Hide();
             devTimeControls?.Initialize(roundTimerOperation, roundConfig, roundTimerUI);
 
-            splitScreenCoordinator?.Configure(matchMode, false, playerSetups, roundTimerOperation, deliverOperationP2, infiniteWeapons);
+            splitScreenCoordinator?.Configure(matchMode, playerSetups, roundTimerOperation, infiniteWeapons);
+        }
+
+        private void ConfigureScoreUIs(bool isVersus)
+        {
+            scoreUI?.SetVisible(true);
+            if (isVersus)
+                scoreUI?.SetStyle("J1: {0} ({1} ovejas)", new Color(0.35f, 0.8f, 1f, 1f));
+            else
+                scoreUI?.SetStyle("Puntos: {0} ({1} ovejas)", Color.white);
+            scoreUI?.UpdateScore(deliverOperation.CurrentScore);
+
+            scoreUI_P2?.SetVisible(isVersus);
+            if (isVersus && deliverOperationP2 != null)
+                scoreUI_P2?.UpdateScore(deliverOperationP2.CurrentScore);
         }
 
         private void OnEnable()
@@ -120,7 +128,7 @@ namespace SheepYeet.Infrastructure.Composition
         {
             scoreUI?.UpdateScore(state);
             if (state.DeliveredCount > lastDeliveredCount)
-                corralAudio?.PlayDelivered();
+                corralGroup?.PlayDeliveredP1();
             lastDeliveredCount = state.DeliveredCount;
         }
 
@@ -128,7 +136,7 @@ namespace SheepYeet.Infrastructure.Composition
         {
             scoreUI_P2?.UpdateScore(state);
             if (state.DeliveredCount > lastDeliveredCountP2)
-                corralAudio?.PlayDelivered();
+                corralGroup?.PlayDeliveredP2();
             lastDeliveredCountP2 = state.DeliveredCount;
         }
 

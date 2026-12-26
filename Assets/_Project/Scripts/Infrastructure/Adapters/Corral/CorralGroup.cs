@@ -1,0 +1,61 @@
+using SheepYeet.Architecture.Operations.Corral;
+using UnityEngine;
+
+namespace SheepYeet.Infrastructure.Adapters.Corral
+{
+    public sealed class CorralGroup : MonoBehaviour
+    {
+        private const string Player1Label = "CORRAL J1";
+        private const string Player2Label = "CORRAL J2";
+        private static readonly Color Player1Color = new Color(0.35f, 0.8f, 1f, 1f);
+        private static readonly Color Player2Color = new Color(1f, 0.45f, 0.45f, 1f);
+
+        [SerializeField] private CorralSetup corralP1;
+        [SerializeField] private CorralSetup corralP2;
+
+        public void ConfigureSandbox()
+        {
+            if (corralP1 != null)
+            {
+                corralP1.SetTriggerActive(false);
+                corralP1.SetVersusLabel(false, string.Empty, Color.white);
+            }
+
+            corralP2?.SetActive(false);
+        }
+
+        public void ConfigureRound(
+            bool isVersus,
+            DeliverSheepOperation deliverOpP1,
+            DeliverSheepOperation deliverOpP2)
+        {
+            ConfigureCorral(corralP1, true, isVersus, deliverOpP1, Player1Label, Player1Color);
+            ConfigureCorral(corralP2, isVersus, isVersus, deliverOpP2, Player2Label, Player2Color);
+        }
+
+        public void PlayDeliveredP1() => corralP1?.PlayDelivered();
+
+        public void PlayDeliveredP2() => corralP2?.PlayDelivered();
+
+        private static void ConfigureCorral(
+            CorralSetup corral,
+            bool isActive,
+            bool showLabel,
+            DeliverSheepOperation operation,
+            string label,
+            Color color)
+        {
+            if (corral == null)
+                return;
+
+            corral.SetActive(isActive);
+            if (!isActive)
+                return;
+
+            if (operation != null)
+                corral.Initialize(operation);
+
+            corral.SetVersusLabel(showLabel, label, color);
+        }
+    }
+}
