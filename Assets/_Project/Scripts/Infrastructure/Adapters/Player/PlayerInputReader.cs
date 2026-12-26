@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace SheepYeet.Infrastructure.Adapters.Player
 {
+    [DefaultExecutionOrder(100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
         private const string KeyboardGroup = "Keyboard&Mouse";
@@ -111,7 +112,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             return runtimeAsset;
         }
 
-        private void OnJumpPerformed(InputAction.CallbackContext context) => jumpQueued = true;
+        private void OnJumpPerformed(InputAction.CallbackContext context)
+        {
+            if (Time.timeScale > 0f)
+                jumpQueued = true;
+        }
 
         private static void ApplyKeyboardOverride(InputAction action, string bindingName, string fallback)
         {
@@ -143,7 +148,13 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return "<Mouse>/middleButton";
 
             if (Enum.TryParse(keyName, true, out Key key) && key != Key.None)
-                return $"<Keyboard>/{key.ToString().ToLowerInvariant()}";
+            {
+                string name = key.ToString();
+                if (name.StartsWith("Digit", StringComparison.Ordinal) && name.Length == 6)
+                    return $"<Keyboard>/{name[5]}";
+
+                return $"<Keyboard>/{name.ToLowerInvariant()}";
+            }
 
             return null;
         }

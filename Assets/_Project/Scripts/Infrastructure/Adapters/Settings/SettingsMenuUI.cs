@@ -49,10 +49,13 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         private UserSettings defaultSettings;
         private RebindTarget rebindTarget;
         private int rebindStartFrame;
+        private int rebindEndFrame = -10;
+        private bool isInitialized;
         private bool isOpen;
 
         public bool IsOpen => isOpen;
         public bool IsRebinding => rebindTarget != RebindTarget.None;
+        public bool WasRebindingThisFrame => IsRebinding || Time.frameCount == rebindEndFrame;
         public GameObject DefaultSelectable => pcTabButton != null ? pcTabButton.gameObject : null;
 
         public event Action<UserSettings> OnSettingsChanged;
@@ -65,14 +68,19 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             this.defaultSettings = defaultSettings;
             this.saveOperation = saveOperation;
 
-            BindUIEvents();
+            if (!isInitialized)
+            {
+                BindUIEvents();
+                isInitialized = true;
+            }
+
             RefreshUI(initialSettings);
             SetMenuOpen(false);
         }
 
         private void Update()
         {
-            if (Keyboard.current == null || rebindTarget == RebindTarget.None)
+            if (rebindTarget == RebindTarget.None)
                 return;
 
             HandleKeyRebind();
@@ -173,17 +181,24 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         private void BeginRebind(RebindTarget target, Text label)
         {
+            if (Time.frameCount <= rebindEndFrame + 1)
+                return;
+
             rebindTarget = target;
             rebindStartFrame = Time.frameCount;
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
+
             if (label != null)
                 label.text = "...";
         }
 
         private void HandleKeyRebind()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (WasCancelRebindPressed())
             {
                 rebindTarget = RebindTarget.None;
+                rebindEndFrame = Time.frameCount;
                 RefreshKeyLabels(currentSettings);
                 return;
             }
@@ -211,6 +226,20 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             }
         }
 
+        private static bool WasCancelRebindPressed()
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                return true;
+
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                if (Gamepad.all[i].buttonEast.wasPressedThisFrame || Gamepad.all[i].startButton.wasPressedThisFrame)
+                    return true;
+            }
+
+            return false;
+        }
+
         private static string TryReadPressedMouseButton()
         {
             if (Mouse.current == null)
@@ -231,6 +260,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             string attack = rebindTarget == RebindTarget.Attack ? keyName : currentSettings.AttackKey;
 
             rebindTarget = RebindTarget.None;
+            rebindEndFrame = Time.frameCount;
             UpdateAndSave(new UserSettings(currentSettings.Sensitivity, currentSettings.InvertY, grab, dropThrow, attack));
             RefreshKeyLabels(currentSettings);
         }
@@ -266,10 +296,10 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         private void RefreshKeyLabels(UserSettings settings)
         {
             if (grabKeyText != null)
-                grabKeyText.text = settings.GrabKey;
+                grabKeyText.text = FormatKeyLabel(settings.GrabKey);
 
             if (dropThrowKeyText != null)
-                dropThrowKeyText.text = settings.DropThrowKey;
+                dropThrowKeyText.text = FormatKeyLabel(settings.DropThrowKey);
 
             if (attackKeyText != null)
                 attackKeyText.text = FormatKeyLabel(settings.AttackKey);

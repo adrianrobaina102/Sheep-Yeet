@@ -22,6 +22,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private bool previousFreezeRotation;
         private bool isCharging;
         private float chargeTimer;
+        private bool isPaused;
 
         public event Action<float> OnChargeChanged;
         public event Action OnChargeEnded;
@@ -38,15 +39,36 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             this.playerMelee = playerMelee;
         }
 
+        public void SetPaused(bool paused)
+        {
+            isPaused = paused;
+            if (isPaused)
+                CancelCharge();
+        }
+
+        public void ForceDrop()
+        {
+            CancelCharge();
+            if (heldBody != null)
+                Drop();
+        }
+
         private void Update()
         {
-            if (config == null || input == null)
+            if (isPaused || config == null || input == null)
                 return;
 
             if (heldBody == null)
             {
                 if (isCharging)
                     CancelCharge();
+
+                if (heldSheep != null)
+                {
+                    heldSheep.OnEscapeRequested -= Drop;
+                    heldSheep = null;
+                    heldCollider = null;
+                }
 
                 if (input.ConsumeInteractPressed())
                     TryGrab();
@@ -79,12 +101,18 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
             }
 
-            if (isCharging && input.ConsumeDropThrowReleased())
+            if (!isCharging)
+                return;
+
+            if (input.ConsumeDropThrowReleased())
             {
                 float charge01 = Mathf.PingPong(chargeTimer, 1f);
                 CancelCharge();
                 Throw(charge01);
+                return;
             }
+
+            CancelCharge();
         }
 
         private void FixedUpdate()
@@ -116,16 +144,20 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
             }
 
+            Rigidbody target = hit.rigidbody;
+            if (target == null || target.isKinematic || !target.useGravity)
+                return;
+
+            SheepObject candidateSheep = target.GetComponent<SheepObject>();
+            if (candidateSheep != null && candidateSheep.IsHeld)
+                return;
+
             if (playerMelee != null && playerMelee.HasWeapon)
                 playerMelee.DropWeapon();
 
-            Rigidbody target = hit.rigidbody;
-            if (target == null || target.isKinematic)
-                return;
-
             heldBody = target;
             heldCollider = hit.collider;
-            heldSheep = target.GetComponent<SheepObject>();
+            heldSheep = candidateSheep;
             previousLinearDamping = heldBody.linearDamping;
             previousAngularDamping = heldBody.angularDamping;
             previousFreezeRotation = heldBody.freezeRotation;
@@ -183,10 +215,13 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (playerCollider != null && heldCollider != null)
                 Physics.IgnoreCollision(playerCollider, heldCollider, false);
 
-            heldBody.useGravity = true;
-            heldBody.linearDamping = previousLinearDamping;
-            heldBody.angularDamping = previousAngularDamping;
-            heldBody.freezeRotation = previousFreezeRotation;
+            if (heldBody != null)
+            {
+                heldBody.useGravity = true;
+                heldBody.linearDamping = previousLinearDamping;
+                heldBody.angularDamping = previousAngularDamping;
+                heldBody.freezeRotation = previousFreezeRotation;
+            }
 
             SheepObject releasedSheep = heldSheep;
             heldBody = null;

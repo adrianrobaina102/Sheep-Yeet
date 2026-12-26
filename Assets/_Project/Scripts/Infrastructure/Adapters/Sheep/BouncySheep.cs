@@ -22,6 +22,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             originalMaterial = sheepCollider.sharedMaterial;
         }
 
+        public void OnGrabbed() => OnDelivered();
+
         public void OnReleased()
         {
             if (config == null)

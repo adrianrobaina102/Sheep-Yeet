@@ -1,3 +1,4 @@
+using SheepYeet.Architecture.Model;
 using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -25,7 +26,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private void Update()
         {
-            if (isDisabled || config == null)
+            if (isDisabled || config == null || !CanScreamInCurrentState())
                 return;
 
             if (cooldownTimer > 0f)
@@ -38,6 +39,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 Scream();
         }
 
+        private bool CanScreamInCurrentState() =>
+            movement == null || movement.CurrentState == SheepState.Idle || movement.CurrentState == SheepState.Flee;
+
         public void OnReleased()
         {
             if (!isDisabled && config != null && cooldownTimer <= 0f)
@@ -47,6 +51,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void OnDelivered()
         {
             isDisabled = true;
+        }
+
+        public void OnUndelivered()
+        {
+            isDisabled = false;
         }
 
         private bool IsPlayerInRange()

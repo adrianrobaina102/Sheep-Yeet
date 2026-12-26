@@ -22,6 +22,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private SheepAudio sheepAudio;
 
         public SheepModel Model { get; private set; }
+        public bool IsHeld { get; private set; }
         public event Action OnEscapeRequested;
 
         private void Awake()
@@ -53,10 +54,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void UnmarkDelivered()
         {
             Model = Model.UnmarkDelivered();
+            ability?.OnUndelivered();
         }
 
         public void NotifyGrabbed()
         {
+            IsHeld = true;
+            ability?.OnGrabbed();
             sheepAudio?.PlayBleat();
         }
 
@@ -67,6 +71,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public void NotifyReleased()
         {
+            IsHeld = false;
+            if (Model.IsDelivered)
+                return;
+
             if (throwTrail != null)
             {
                 throwTrail.Clear();

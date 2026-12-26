@@ -34,7 +34,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             {
                 GameObject labelGo = new GameObject("CorralVersusLabel");
                 labelGo.transform.SetParent(transform, false);
-                labelGo.transform.localPosition = new Vector3(0f, 3.2f, 0f);
+                labelGo.transform.localPosition = new Vector3(0f, 3.2f, -0.95f);
                 labelText = labelGo.AddComponent<TextMeshPro>();
                 labelText.alignment = TextAlignmentOptions.Center;
                 labelText.fontSize = 10f;
@@ -52,7 +52,22 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             sheepLayerIndex = ExtractFirstLayerIndex(sheepLayer.value);
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void LateUpdate()
+        {
+            if (labelText == null || !labelText.gameObject.activeSelf || Camera.main == null)
+                return;
+
+            Vector3 toCamera = Camera.main.transform.position - labelText.transform.position;
+            toCamera.y = 0f;
+            if (toCamera.sqrMagnitude > 0.001f)
+                labelText.transform.rotation = Quaternion.LookRotation(-toCamera.normalized, Vector3.up);
+        }
+
+        private void OnTriggerEnter(Collider other) => TryDeliver(other);
+
+        private void OnTriggerStay(Collider other) => TryDeliver(other);
+
+        private void TryDeliver(Collider other)
         {
             int layer = other.gameObject.layer;
             bool isSheep = IsInMask(sheepLayer, layer);
@@ -61,7 +76,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
                 return;
 
             SheepObject animal = other.GetComponentInParent<SheepObject>();
-            if (animal == null || animal.Model.IsDelivered)
+            if (animal == null || animal.IsHeld || animal.Model.IsDelivered)
                 return;
 
             if (!deliverOperation.Execute(animal.Model, isGoat))

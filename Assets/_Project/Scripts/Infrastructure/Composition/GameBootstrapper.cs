@@ -3,6 +3,7 @@ using SheepYeet.Architecture.Operations.Corral;
 using SheepYeet.Architecture.Operations.Round;
 using SheepYeet.Infrastructure.Adapters.Corral;
 using SheepYeet.Infrastructure.Adapters.Round;
+using SheepYeet.Infrastructure.Adapters.Settings;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -35,7 +36,9 @@ namespace SheepYeet.Infrastructure.Composition
         private RoundTimerOperation roundTimerOperation;
         private MatchMode matchMode;
         private int lastDeliveredCount;
+        private int lastTotalScore;
         private int lastDeliveredCountP2;
+        private int lastTotalScoreP2;
 
         private void Awake()
         {
@@ -95,7 +98,10 @@ namespace SheepYeet.Infrastructure.Composition
 
             scoreUI_P2?.SetVisible(isVersus);
             if (isVersus && deliverOperationP2 != null)
+            {
+                scoreUI_P2?.SetStyle("J2: {0} ({1} ovejas)", new Color(1f, 0.45f, 0.45f, 1f));
                 scoreUI_P2?.UpdateScore(deliverOperationP2.CurrentScore);
+            }
         }
 
         private void OnEnable()
@@ -109,6 +115,9 @@ namespace SheepYeet.Infrastructure.Composition
                 roundTimerOperation.OnTimeChanged += HandleTimeChanged;
                 roundTimerOperation.OnRoundEnded += HandleRoundEnded;
             }
+
+            if (TryGetSharedSettingsMenu(out SettingsMenuUI sharedSettings))
+                sharedSettings.OnSettingsChanged += HandleSharedSettingsChanged;
         }
 
         private void OnDisable()
@@ -122,22 +131,41 @@ namespace SheepYeet.Infrastructure.Composition
                 roundTimerOperation.OnTimeChanged -= HandleTimeChanged;
                 roundTimerOperation.OnRoundEnded -= HandleRoundEnded;
             }
+
+            if (TryGetSharedSettingsMenu(out SettingsMenuUI sharedSettings))
+                sharedSettings.OnSettingsChanged -= HandleSharedSettingsChanged;
+        }
+
+        private bool TryGetSharedSettingsMenu(out SettingsMenuUI menu)
+        {
+            menu = playerSetups != null && playerSetups.Length > 1 && playerSetups[0] != null
+                ? playerSetups[0].SettingsMenu
+                : null;
+            return menu != null;
+        }
+
+        private void HandleSharedSettingsChanged(UserSettings settings)
+        {
+            for (int i = 1; i < playerSetups.Length; i++)
+                playerSetups[i]?.ApplyUserSettings(settings);
         }
 
         private void HandleScoreChanged(ScoreState state)
         {
             scoreUI?.UpdateScore(state);
-            if (state.DeliveredCount > lastDeliveredCount)
+            if (state.DeliveredCount > lastDeliveredCount || state.TotalScore != lastTotalScore)
                 corralGroup?.PlayDeliveredP1();
             lastDeliveredCount = state.DeliveredCount;
+            lastTotalScore = state.TotalScore;
         }
 
         private void HandleScoreChangedP2(ScoreState state)
         {
             scoreUI_P2?.UpdateScore(state);
-            if (state.DeliveredCount > lastDeliveredCountP2)
+            if (state.DeliveredCount > lastDeliveredCountP2 || state.TotalScore != lastTotalScoreP2)
                 corralGroup?.PlayDeliveredP2();
             lastDeliveredCountP2 = state.DeliveredCount;
+            lastTotalScoreP2 = state.TotalScore;
         }
 
         private void HandleTimeChanged(RoundState state) => roundTimerUI?.UpdateTimer(state);

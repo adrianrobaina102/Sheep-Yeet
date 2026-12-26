@@ -9,11 +9,15 @@ namespace SheepYeet.Infrastructure.Adapters.Player
     public sealed class PlayerMelee : MonoBehaviour
     {
         private const float DropDistance = 0.9f;
+        private const float DropObstacleMargin = 0.2f;
         private const float DropForwardSpeed = 3.5f;
         private const float WindupAngle = 25f;
+        private const float PlayerKnockbackDuration = 0.35f;
+        private const int MaxHitColliders = 16;
 
         [SerializeField] private Transform weaponHoldPoint;
 
+        private readonly Collider[] hitBuffer = new Collider[MaxHitColliders];
         private readonly HashSet<Rigidbody> hitBodies = new HashSet<Rigidbody>();
         private PlayerInputReader input;
         private Transform cameraTransform;
@@ -88,13 +92,20 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (equippedWeapon == null)
                 return;
 
-            Vector3 dropPos = cameraTransform != null
-                ? cameraTransform.position + cameraTransform.forward * DropDistance
-                : transform.position + transform.forward * DropDistance;
+            if (swingOp != null && swingOp.IsBroken)
+            {
+                BreakEquippedWeapon();
+                return;
+            }
 
-            Vector3 dropVel = cameraTransform != null
-                ? cameraTransform.forward * DropForwardSpeed
-                : transform.forward * DropForwardSpeed;
+            Vector3 origin = cameraTransform != null ? cameraTransform.position : transform.position;
+            Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
+            float distance = Physics.Raycast(origin, forward, out RaycastHit hit, DropDistance, ~0, QueryTriggerInteraction.Ignore)
+                ? Mathf.Max(0.15f, hit.distance - DropObstacleMargin)
+                : DropDistance;
+
+            Vector3 dropPos = origin + forward * distance;
+            Vector3 dropVel = forward * DropForwardSpeed;
 
             equippedWeapon.Drop(dropPos, dropVel);
             ClearEquippedState();
@@ -140,7 +151,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return true;
             }
 
-            if (isCharging && input.ConsumeAttackReleased())
+            if (!isCharging)
+                return false;
+
+            if (input.ConsumeAttackReleased())
             {
                 float releasedCharge = charge01;
                 CancelCharge();
@@ -149,6 +163,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return true;
             }
 
+            CancelCharge();
             return false;
         }
 
@@ -202,16 +217,17 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             Vector3 bottom = center + Vector3.down * 0.5f;
             Vector3 top = center + Vector3.up * 1.5f;
 
-            Collider[] colliders = Physics.OverlapCapsule(bottom, top, config.HitRadius, config.HitLayerMask, QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.OverlapCapsuleNonAlloc(
+                bottom, top, config.HitRadius, hitBuffer, config.HitLayerMask, QueryTriggerInteraction.Ignore);
 
             hitBodies.Clear();
             float appliedForce = swingOp.CalculateForce(activeSwingCharge);
             Vector3 impulse = horizontalForward * appliedForce + Vector3.up * config.UpwardForce;
             bool hitAny = false;
 
-            for (int i = 0; i < colliders.Length; i++)
+            for (int i = 0; i < hitCount; i++)
             {
-                Rigidbody body = colliders[i].attachedRigidbody;
+                Rigidbody body = hitBuffer[i].attachedRigidbody;
                 if (body == null || body == playerBody || body.isKinematic || !hitBodies.Add(body))
                     continue;
 
@@ -224,7 +240,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 {
                     PlayerMovement targetPlayer = body.GetComponent<PlayerMovement>();
                     if (targetPlayer != null)
-                        targetPlayer.ApplyKnockback(0.35f);
+                    {
+                        targetPlayer.ApplyKnockback(PlayerKnockbackDuration);
+                        body.GetComponent<PlayerGrab>()?.ForceDrop();
+                    }
 
                     body.AddForce(impulse, ForceMode.VelocityChange);
                 }
@@ -282,7 +301,12 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             CancelCharge();
             if (equippedWeapon != null)
+            {
+                if (equippedWeapon.Config != null && equippedWeapon.Config.HitClip != null)
+                    AudioSource.PlayClipAtPoint(equippedWeapon.Config.HitClip, transform.position);
+
                 Destroy(equippedWeapon.gameObject);
+            }
 
             ClearEquippedState();
         }

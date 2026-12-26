@@ -36,14 +36,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return;
             }
 
-            if (missBoostTimer > 0f)
-                missBoostTimer -= Time.fixedDeltaTime;
-
             if (cooldownTimer > 0f)
             {
                 cooldownTimer -= Time.fixedDeltaTime;
                 return;
             }
+
+            if (missBoostTimer > 0f)
+                missBoostTimer -= Time.fixedDeltaTime;
 
             if (isCharging)
                 UpdateCharge();
@@ -66,6 +66,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             isCharging = false;
             remainingBurst = 0;
             movement.IsAbilityControllingMovement = false;
+        }
+
+        public void OnUndelivered()
+        {
+            isDisabled = false;
         }
 
         private bool CanActOnGround() =>
@@ -115,20 +120,22 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (!matchesTarget)
                 return;
 
-            ApplyHit(collision.rigidbody);
+            if (!ApplyHit(collision.rigidbody))
+                return;
+
             EndCharge(hitTarget: true);
         }
 
-        private void ApplyHit(Rigidbody targetBody)
+        private bool ApplyHit(Rigidbody targetBody)
         {
             if (targetBody == null)
-                return;
+                return false;
 
             SheepObject sheep = targetBody.GetComponent<SheepObject>();
             if (sheep != null)
             {
-                if (sheep.Model.IsDelivered || sheep.Model.Type == SheepType.Heavy)
-                    return;
+                if (sheep.IsHeld || sheep.Model.IsDelivered || sheep.Model.Type == SheepType.Heavy)
+                    return false;
 
                 float stunDuration = movement.Config != null ? movement.Config.StunDuration : 1.5f;
                 targetBody.GetComponent<SheepMovement>()?.Stun(stunDuration);
@@ -141,6 +148,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             Vector3 impulse = chargeDirection * config.HitForce + Vector3.up * config.UpwardHitForce;
             targetBody.AddForce(impulse, ForceMode.Impulse);
             PlayHitSfx();
+            return true;
         }
 
         private void PlayHitSfx()
