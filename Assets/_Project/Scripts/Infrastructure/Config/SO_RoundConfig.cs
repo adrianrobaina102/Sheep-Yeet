@@ -6,10 +6,10 @@ namespace SheepYeet.Infrastructure.Config
     [CreateAssetMenu(fileName = "SO_RoundConfig", menuName = "Sheep Yeet/Config/Round Config")]
     public sealed class SO_RoundConfig : ScriptableObject
     {
-        [SerializeField] private GameMode mode = GameMode.Developer;
-        [SerializeField] private MatchMode matchMode = MatchMode.SinglePlayer;
-        [SerializeField, Min(5f)] private float roundDurationSeconds = 120f;
-        [SerializeField, Min(1f)] private float devTimeStepSeconds = 10f;
+        [SerializeField, Tooltip("Modo de reglas: Normal (partida real), Developer (atajos dev y armas infinitas) o Sandbox (sin reloj ni corral).")] private GameMode mode = GameMode.Developer;
+        [SerializeField, Tooltip("Formato de jugadores: SinglePlayer, CoopSplitScreen (2 en 1 corral) o VersusSplitScreen (1v1 en 2 corrales).")] private MatchMode matchMode = MatchMode.SinglePlayer;
+        [SerializeField, Min(5f), Tooltip("Duración total de la ronda en segundos.")] private float roundDurationSeconds = 120f;
+        [SerializeField, Min(1f), Tooltip("Segundos que suma o resta cada pulsación de +/- en modo Developer.")] private float devTimeStepSeconds = 10f;
 
         public GameMode EffectiveMode
         {
