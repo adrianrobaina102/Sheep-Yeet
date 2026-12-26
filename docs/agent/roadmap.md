@@ -11,8 +11,10 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.7`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
-- **Paso actual:** Pulido de balances, creación de nuevos mapas y siguiente gran hito: Sistema de Eventos Aleatorios / evento del OVNI.
+- **Estado actual:** Prototipo jugable en `develop` (auditoría técnica completa resuelta + Tooltips en `SO_`) y release **`v0.0.7`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Siguiente plan en 2 bloques** *(vista gráfica para el equipo en [roadmap-blocks.png](../images/roadmap-blocks.png))*:
+  - **Bloque A (Gameplay, Caos y Armas):** Sistema de Eventos Aleatorios (4 Buenos vs 4 Caos + OVNI), armas a distancia físicas curradas (sin armas de fuego: Soplador/Aspirador + Lanzador de bolas de goma) y balanceo/testeo técnico.
+  - **Bloque B (Flujo, Mapas y Pulido):** Pantalla de Inicio (`MainMenu`), botón "Menú Principal" en Pausa y Fin de Ronda, Spawner/Respawn de ovejas y armas, música de fondo + control de volumen en Ajustes, mapas nuevos y testeo final.
 
 ---
 
