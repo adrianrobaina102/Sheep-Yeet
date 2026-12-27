@@ -2,6 +2,20 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.9] — 2026-12-27
+### Personajes Humanoides 3D y Animación con IK
+- Integración del paquete *Creative Characters FREE* en `Assets/ThirdParty/ithappy/Creative_Characters_FREE/` (limpieza de escenas/URP innecesarios y registro en `docs/assets.md`).
+- Creación de los prefabs visuales personalizados `P_PlayerVisual_P1.prefab` y `P_PlayerVisual_P2.prefab` conectados a `Character_Movement.controller` (`IK Pass` activado).
+- Nuevas capas `P1Head` (10) y `P2Head` (11) en `TagManager.asset` para ocultar la cabeza del propio jugador en primera persona sin afectar a la cámara del rival.
+- Nuevos adaptadores `PlayerAnimator` y `AnimatorIkRelay`: sincronización de movimiento (`Hor`, `Vert`, `State`, `IsJump`), IK suave de ambas manos al agarrar ovejas/cabras y de la mano derecha al equipar armas melee, con acoplamiento del arma al hueso `RightHand` en `LateUpdate`.
+- Actualización del prefab `P_Player.prefab` y diagrama UML `docs/diagrams/architecture/player-movement-uml.drawio`.
+
+### Estabilidad, Corral y Documentación
+- Ajuste del `BoxCollider` (Trigger) en `P_Corral.prefab` (`4.8 x 7.75`) para quedar dentro de las vallas y evitar entregas/sonidos falsos al rozar desde fuera.
+- Ampliación de `docs/project-guide.md` con las capturas y referencia completa de todos los `ScriptableObjects` (`docs/images/inspector/`).
+
+---
+
 ## [v0.0.7] — 2026-12-26
 ### Multijugador Local en Pantalla Dividida (Coop y Versus 1v1)
 - Migración de `PlayerInputReader` a acciones aisladas por dispositivo (`PlayerInput`), con asignación automática (`Teclado+Ratón` + `Mando` o `Mando 1` + `Mando 2`), bloqueo de entrada para J2 sin mando y conexión de mandos en caliente (*hot-plug*).
