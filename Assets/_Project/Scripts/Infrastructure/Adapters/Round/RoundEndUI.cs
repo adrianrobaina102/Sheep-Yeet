@@ -27,6 +27,15 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                 restartButton.onClick.RemoveListener(RestartScene);
         }
 
+        private void Update()
+        {
+            if (panelRoot == null || !panelRoot.activeSelf || restartButton == null || EventSystem.current == null)
+                return;
+
+            if (EventSystem.current.currentSelectedGameObject == null)
+                EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
+        }
+
         public void Show(ScoreState finalScore)
         {
             if (panelRoot != null)
@@ -48,7 +57,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                 string title = result == VersusResult.Player1Wins
                     ? "¡Gana Jugador 1!"
                     : (result == VersusResult.Player2Wins ? "¡Gana Jugador 2!" : "¡Empate!");
-                summaryText.text = $"{title}\nP1: {p1Score.TotalScore} pts ({p1Score.DeliveredCount})  |  P2: {p2Score.TotalScore} pts ({p2Score.DeliveredCount})";
+                summaryText.text = $"{title}\nJ1: {p1Score.TotalScore} pts ({p1Score.DeliveredCount})  |  J2: {p2Score.TotalScore} pts ({p2Score.DeliveredCount})";
             }
 
             EnableCursorAndFocus();

@@ -1,6 +1,12 @@
 # Guía Maestra del Proyecto — Sheep Yeet
 
-Guía unificada por secciones para entender cómo está montado **Sheep Yeet**, qué hace cada sistema y qué referencias necesita cada componente en el Inspector de Unity (con capturas anotadas en `docs/images/inspector/`).
+> [!NOTE]
+> **Última actualización:** `27/12/2026` *(v0.0.7 + mejoras en `develop`)*.
+> Es posible que con futuros cambios algún detalle quede desactualizado; intentaremos mantener esta guía siempre al día.
+>
+> *Refrán del día:* **«En diciembre, leña y duerme.»**
+
+Guía unificada por secciones para entender cómo está montado **Sheep Yeet**, qué hace cada sistema y qué referencias necesita cada componente en el Inspector de Unity (con capturas reales en `docs/images/inspector/`).
 
 ---
 
@@ -13,6 +19,7 @@ Guía unificada por secciones para entender cómo está montado **Sheep Yeet**, 
 6. [Ovejas y Cabras (Prefabs, `SO_` e IA)](#6-ovejas-y-cabras-prefabs-so_-e-ia)
 7. [Modos de Partida, Ronda y Controles Developer (`SO_RoundConfig`)](#7-modos-de-partida-ronda-y-controles-developer-so_roundconfig)
 8. [Layers de Físicas y Checklist para Montar un Nivel Nuevo](#8-layers-de-físicas-y-checklist-para-montar-un-nivel-nuevo)
+9. [ScriptableObjects (`SO_`) — Dónde se usan y qué hace cada campo](#9-scriptableobjects-so_--dónde-se-usan-y-qué-hace-cada-campo)
 
 ---
 
@@ -293,3 +300,148 @@ Todo se controla desde el asset **`SO_RoundConfig`** (`Create → Sheep Yeet →
 4. **Animales y armas:** arrastra prefabs desde `Assets/_Project/Prefabs/Sheep/` y `Assets/_Project/Prefabs/Weapons/`.
 5. **Modo de partida:** revisa `SO_RoundConfig` (`Mode`, `MatchMode`, `RoundDurationSeconds`).
 6. **Prueba rápida:** dale a **Play**, comprueba que no hay referencias `None` en Console y prueba 1 oveja + 1 cabra + 1 golpe melee + pausa (`Esc`).
+
+---
+
+## 9. ScriptableObjects (`SO_`) — Dónde se usan y qué hace cada campo
+
+Todos los balances del juego viven en `Assets/_Project/ScriptableObjects/` para poder ajustar valores sin tocar código ni prefabs.
+
+### `SO_PlayerMovement` (`ScriptableObjects/Player/`)
+- **Dónde se usa:** en `PlayerSetup → Player Config` (tanto `Player` como `Player2`).
+
+![SO_PlayerMovement](images/inspector/so-player-movement.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Move Speed` | Velocidad máxima al caminar (m/s). |
+| `Acceleration` / `Deceleration` | Qué tan rápido arranca y frena al pulsar/soltar movimiento. |
+| `Turn Speed` | Suavidad de giro del jugador al cambiar de dirección. |
+| `Jump Force` | Fuerza vertical hacia arriba al saltar. |
+
+### `SO_PlayerLook` (`ScriptableObjects/Player/`)
+- **Dónde se usa:** en `PlayerSetup → Look Config` (sirve de valor por defecto si no hay `settings.json`).
+
+![SO_PlayerLook](images/inspector/so-player-look.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Sensitivity` | Sensibilidad base del ratón al girar la cámara. |
+| `Gamepad Look Speed` | Velocidad de giro de cámara con el stick derecho del mando. |
+| `Min Pitch` / `Max Pitch` | Ángulo mínimo/máximo (grados) al mirar abajo y arriba. |
+
+### `SO_PlayerGrab` (`ScriptableObjects/Player/`)
+- **Dónde se usa:** en `PlayerSetup → Grab Config`.
+
+![SO_PlayerGrab](images/inspector/so-player-grab.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Grab Distance` / `Grab Radius` | Distancia máxima y grosor del rayo para detectar objetos agarrables. |
+| `Hold Smooth Speed` | Rapidez con la que el animal cogido sigue a `HoldPoint`. |
+| `Grabbable Layer` | Capas agarrables (`Weapon`, `Sheet`, `Goat`). |
+| `Min` / `Max Throw Force` | Fuerza mínima (toque) y máxima (100 % carga) al lanzar (*Yeet!*). |
+| `Charge Speed` | Velocidad de subida/bajada de la barra de carga oscilante. |
+| `Upward Throw Force` | Impulso vertical extra al lanzar para darle arco parabólico. |
+
+### `SO_MeleeWeapon` (`ScriptableObjects/Weapons/`)
+- **Dónde se usa:** en `MeleeWeaponObject → Config` de cada prefab en `Prefabs/Weapons/` (`ToyHammer`, `BaseballBat`, `FryingPan`, `ToyHammerUltimate`).
+
+![SO_MeleeWeapon](images/inspector/so-melee-weapon.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Weapon Name` | Nombre mostrado en `WeaponDurabilityUI`. |
+| `Min` / `Max Force` | Empuje mínimo (toque) y máximo (carga al 100 %). |
+| `Charge Speed` / `Upward Force` | Velocidad de carga del golpe y elevación vertical al impactar. |
+| `Range` / `Hit Radius` | Alcance frontal y radio de la cápsula de impacto. |
+| `Cooldown` / `Max Durability` | Espera entre golpes (s) y usos antes de romperse (`0` = infinita). |
+| `Hit Layer Mask` | Capas afectadas por el golpe (`Sheet`, `Player`, `Goat`). |
+| `Hit Delay` / `Swing Duration` / `Swing Angle` | Retardo hasta el impacto, duración e inclinación visual del golpe. |
+| `Swing Clip` / `Hit Clip` / `Hit Vfx Prefab` / `Hit Vfx Scale` | Audio al aire, audio de impacto, partículas y su tamaño. |
+
+### `SO_RoundConfig` (`ScriptableObjects/`)
+- **Dónde se usa:** en `GameBootstrapper → Round Config` y `SettingsMenuUI → Round Config`.
+- **Campos:** `Mode` (`Normal`, `Developer`, `Sandbox`), `Match Mode` (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`), `Round Duration Seconds` (duración de partida) y `Dev Time Step Seconds` (segundos que suma/resta `+`/`-` en modo `Developer`).
+
+### `SO_SheepConfig` (`ScriptableObjects/Sheep/`)
+- **Dónde se usa:** en `SheepMovement → Config` y `SheepAudio → Config` de **todas** las ovejas y cabras.
+
+![SO_SheepConfig](images/inspector/so-sheep-config.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Walk Speed` / `Flee Speed` | Velocidad paseando tranquila vs huyendo del jugador/susto. |
+| `Flee Radius` / `Turn Speed` | Distancia de detección para huir y rapidez de giro. |
+| `Wander Interval` | Segundos entre cambios de dirección al pasear. |
+| `Stun Duration` | Segundos aturdida tras caer de un lanzamiento o golpe. |
+| `Max Hold Duration` | Segundos máximos en brazos antes de patalear y escaparse sola. |
+| `Player Layer` / `Ground Layer` | Capas de jugadores (huida) y suelo pisable (`Ground`). |
+| `Bleat Clips` / `Min & Max Bleat Interval` / `Pitch Variation` | Lista de balidos, intervalo aleatorio entre ellos y variación de tono. |
+
+### `SO_ExplosiveSheep` (`ScriptableObjects/Sheep/`)
+- **Dónde se usa:** en `ExplosiveSheep → Config` dentro de `P_Sheep_Explosive.prefab`.
+
+![SO_ExplosiveSheep](images/inspector/so-explosive-sheep.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Explosion Force` / `Explosion Radius` | Fuerza radial y radio de la onda expansiva. |
+| `Upward Modifier` | Elevación vertical extra para mandar cuerpos por los aires. |
+| `Min Impact Speed` | Velocidad mínima de caída tras lanzarla para detonar (soltarla suave no explota). |
+| `Affected Layers` | Capas empujadas y aturdidas (`Sheet`, `Player`, `Goat`). |
+| `Explosion Vfx Prefab` / `Explosion Sfx` / `Vfx Lifetime` | Partículas, audio y vida del VFX. |
+
+### `SO_BalloonSheep` (`ScriptableObjects/Sheep/`)
+- **Dónde se usa:** en `BalloonSheep → Config` dentro de `P_Sheep_Balloon.prefab`.
+
+![SO_BalloonSheep](images/inspector/so-balloon-sheep.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Float Acceleration` / `Max Rise Speed` | Aceleración y velocidad tope al subir flotando tras lanzarla. |
+| `Spin Torque` | Giro aleatorio en el aire mientras flota. |
+| `Min` / `Max Float Duration` | Rango de segundos que pasa flotando antes de deshincharse. |
+| `Inflated Scale` / `Inflate Speed` | Escala del hueso `Root_joint` al hincharse y velocidad de transición. |
+
+### `SO_BouncySheep` (`ScriptableObjects/Sheep/`)
+- **Dónde se usa:** en `BouncySheep → Config` dentro de `P_Sheep_Bouncy.prefab`.
+
+![SO_BouncySheep](images/inspector/so-bouncy-sheep.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Bouncy Material` | `PhysicsMaterial` (`PM_BouncySheep`) aplicado temporalmente al lanzarla. |
+| `Min` / `Max Bounces` | Número de rebotes antes de volver a su física normal. |
+| `Random Bounce Force` | Impulso aleatorio extra en cada rebote. |
+| `Bounce Vfx Prefab` / `Bounce Sfx` / `Vfx Lifetime` | Partículas, audio y duración del efecto al rebotar. |
+| `Min Vfx Impact Speed` | Velocidad mínima del choque para contar rebote y soltar partículas. |
+
+### `SO_ChargingGoat` (`ScriptableObjects/Goat/`)
+- **Dónde se usa:** en `ChargingGoat → Config` dentro de `P_Goat_ChargePlayer.prefab` y `P_Goat_ChargeSheep.prefab`.
+
+![SO_ChargingGoat](images/inspector/so-charging-goat.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Target Layer` | Capa objetivo que embiste (`Player` o `Sheet`). |
+| `Detect Radius` / `Charge Speed` | Radio de detección y velocidad de carrera en embestida. |
+| `Hit Force` / `Upward Hit Force` | Fuerza del cabezazo y elevación vertical al impactar. |
+| `Charge Cooldown` / `Charge Duration` | Descanso entre ráfagas y duración máxima de cada carrera. |
+| `Hit Sfx` | Sonido al chocar contra el objetivo. |
+| `Max Burst Charges` / `Burst Pause` | Embestidas seguidas por ráfaga y pausa corta entre ellas. |
+| `Player Knockback Duration` | Segundos que pierde el control el jugador golpeado. |
+| `Miss Speed Multiplier` / `Miss Boost Duration` | Multiplicador y duración del turbo tras fallar una embestida. |
+
+### `SO_ScreamerGoat` (`ScriptableObjects/Goat/`)
+- **Dónde se usa:** en `ScreamerGoat → Config` dentro de `P_Goat_Screamer.prefab`.
+
+![SO_ScreamerGoat](images/inspector/so-screamer-goat.png)
+
+| Campo | Qué hace |
+| :--- | :--- |
+| `Scream Radius` | Radio para detectar al jugador y asustar a las ovejas cercanas. |
+| `Scream Cooldown` / `Panic Duration` | Espera entre gritos (s) y duración del pánico de las ovejas. |
+| `Affected Sheep Layer` | Capa de ovejas que salen corriendo (`Sheet`). |
+| `Scream Sfx` / `Min & Max Scream Pitch` | Audio del grito y rango aleatorio de tono. |
+| `Scream Vfx Prefab` / `Vfx Lifetime` | Partículas del grito y segundos antes de destruirlas. |

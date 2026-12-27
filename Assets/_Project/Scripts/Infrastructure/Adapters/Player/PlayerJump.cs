@@ -16,6 +16,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private SO_PlayerMovement config;
         private PlayerInputReader input;
 
+        public bool IsGrounded =>
+            config != null && GroundChecker.IsGrounded(groundCheck, transform, groundCheckRadius, groundLayer);
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();

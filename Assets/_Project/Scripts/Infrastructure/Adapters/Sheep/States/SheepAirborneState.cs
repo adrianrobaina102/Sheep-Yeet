@@ -6,6 +6,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep.States
     public sealed class SheepAirborneState : ISheepMovementState
     {
         private const float SettledVelocityThresholdSq = 0.05f;
+        private const float UprightSettledTimeoutSeconds = 1.5f;
         private const float FlipRecoverDelaySeconds = 10f;
         private const float RecoverRotationSpeed = 180f;
 
@@ -52,6 +53,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep.States
             }
 
             settledTimer += Time.fixedDeltaTime;
+            if (context.IsUpright() && settledTimer >= UprightSettledTimeoutSeconds)
+            {
+                context.ChangeState(SheepState.Idle);
+                return;
+            }
+
             if (settledTimer >= FlipRecoverDelaySeconds)
             {
                 settledTimer = 0f;

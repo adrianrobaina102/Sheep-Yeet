@@ -28,7 +28,7 @@
         </mxCell>
 
         <!-- Base MonoBehaviours -->
-        <mxCell id="sheep_object" value="&lt;b&gt;SheepObject&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- sheepType : SheepType&lt;br&gt;- mass : float / basePoints : int&lt;br&gt;- ability : ISheepAbility&lt;br&gt;- throwTrail : TrailRenderer&lt;br&gt;- sheepAudio : SheepAudio&lt;br&gt;+ Model : Sheep&lt;br&gt;+ event OnEscapeRequested : Action&lt;hr&gt;+ MarkDelivered() : void&lt;br&gt;+ NotifyGrabbed() : void&lt;br&gt;+ NotifyReleased() : void&lt;br&gt;+ RequestEscape() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+        <mxCell id="sheep_object" value="&lt;b&gt;SheepObject&lt;/b&gt; &lt;i&gt;(Base cerrada - OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- sheepType : SheepType&lt;br&gt;- mass : float / basePoints : int&lt;br&gt;- ability : ISheepAbility&lt;br&gt;- throwTrail : TrailRenderer&lt;br&gt;- sheepAudio : SheepAudio&lt;br&gt;+ Model : Sheep / IsHeld : bool&lt;br&gt;+ event OnEscapeRequested : Action&lt;hr&gt;+ MarkDelivered() / UnmarkDelivered()&lt;br&gt;+ NotifyGrabbed() / NotifyReleased()&lt;br&gt;+ RequestEscape() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
           <mxGeometry x="380" y="45" width="290" height="200" as="geometry" />
         </mxCell>
 
@@ -36,8 +36,8 @@
           <mxGeometry x="720" y="45" width="320" height="175" as="geometry" />
         </mxCell>
 
-        <mxCell id="i_ability" value="&lt;b&gt;ISheepAbility&lt;/b&gt; &lt;i&gt;(Strategy OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ OnReleased() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
-          <mxGeometry x="780" y="230" width="260" height="75" as="geometry" />
+        <mxCell id="i_ability" value="&lt;b&gt;ISheepAbility&lt;/b&gt; &lt;i&gt;(Strategy OCP)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ OnGrabbed() / OnReleased() : void&lt;br&gt;+ OnDelivered() / OnUndelivered() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="780" y="230" width="275" height="90" as="geometry" />
         </mxCell>
 
         <mxCell id="explosive_sheep" value="&lt;b&gt;ExplosiveSheep&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_ExplosiveSheep&lt;br&gt;- isArmed : bool&lt;hr&gt;+ OnReleased() : void&lt;br&gt;- OnCollisionEnter(Collision) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">

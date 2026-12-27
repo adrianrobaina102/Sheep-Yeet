@@ -143,7 +143,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         private void HandleSettingsNavigation()
         {
-            if (settingsMenu.IsRebinding)
+            if (settingsMenu.WasRebindingThisFrame)
                 return;
 
             if (WasPausePressed() || WasBackPressed())
@@ -157,13 +157,28 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         private static bool WasPausePressed()
         {
-            bool key = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-            bool pad = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
-            return key || pad;
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                return true;
+
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                if (Gamepad.all[i].startButton.wasPressedThisFrame)
+                    return true;
+            }
+
+            return false;
         }
 
-        private static bool WasBackPressed() =>
-            Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
+        private static bool WasBackPressed()
+        {
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                if (Gamepad.all[i].buttonEast.wasPressedThisFrame)
+                    return true;
+            }
+
+            return false;
+        }
 
         private static void EnsureSelection(GameObject fallback)
         {

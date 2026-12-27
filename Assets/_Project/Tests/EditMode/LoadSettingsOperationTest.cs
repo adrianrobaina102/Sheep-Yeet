@@ -22,7 +22,7 @@ namespace SheepYeet.Tests.EditMode
         [Test]
         public void Execute_ReturnsSavedSettings_WhenRepositoryHasData()
         {
-            UserSettings saved = new UserSettings(0.42f, true);
+            UserSettings saved = new UserSettings(0.42f, true, "F", "G", "Mouse1");
             FakeSettingsRepository repository = new FakeSettingsRepository(saved);
             LoadSettingsOperation operation = new LoadSettingsOperation(repository);
             UserSettings defaults = new UserSettings(0.15f, false);

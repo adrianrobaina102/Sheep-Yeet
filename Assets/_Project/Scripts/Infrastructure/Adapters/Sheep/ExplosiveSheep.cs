@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -8,10 +10,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     public sealed class ExplosiveSheep : MonoBehaviour, ISheepAbility
     {
         private const int MaxAffectedBodies = 16;
+        private const float PlayerKnockbackDuration = 0.35f;
 
         [SerializeField] private SO_ExplosiveSheep config;
 
         private readonly Collider[] hitBuffer = new Collider[MaxAffectedBodies];
+        private readonly HashSet<Rigidbody> affectedBodies = new HashSet<Rigidbody>();
         private Rigidbody rb;
         private SheepMovement selfMovement;
         private bool isArmed;
@@ -20,6 +24,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             rb = GetComponent<Rigidbody>();
             selfMovement = GetComponent<SheepMovement>();
+        }
+
+        public void OnGrabbed()
+        {
+            isArmed = false;
         }
 
         public void OnReleased()
@@ -38,7 +47,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return;
 
             if (collision.relativeVelocity.magnitude < config.MinImpactSpeed)
+            {
+                isArmed = false;
                 return;
+            }
 
             Explode();
         }
@@ -47,6 +59,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         {
             isArmed = false;
 
+            affectedBodies.Clear();
             int hitCount = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 config.ExplosionRadius,
@@ -69,11 +82,16 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private void ApplyExplosionToCollider(Collider hit)
         {
             Rigidbody target = hit.attachedRigidbody;
-            if (target == null || target == rb)
+            if (target == null || target == rb || !affectedBodies.Add(target))
                 return;
 
             float stunDuration = selfMovement != null && selfMovement.Config != null ? selfMovement.Config.StunDuration : 1.5f;
-            target.GetComponent<SheepMovement>()?.Stun(stunDuration);
+            SheepMovement movement = target.GetComponent<SheepMovement>();
+            if (movement != null)
+                movement.Stun(stunDuration);
+            else
+                target.GetComponent<PlayerMovement>()?.ApplyKnockback(PlayerKnockbackDuration);
+
             target.AddExplosionForce(
                 config.ExplosionForce,
                 transform.position,

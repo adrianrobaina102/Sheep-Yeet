@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 
 namespace SheepYeet.Infrastructure.Composition
 {
+    [DefaultExecutionOrder(150)]
     public sealed class PlayerSetup : MonoBehaviour
     {
         [Header("Player")]
@@ -21,6 +22,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerLook playerLook;
         [SerializeField] private PlayerGrab playerGrab;
         [SerializeField] private PlayerMelee playerMelee;
+        [SerializeField] private PlayerAnimator playerAnimator;
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private Camera playerCamera;
         [SerializeField] private AudioListener audioListener;
@@ -37,6 +39,7 @@ namespace SheepYeet.Infrastructure.Composition
         private RoundTimerOperation boundRoundTimer;
         private int assignedPlayerIndex;
         private bool isSplitScreenMode;
+        private bool hasStarted;
 
         private void OnEnable() => InputSystem.onDeviceChange += HandleDeviceChanged;
 
@@ -44,6 +47,7 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void Start()
         {
+            hasStarted = true;
             if (isSplitScreenMode)
                 ConfigureInputDevice();
         }
@@ -76,6 +80,12 @@ namespace SheepYeet.Infrastructure.Composition
                     playerMelee.OnWeaponStatusChanged += weaponDurabilityUI.Show;
                     playerMelee.OnWeaponCleared += weaponDurabilityUI.Hide;
                 }
+            }
+
+            if (playerAnimator != null)
+            {
+                int headLayer = LayerMask.NameToLayer(settingsMenu != null ? "P1Head" : "P2Head");
+                playerAnimator.Initialize(playerInput, playerJump, playerGrab, playerMelee, playerCamera, headLayer);
             }
 
             JsonSettingsRepository repository = new JsonSettingsRepository();
@@ -132,7 +142,11 @@ namespace SheepYeet.Infrastructure.Composition
                 boundRoundTimer.OnRoundEnded -= HandleRoundEnded;
         }
 
+        public SettingsMenuUI SettingsMenu => settingsMenu;
+
         public void SetInfiniteWeaponDurability(bool infinite) => playerMelee?.SetInfiniteDurability(infinite);
+
+        public void ApplyUserSettings(UserSettings settings) => OnSettingsChanged(settings);
 
         public void ConfigureSplitScreen(int playerIndex, int totalPlayers)
         {
@@ -154,12 +168,13 @@ namespace SheepYeet.Infrastructure.Composition
             if (audioListener != null)
                 audioListener.enabled = !isSplitScreenMode || playerIndex == 0;
 
-            ConfigureInputDevice();
+            if (hasStarted)
+                ConfigureInputDevice();
         }
 
         private void HandleDeviceChanged(InputDevice device, InputDeviceChange change)
         {
-            if (!isSplitScreenMode || !(device is Gamepad))
+            if (!hasStarted || !isSplitScreenMode || !(device is Gamepad))
                 return;
 
             if (change == InputDeviceChange.Added
@@ -173,13 +188,31 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void ConfigureInputDevice()
         {
-            if (playerInputComponent == null)
+            if (playerInputComponent == null || !gameObject.activeInHierarchy)
                 return;
 
             playerInputComponent.neverAutoSwitchControlSchemes = isSplitScreenMode;
             if (!isSplitScreenMode)
             {
                 playerInputComponent.ActivateInput();
+                return;
+            }
+
+            if (!HasAssignedSplitScreenDevice())
+            {
+                UnpairAndDeactivateInput();
+                return;
+            }
+
+            if (!playerInputComponent.user.valid)
+            {
+                playerInputComponent.enabled = false;
+                playerInputComponent.enabled = true;
+            }
+
+            if (!playerInputComponent.user.valid)
+            {
+                UnpairAndDeactivateInput();
                 return;
             }
 
@@ -190,6 +223,17 @@ namespace SheepYeet.Infrastructure.Composition
             }
 
             UnpairAndDeactivateInput();
+        }
+
+        private bool HasAssignedSplitScreenDevice()
+        {
+            if (Gamepad.all.Count >= 2 && assignedPlayerIndex < Gamepad.all.Count)
+                return true;
+
+            if (assignedPlayerIndex == 0 && Keyboard.current != null && Mouse.current != null)
+                return true;
+
+            return assignedPlayerIndex == 1 && Gamepad.all.Count >= 1;
         }
 
         private bool TryAssignSplitScreenDevice()
@@ -236,6 +280,8 @@ namespace SheepYeet.Infrastructure.Composition
         private void HandleRoundEnded()
         {
             pauseMenu?.SetCanPause(false);
+            throwChargeUI?.Hide();
+            weaponDurabilityUI?.Hide();
             SetGameplayActive(false);
         }
 
@@ -248,8 +294,7 @@ namespace SheepYeet.Infrastructure.Composition
         private void OnSettingsMenuToggled(bool isOpen)
         {
             playerLook.enabled = !isOpen;
-            if (playerGrab != null)
-                playerGrab.enabled = !isOpen;
+            playerGrab?.SetPaused(isOpen);
             if (playerMelee != null)
                 playerMelee.enabled = !isOpen;
         }

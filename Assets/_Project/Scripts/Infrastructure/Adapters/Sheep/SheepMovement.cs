@@ -20,7 +20,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         [SerializeField] private Transform groundCheck;
         [SerializeField, Min(0.05f)] private float groundCheckRadius = 0.25f;
 
-        private readonly Collider[] playerHits = new Collider[1];
+        private readonly Collider[] playerHits = new Collider[4];
         private readonly SheepStunnedState stunnedState = new SheepStunnedState();
         private Dictionary<SheepState, ISheepMovementState> states;
         private ISheepMovementState activeState;
@@ -143,7 +143,19 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return false;
             }
 
-            Vector3 away = transform.position - playerHits[0].transform.position;
+            Transform closestPlayer = playerHits[0].transform;
+            float bestDistSq = (closestPlayer.position - transform.position).sqrMagnitude;
+            for (int i = 1; i < hitCount; i++)
+            {
+                float distSq = (playerHits[i].transform.position - transform.position).sqrMagnitude;
+                if (distSq < bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    closestPlayer = playerHits[i].transform;
+                }
+            }
+
+            Vector3 away = transform.position - closestPlayer.position;
             away.y = 0f;
             direction = away.sqrMagnitude > 0.001f ? away.normalized : transform.forward;
             return true;

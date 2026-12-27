@@ -20,27 +20,42 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (!File.Exists(filePath))
                 return null;
 
-            string json = File.ReadAllText(filePath);
-            if (string.IsNullOrWhiteSpace(json))
-                return null;
+            try
+            {
+                string json = File.ReadAllText(filePath);
+                if (string.IsNullOrWhiteSpace(json))
+                    return null;
 
-            SettingsDto dto = JsonUtility.FromJson<SettingsDto>(json);
-            return new UserSettings(dto.sensitivity, dto.invertY, dto.grabKey, dto.dropThrowKey, dto.attackKey);
+                SettingsDto dto = JsonUtility.FromJson<SettingsDto>(json);
+                return new UserSettings(dto.sensitivity, dto.invertY, dto.grabKey, dto.dropThrowKey, dto.attackKey);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"Failed to load settings from '{filePath}': {ex.Message}");
+                return null;
+            }
         }
 
         public void Save(UserSettings settings)
         {
-            SettingsDto dto = new SettingsDto
+            try
             {
-                sensitivity = settings.Sensitivity,
-                invertY = settings.InvertY,
-                grabKey = settings.GrabKey,
-                dropThrowKey = settings.DropThrowKey,
-                attackKey = settings.AttackKey
-            };
+                SettingsDto dto = new SettingsDto
+                {
+                    sensitivity = settings.Sensitivity,
+                    invertY = settings.InvertY,
+                    grabKey = settings.GrabKey,
+                    dropThrowKey = settings.DropThrowKey,
+                    attackKey = settings.AttackKey
+                };
 
-            string json = JsonUtility.ToJson(dto, true);
-            File.WriteAllText(filePath, json);
+                string json = JsonUtility.ToJson(dto, true);
+                File.WriteAllText(filePath, json);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"Failed to save settings to '{filePath}': {ex.Message}");
+            }
         }
 
         [Serializable]

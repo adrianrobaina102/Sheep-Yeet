@@ -1,7 +1,8 @@
 # Capturas del Inspector
 
-Capturas anotadas del Inspector de Unity referenciadas desde la guía maestra [`docs/project-guide.md`](../../project-guide.md):
+Capturas del Inspector de Unity referenciadas desde la guía maestra [`docs/project-guide.md`](../../project-guide.md):
 
+## Escena y Prefabs
 - `game-bootstrapper.png`
 - `split-screen-coordinator.png`
 - `player-setup.png`
@@ -12,3 +13,15 @@ Capturas anotadas del Inspector de Unity referenciadas desde la guía maestra [`
 - `corral-setup.png`
 - `melee-weapon-object.png`
 - `sheep-prefab.png`
+
+## ScriptableObjects (`SO_`)
+- `so-player-movement.png`
+- `so-player-look.png`
+- `so-player-grab.png`
+- `so-melee-weapon.png`
+- `so-sheep-config.png`
+- `so-explosive-sheep.png`
+- `so-balloon-sheep.png`
+- `so-bouncy-sheep.png`
+- `so-charging-goat.png`
+- `so-screamer-goat.png`

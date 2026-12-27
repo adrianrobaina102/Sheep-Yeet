@@ -12,7 +12,7 @@ namespace SheepYeet.Tests.EditMode
         {
             FakeSettingsRepository repository = new FakeSettingsRepository();
             SaveSettingsOperation operation = new SaveSettingsOperation(repository);
-            UserSettings input = new UserSettings(0.35f, true, "F", "G");
+            UserSettings input = new UserSettings(0.35f, true, "F", "G", "Mouse1");
 
             UserSettings result = operation.Execute(input);
 
@@ -25,13 +25,14 @@ namespace SheepYeet.Tests.EditMode
         {
             FakeSettingsRepository repository = new FakeSettingsRepository();
             SaveSettingsOperation operation = new SaveSettingsOperation(repository);
-            UserSettings input = new UserSettings(-2f, false, "e", "q");
+            UserSettings input = new UserSettings(-2f, false, "e", "q", " r ");
 
             UserSettings result = operation.Execute(input);
 
             Assert.AreEqual(SaveSettingsOperation.MinSensitivity, result.Sensitivity);
             Assert.AreEqual("E", result.GrabKey);
             Assert.AreEqual("Q", result.DropThrowKey);
+            Assert.AreEqual("R", result.AttackKey);
         }
 
         private sealed class FakeSettingsRepository : ISettingsRepository

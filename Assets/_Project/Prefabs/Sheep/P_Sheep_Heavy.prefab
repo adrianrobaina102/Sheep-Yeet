@@ -1916,7 +1916,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1868461998570734802}
   serializedVersion: 5
-  m_Mass: 1.5
+  m_Mass: 15
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -2187,7 +2187,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ae9771dab317884c986a90c8eb69a5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Sheep.SheepAudio
-  config: {fileID: 11400000, guid: 99f67d2b6a47486aa2e71dc97e55e3cb, type: 2}
+  config: {fileID: 11400000, guid: c1731c75f416cc2409372f89afee3493, type: 2}
 --- !u!1 &1868461998597306862
 GameObject:
   m_ObjectHideFlags: 0

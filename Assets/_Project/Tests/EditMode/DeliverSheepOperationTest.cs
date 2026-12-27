@@ -113,5 +113,20 @@ namespace SheepYeet.Tests.EditMode
             Assert.AreEqual(15, operation.CurrentScore.TotalScore);
             Assert.AreEqual(1, operation.CurrentScore.DeliveredCount);
         }
+
+        [Test]
+        public void Undo_WhenSheepBelongsToAnotherCorral_ReturnsFalseAndPreservesScore()
+        {
+            var corralP1 = new DeliverSheepOperation();
+            var corralP2 = new DeliverSheepOperation();
+            var goat = new Sheep(42, SheepType.ChargePlayerGoat, 250);
+            corralP1.Execute(goat, isPenalty: true);
+
+            bool undoneOnOtherCorral = corralP2.Undo(goat.MarkDelivered(), isPenalty: true);
+
+            Assert.IsFalse(undoneOnOtherCorral);
+            Assert.AreEqual(0, corralP2.CurrentScore.TotalScore);
+            Assert.AreEqual(-250, corralP1.CurrentScore.TotalScore);
+        }
     }
 }

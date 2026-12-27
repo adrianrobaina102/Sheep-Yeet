@@ -43,7 +43,7 @@ MonoBehaviour:
   minImpactSpeed: 2.5
   affectedLayers:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 896
   explosionVfxPrefab: {fileID: 2433282508537954060, guid: 3ef3ae421f71c5c4e97fe12dc2fc6312, type: 3}
   explosionSfx: {fileID: 8300000, guid: ea198356b437f6f4ca877eb457257e6c, type: 3}
   vfxLifetime: 5

@@ -14,6 +14,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep.States
 
         public void FixedUpdate(SheepMovement context)
         {
+            if (!context.IsDelivered)
+            {
+                context.ChangeState(Architecture.Model.SheepState.Idle);
+                return;
+            }
+
             if (!context.Body.useGravity)
             {
                 context.ChangeState(Architecture.Model.SheepState.Held);

@@ -7,7 +7,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     {
         private readonly Collider[] hitBuffer;
 
-        public ChargingTargetDetector(int bufferSize = 8)
+        public ChargingTargetDetector(int bufferSize = 16)
         {
             hitBuffer = new Collider[bufferSize];
         }
@@ -47,7 +47,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return false;
 
             SheepObject sheep = candidate.GetComponentInParent<SheepObject>();
-            return sheep == null || (!sheep.Model.IsDelivered && sheep.Model.Type != SheepType.Heavy);
+            return sheep == null || (!sheep.IsHeld && !sheep.Model.IsDelivered && sheep.Model.Type != SheepType.Heavy);
         }
     }
 }

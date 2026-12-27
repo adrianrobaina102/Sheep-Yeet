@@ -31,7 +31,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private void Update()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (timerOperation == null || config == null || Keyboard.current == null)
+            if (Time.timeScale == 0f || timerOperation == null || config == null || Keyboard.current == null)
                 return;
 
             if (WasAnyPressed(Key.Digit1, Key.Numpad1))
