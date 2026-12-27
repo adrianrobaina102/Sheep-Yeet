@@ -1,12 +1,12 @@
 <mxfile host="app.diagrams.net" modified="2026-12-19T14:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
   <diagram id="player-movement-uml" name="Player Module UML">
-    <mxGraphModel dx="1320" dy="840" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="720" math="0" shadow="0">
+    <mxGraphModel dx="1520" dy="840" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="720" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <mxCell id="infra_box" value="Infrastructure - Player Module (Unity .asmdef)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="30" y="30" width="1120" height="640" as="geometry" />
+          <mxGeometry x="30" y="30" width="1360" height="640" as="geometry" />
         </mxCell>
 
         <mxCell id="playersetup" value="&lt;b&gt;PlayerSetup&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- playerConfig : SO_PlayerMovement&lt;br&gt;- lookConfig : SO_PlayerLook&lt;br&gt;- grabConfig : SO_PlayerGrab&lt;br&gt;- playerInput : PlayerInputReader&lt;br&gt;- playerMovement : PlayerMovement&lt;br&gt;- playerJump : PlayerJump&lt;br&gt;- playerLook : PlayerLook&lt;br&gt;- playerGrab : PlayerGrab&lt;br&gt;- throwChargeUI : ThrowChargeUI&lt;hr&gt;- Awake() : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
@@ -99,6 +99,24 @@
               <mxPoint x="720" y="557" />
               <mxPoint x="720" y="210" />
               <mxPoint x="621" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="player_animator" value="&lt;b&gt;PlayerAnimator&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- animator : Animator&lt;br&gt;- rightHandBone : Transform&lt;hr&gt;+ Initialize(input, jump, grab, melee, cam, layer) : void&lt;br&gt;- Update() : void &lt;i&gt;(Hor/Vert/State/IsJump)&lt;/i&gt;&lt;br&gt;- HandleAnimatorIK(int) : void&lt;br&gt;- LateUpdate() : void &lt;i&gt;(attach weapon to RightHand)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1050" y="55" width="285" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="ik_relay" value="&lt;b&gt;AnimatorIkRelay&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour on VisualModel&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ event OnAnimatorIkPass : Action&amp;lt;int&amp;gt;&lt;hr&gt;- OnAnimatorIK(int layerIndex) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="1050" y="265" width="285" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pa_relay" value="subscribes" style="endArrow=open;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="infra_box" source="player_animator" target="ik_relay">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_setup_pa" value="Initialize" style="endArrow=open;html=1;exitX=1;exitY=0.1;entryX=0;entryY=0.2;" edge="1" parent="infra_box" source="playersetup" target="player_animator">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="40" />
+              <mxPoint x="1030" y="40" />
+              <mxPoint x="1030" y="88" />
             </Array>
           </mxGeometry>
         </mxCell>
