@@ -1108,6 +1108,7 @@ GameObject:
   - component: {fileID: 876410219}
   - component: {fileID: 1900000503}
   - component: {fileID: 1900000801}
+  - component: {fileID: 1900001301}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -1145,7 +1146,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 876410208}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1210,6 +1211,7 @@ Transform:
   m_Children:
   - {fileID: 330585546}
   - {fileID: 2067817722}
+  - {fileID: 1900001304}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &876410213
@@ -1233,6 +1235,7 @@ MonoBehaviour:
   playerLook: {fileID: 876410218}
   playerGrab: {fileID: 876410219}
   playerMelee: {fileID: 1900000503}
+  playerAnimator: {fileID: 1900001301}
   cameraTransform: {fileID: 330585546}
   playerCamera: {fileID: 330585545}
   audioListener: {fileID: 330585544}
@@ -6477,7 +6480,7 @@ Transform:
   m_GameObject: {fileID: 1900000501}
   serializedVersion: 2
   m_LocalRotation: {x: 0.2164396, y: 0, z: 0, w: 0.976296}
-  m_LocalPosition: {x: 0.45, y: -0.35, z: 0.7}
+  m_LocalPosition: {x: 0.29, y: -0.24, z: 0.48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7243,6 +7246,7 @@ GameObject:
   - component: {fileID: 1900001012}
   - component: {fileID: 1900001013}
   - component: {fileID: 1900001014}
+  - component: {fileID: 1900001311}
   m_Layer: 8
   m_Name: Player2
   m_TagString: Untagged
@@ -7280,7 +7284,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900001001}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -7345,6 +7349,7 @@ Transform:
   m_Children:
   - {fileID: 1900001018}
   - {fileID: 1900001025}
+  - {fileID: 1900001314}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1900001006
@@ -7368,6 +7373,7 @@ MonoBehaviour:
   playerLook: {fileID: 1900001011}
   playerGrab: {fileID: 1900001012}
   playerMelee: {fileID: 1900001013}
+  playerAnimator: {fileID: 1900001311}
   cameraTransform: {fileID: 1900001018}
   playerCamera: {fileID: 1900001017}
   audioListener: {fileID: 1900001016}
@@ -7712,7 +7718,7 @@ Transform:
   m_GameObject: {fileID: 1900001022}
   serializedVersion: 2
   m_LocalRotation: {x: 0.2164396, y: 0, z: 0, w: 0.976296}
-  m_LocalPosition: {x: 0.45, y: -0.35, z: 0.7}
+  m_LocalPosition: {x: 0.29, y: -0.24, z: 0.48}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8506,6 +8512,110 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900001264}
   m_CullTransparentMesh: 1
+--- !u!114 &1900001301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876410208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b177c2015d9e4c349e137f4b6c5f9022, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Player.PlayerAnimator
+  animator: {fileID: 1900001303}
+--- !u!1001 &1900001302
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 876410212}
+    m_Modifications:
+    - target: {fileID: 1077737547268688457, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1077737547268688457, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1077737547268688457, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5794981666693632517, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+      propertyPath: m_Name
+      value: VisualModel
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+--- !u!95 &1900001303 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 6746711127286116173, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+  m_PrefabInstance: {fileID: 1900001302}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1900001304 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1077737547268688457, guid: b177c2026e8f4b239d126e3a5b4f9033, type: 3}
+  m_PrefabInstance: {fileID: 1900001302}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1900001311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b177c2015d9e4c349e137f4b6c5f9022, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Player.PlayerAnimator
+  animator: {fileID: 1900001313}
+--- !u!1001 &1900001312
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1900001005}
+    m_Modifications:
+    - target: {fileID: 5502117231116027676, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+      propertyPath: m_Name
+      value: VisualModel
+      objectReference: {fileID: 0}
+    - target: {fileID: 8634415753671487873, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8634415753671487873, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8634415753671487873, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+--- !u!95 &1900001313 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 1693172449145564235, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+  m_PrefabInstance: {fileID: 1900001312}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1900001314 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8634415753671487873, guid: b177c2037f9e4c349e137f4b6c5f9044, type: 3}
+  m_PrefabInstance: {fileID: 1900001312}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1950995374
 PrefabInstance:
   m_ObjectHideFlags: 0
