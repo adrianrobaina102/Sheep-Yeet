@@ -37,7 +37,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 throwTrail = GetComponentInChildren<TrailRenderer>();
             ConfigureThrowTrail();
 
-            Model = new SheepModel(GetInstanceID(), sheepType, basePoints);
+            Model = new SheepModel(GetEntityId().GetHashCode(), sheepType, basePoints);
 
             if (showTypeLabel)
                 SheepDebugLabel.Attach(gameObject, Model.Type);
