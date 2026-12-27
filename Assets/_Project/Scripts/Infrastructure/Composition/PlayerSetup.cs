@@ -22,6 +22,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private PlayerLook playerLook;
         [SerializeField] private PlayerGrab playerGrab;
         [SerializeField] private PlayerMelee playerMelee;
+        [SerializeField] private PlayerAnimator playerAnimator;
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private Camera playerCamera;
         [SerializeField] private AudioListener audioListener;
@@ -79,6 +80,12 @@ namespace SheepYeet.Infrastructure.Composition
                     playerMelee.OnWeaponStatusChanged += weaponDurabilityUI.Show;
                     playerMelee.OnWeaponCleared += weaponDurabilityUI.Hide;
                 }
+            }
+
+            if (playerAnimator != null)
+            {
+                int headLayer = LayerMask.NameToLayer(settingsMenu != null ? "P1Head" : "P2Head");
+                playerAnimator.Initialize(playerInput, playerJump, playerGrab, playerMelee, playerCamera, headLayer);
             }
 
             JsonSettingsRepository repository = new JsonSettingsRepository();

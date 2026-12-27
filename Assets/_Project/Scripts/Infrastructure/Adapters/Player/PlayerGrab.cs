@@ -27,6 +27,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         public event Action<float> OnChargeChanged;
         public event Action OnChargeEnded;
 
+        public bool IsHolding => heldBody != null;
+        public Transform HoldPoint => holdPoint;
+
         private void Awake()
         {
             playerCollider = GetComponent<Collider>();

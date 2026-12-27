@@ -39,6 +39,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         public event Action OnWeaponCleared;
 
         public bool HasWeapon => equippedWeapon != null;
+        public Transform WeaponHoldPoint => weaponHoldPoint;
+        public Transform EquippedWeaponTransform => equippedWeapon != null ? equippedWeapon.transform : null;
 
         private void Awake()
         {
