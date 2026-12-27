@@ -251,7 +251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Player.PlayerGrab
   cameraTransform: {fileID: 100021}
-  holdPoint: {fileID: 100025}
+  holdPoint: {fileID: 100026}
 --- !u!114 &100013
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264,7 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d6791a10e454ea3933abe60c2c24e2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Player.PlayerMelee
-  weaponHoldPoint: {fileID: 100027}
+  weaponHoldPoint: {fileID: 100028}
 --- !u!114 &100014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,8 +327,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 100025}
-  - {fileID: 100027}
+  - {fileID: 100026}
+  - {fileID: 100028}
   m_Father: {fileID: 100002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!20 &100022
