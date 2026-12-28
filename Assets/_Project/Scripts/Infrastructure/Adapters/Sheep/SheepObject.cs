@@ -23,6 +23,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public SheepModel Model { get; private set; }
         public bool IsHeld { get; private set; }
+        public int DeliveredOwnerIndex { get; private set; } = -1;
+        public bool AllowStealing { get; private set; } = true;
         public event Action OnEscapeRequested;
 
         private void Awake()
@@ -43,10 +45,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 SheepDebugLabel.Attach(gameObject, Model.Type);
         }
 
-        public void MarkDelivered()
+        public bool CanPlayerInteract(int playerIndex)
+            => !Model.IsDelivered || AllowStealing;
+
+        public void MarkDelivered(int ownerIndex = -1, bool allowStealing = false)
         {
             Model = Model.MarkDelivered();
-            ability?.OnDelivered();
+            DeliveredOwnerIndex = ownerIndex;
+            AllowStealing = allowStealing;
             if (throwTrail != null)
                 throwTrail.emitting = false;
         }
@@ -54,7 +60,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void UnmarkDelivered()
         {
             Model = Model.UnmarkDelivered();
-            ability?.OnUndelivered();
+            DeliveredOwnerIndex = -1;
+            AllowStealing = true;
         }
 
         public void NotifyGrabbed()
@@ -69,18 +76,19 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             OnEscapeRequested?.Invoke();
         }
 
-        public void NotifyReleased()
+        public void NotifyReleased(bool isMeleeHit = false)
         {
             IsHeld = false;
-            if (Model.IsDelivered)
-                return;
 
-            if (throwTrail != null)
+            if (throwTrail != null && !Model.IsDelivered)
             {
                 throwTrail.Clear();
                 throwTrail.emitting = true;
             }
-            sheepAudio?.PlayBleat();
+            if (isMeleeHit)
+                sheepAudio?.PlayHitBleat();
+            else
+                sheepAudio?.PlayBleat();
             ability?.OnReleased();
         }
 

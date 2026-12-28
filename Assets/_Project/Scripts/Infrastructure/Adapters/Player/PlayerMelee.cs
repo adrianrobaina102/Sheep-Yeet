@@ -22,6 +22,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private PlayerInputReader input;
         private Transform cameraTransform;
         private Rigidbody playerBody;
+        private int playerIndex;
         private MeleeWeaponObject equippedWeapon;
         private MeleeSwingOperation swingOp;
         private Quaternion baseHoldRotation = Quaternion.identity;
@@ -48,10 +49,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 baseHoldRotation = weaponHoldPoint.localRotation;
         }
 
-        public void Initialize(PlayerInputReader input, Transform cameraTransform)
+        public void Initialize(PlayerInputReader input, Transform cameraTransform, int playerIndex = 0)
         {
             this.input = input;
             this.cameraTransform = cameraTransform;
+            this.playerIndex = playerIndex;
             playerBody = GetComponent<Rigidbody>();
         }
 
@@ -236,7 +238,13 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 Sheep.SheepMovement movement = body.GetComponent<Sheep.SheepMovement>();
                 if (movement != null)
                 {
+                    Sheep.SheepObject sheep = body.GetComponent<Sheep.SheepObject>();
+                    if (sheep != null && !sheep.CanPlayerInteract(playerIndex))
+                        continue;
+
                     movement.ApplyKnockback(impulse);
+                    if (sheep != null)
+                        sheep.NotifyReleased(true);
                 }
                 else
                 {

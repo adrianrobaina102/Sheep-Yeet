@@ -21,7 +21,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
                 corralZone.gameObject.SetActive(active);
         }
 
-        public void Initialize(DeliverSheepOperation operation) => corralZone?.Initialize(operation);
+        public void Initialize(DeliverSheepOperation operation, int ownerPlayerIndex = -1, bool allowStealing = false) =>
+            corralZone?.Initialize(operation, ownerPlayerIndex, allowStealing);
 
         public void SetVersusLabel(bool visible, string text, Color color) =>
             corralZone?.SetVersusLabel(visible, text, color);

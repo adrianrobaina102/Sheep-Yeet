@@ -57,9 +57,10 @@ namespace SheepYeet.Infrastructure.Composition
             playerMovement.Initialize(playerConfig, playerInput);
             playerJump.Initialize(playerConfig, playerInput);
             playerLook.Initialize(lookConfig, playerInput);
+            int playerIndex = settingsMenu != null ? 0 : 1;
             if (playerGrab != null)
             {
-                playerGrab.Initialize(grabConfig, playerInput, playerMelee);
+                playerGrab.Initialize(grabConfig, playerInput, playerMelee, playerIndex);
                 if (throwChargeUI != null)
                 {
                     playerGrab.OnChargeChanged += throwChargeUI.ShowCharge;
@@ -69,7 +70,7 @@ namespace SheepYeet.Infrastructure.Composition
 
             if (playerMelee != null)
             {
-                playerMelee.Initialize(playerInput, cameraTransform);
+                playerMelee.Initialize(playerInput, cameraTransform, playerIndex);
                 if (throwChargeUI != null)
                 {
                     playerMelee.OnChargeChanged += throwChargeUI.ShowCharge;

@@ -6,6 +6,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     [RequireComponent(typeof(AudioSource))]
     public sealed class SheepAudio : MonoBehaviour
     {
+        private const float MeleeHitBleatVolumeScale = 1.5f;
+
         [SerializeField] private SO_SheepConfig config;
 
         private AudioSource audioSource;
@@ -32,7 +34,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             ResetTimer();
         }
 
-        public void PlayBleat()
+        public void PlayHitBleat() => PlayBleat(MeleeHitBleatVolumeScale);
+
+        public void PlayBleat(float volumeScale = 1f)
         {
             if (config == null || config.BleatClips == null || config.BleatClips.Length == 0)
                 return;
@@ -42,7 +46,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return;
 
             audioSource.pitch = 1f + Random.Range(-config.PitchVariation, config.PitchVariation);
-            audioSource.PlayOneShot(clip);
+            audioSource.PlayOneShot(clip, volumeScale);
         }
 
         private void ResetTimer()

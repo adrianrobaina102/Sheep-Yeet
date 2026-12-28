@@ -14,6 +14,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private SO_PlayerGrab config;
         private PlayerInputReader input;
         private PlayerMelee playerMelee;
+        private int playerIndex;
         private Rigidbody heldBody;
         private Collider heldCollider;
         private SheepObject heldSheep;
@@ -35,11 +36,12 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             playerCollider = GetComponent<Collider>();
         }
 
-        public void Initialize(SO_PlayerGrab config, PlayerInputReader input, PlayerMelee playerMelee = null)
+        public void Initialize(SO_PlayerGrab config, PlayerInputReader input, PlayerMelee playerMelee = null, int playerIndex = 0)
         {
             this.config = config;
             this.input = input;
             this.playerMelee = playerMelee;
+            this.playerIndex = playerIndex;
         }
 
         public void SetPaused(bool paused)
@@ -152,7 +154,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
 
             SheepObject candidateSheep = target.GetComponent<SheepObject>();
-            if (candidateSheep != null && candidateSheep.IsHeld)
+            if (candidateSheep != null && (candidateSheep.IsHeld || !candidateSheep.CanPlayerInteract(playerIndex)))
                 return;
 
             if (playerMelee != null && playerMelee.HasWeapon)
