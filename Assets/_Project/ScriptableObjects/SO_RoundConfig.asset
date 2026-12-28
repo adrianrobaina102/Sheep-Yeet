@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_RoundConfig
   mode: 1
   matchMode: 1
+  allowCorralStealing: 1
   roundDurationSeconds: 120
   devTimeStepSeconds: 10
