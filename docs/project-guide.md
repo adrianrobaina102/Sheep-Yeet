@@ -1,7 +1,7 @@
 # Guía Maestra del Proyecto — Sheep Yeet
 
 > [!NOTE]
-> **Última actualización:** `27/12/2026` *(v0.0.7 + mejoras en `develop`)*.
+> **Última actualización:** `29/12/2026` *(v0.0.11 — Arena `Carlos.unity`, Spawner modular, `MainMenu` y Oveja Dorada x4)*.
 > Es posible que con futuros cambios algún detalle quede desactualizado; intentaremos mantener esta guía siempre al día.
 >
 > *Refrán del día:* **«En diciembre, leña y duerme.»**
@@ -88,7 +88,7 @@ En cualquier escena de juego (`Game.unity` o mapas nuevos), respeta estos estado
 - **`Q` / `RT` (R2)** *(reasignable en PC)*:
   - Con oveja/cabra: mantener para cargar la barra oscilante (`ThrowChargeBar`) y soltar para **lanzarla (*Yeet!*)**.
   - Con arma melee: soltar el arma al suelo.
-- **`Clic Izq` / `RB` (R1)** *(reasignable en PC)*: mantener con un arma melee equipada para cargar fuerza (`minForce` → `maxForce` en `ThrowChargeBar`) y soltar para **golpear** (afecta a ovejas, cabras y al otro jugador en Split-Screen).
+- **`Clic Izq` / `RB` (R1)** *(reasignable en PC)*: mantener con un arma melee equipada para cargar fuerza (`minForce` → `maxForce` en `ThrowChargeBar`) y soltar para **golpear** (afecta a ovejas, cabras, el otro jugador y objetos en layer `Prop` sin gastar durabilidad).
 - **`Esc` / `Start` (Menu):** abrir/cerrar el Menú de Pausa (`Time.timeScale = 0`). Con `B / Círculo` vuelves atrás en los menús.
 
 ### `PlayerSetup` (`Player` y `Player2`)
@@ -218,7 +218,7 @@ Los prefabs viven en `Assets/_Project/Prefabs/Environment/`:
 | Tipo | Asset `SO_` (`Create → Sheep Yeet → Config → ...`) | Script de habilidad extra | Visual / Prefab | Valores clave actuales |
 | :--- | :--- | :--- | :--- | :--- |
 | **Normal** *(Ajustada)* | `SO_SheepConfig` (`Type = Normal`) | Ninguno | `P_Sheep_Normal` (`SK_Sheep_cream`) | `Mass = 1.5`, `BasePoints = 100` |
-| **Heavy** | `SO_SheepConfig` (`Type = Heavy`) | Ninguno | `P_Sheep_Heavy` (`M_Sheep_Heavy`) | `Mass = 15`, `BasePoints = 250` |
+| **Golden** *(x4 Premio)* | `SO_SheepConfig_Golden` (`Type = Golden`) | `GoldenSheep` *(aura dorada)* | `P_Sheep_Golden` (`M_Sheep_Golden`) | `Mass = 1.5`, `BasePoints = 400`, `FleeSpeed = 5.4` (solo spawners especiales) |
 | **Explosive** *(Ajustada)* | `SO_ExplosiveSheep` | `ExplosiveSheep` | `P_Sheep_Explosive` (`M_Sheep_Explosive`) | `BasePoints = 200`, `ExplosionForce = 30`, `Radius = 9`, `MinImpactSpeed = 2.5` |
 | **Balloon** *(Pendiente)* | `SO_BalloonSheep` | `BalloonSheep` *(requiere `visualTarget = Root_joint`)* | `P_Sheep_Balloon` (`M_Sheep_Balloon`) | `BasePoints = 180`, `FloatAcceleration = 11.5`, `Float = 2–5 s` |
 | **Bouncy** *(Pendiente)* | `SO_BouncySheep` | `BouncySheep` | `P_Sheep_Bouncy` (`M_Sheep_Bouncy`) | `BasePoints = 150`, `2–5` rebotes, `RandomBounceForce = 5`, `PM_BouncySheep` |
@@ -292,14 +292,19 @@ Todo se controla desde el asset **`SO_RoundConfig`** (`Create → Sheep Yeet →
 | `7` | `Sheet` | Todas las ovejas (`P_Sheep_*`) antes de entregarse. |
 | `8` | `Player` | `Player` y `Player2` (permite detección de cabras y empuje melee J1 ↔ J2). |
 | `9` | `Goat` | Todas las cabras (`P_Goat_*`) — agarrables y golpeables, pero **restan** al entrar al corral. |
+| `10` | `P1Head` | Cabeza visual de J1 (oculta en su propia cámara en 1.ª persona). |
+| `11` | `P2Head` | Cabeza visual de J2 (oculta en su propia cámara en 1.ª persona). |
+| `12` | `Boundary` | Muros invisibles perimetrales del mapa (`BoundaryWall` + `CircleBoundaryManager`). |
+| `13` | `Prop` | Cajas y fardos dinámicos (`BoxCollider` + `Rigidbody`): golpeables con melee **sin gastar durabilidad**. |
 
 ### Checklist en 6 pasos para crear un mapa nuevo sin romper nada
 1. **Terreno:** asigna la Layer **`Ground`** (`3`) al suelo donde caminan jugadores y ovejas.
 2. **Núcleo jugable:** copia `Player`, `Player2`, `Canvas` y `EventSystem` desde `Game.unity` (o parte duplicando `Game.unity` con `Ctrl + D`) respetando la tabla de activos/inactivos de la [Sección 1](#1-estado-activo--inactivo-en-escena).
 3. **Corrales:** arrastra `Assets/_Project/Prefabs/Environment/Corrals.prefab`, coloca `P_Corral` y `P2_Corral` donde toque y asegúrate de que `GameBootstrapper → Corral Group` apunta a `Corrals`.
-4. **Animales y armas:** arrastra prefabs desde `Assets/_Project/Prefabs/Sheep/` y `Assets/_Project/Prefabs/Weapons/`.
-5. **Modo de partida:** revisa `SO_RoundConfig` (`Mode`, `MatchMode`, `RoundDurationSeconds`).
-6. **Prueba rápida:** dale a **Play**, comprueba que no hay referencias `None` en Console y prueba 1 oveja + 1 cabra + 1 golpe melee + pausa (`Esc`).
+4. **Animales, spawns y armas:** usa `P_MapSpawner.prefab` (`Assets/_Project/Prefabs/Spawn/`) o arrastra prefabs desde `Assets/_Project/Prefabs/Sheep/` y `Assets/_Project/Prefabs/Weapons/`.
+5. **Escenas del proyecto:** `MainMenu.unity` (menú jugable con `MenuSheepTrigger` y `SettingsStation`), `Game.unity` (arena base) y `Carlos.unity` (arena circular con parkour secreto y límites `BoundaryWall`).
+6. **Modo de partida:** revisa `SO_RoundConfig` (`Mode`, `MatchMode`, `RoundDurationSeconds`).
+7. **Prueba rápida:** dale a **Play**, comprueba que no hay referencias `None` en Console y prueba 1 oveja + 1 cabra + 1 golpe melee + pausa (`Esc`).
 
 ---
 
@@ -445,3 +450,7 @@ Todos los balances del juego viven en `Assets/_Project/ScriptableObjects/` para 
 | `Affected Sheep Layer` | Capa de ovejas que salen corriendo (`Sheet`). |
 | `Scream Sfx` / `Min & Max Scream Pitch` | Audio del grito y rango aleatorio de tono. |
 | `Scream Vfx Prefab` / `Vfx Lifetime` | Partículas del grito y segundos antes de destruirlas. |
+
+### Spawns Modulares (`MapSpawner` y `ScriptableObjects/Spawn/`)
+- **Dónde se usa:** en `P_MapSpawner.prefab` (`Assets/_Project/Prefabs/Spawn/`), con tablas por defecto `SO_SheepWeights`, `SO_GoatWeights`, `SO_WeaponWeights` y `SO_SpawnPointDefaults`.
+- **Cómo funciona:** cada punto en `spawnPoints` puede heredar área y pesos por defecto (`useDefaultArea` / `useDefaultProbabilities`) o definir sus propios pesos por `SpawnVariant` (`CustomSpawnWeight`), como `Spawn Premio Granero` que fuerza 100 % `Sheep_Golden` (`weight: 0` en la tabla normal para que no salga aleatoriamente en la arena).
