@@ -6,14 +6,14 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
     public enum MenuSheepAction
     {
         StartGame = 0,
-        QuitGame = 1
-        // TODO (COMPI): Añade aquí nuevas acciones (ej: SelectMode = 2, OpenCredits = 3, etc.)
+        QuitGame = 1,
+        Coop = 2,
+        VS = 3
     }
 
     public sealed class MenuSheepTrigger : MonoBehaviour
     {
         [SerializeField] private MenuSheepAction action = MenuSheepAction.StartGame;
-        // TODO (COMPI): Ajusta el texto visible encima de cada oveja desde el Inspector.
         [SerializeField] private string labelText = "START\n[Pulsa E]";
         [SerializeField] private float labelHeight = 1.6f;
 
@@ -41,15 +41,23 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
             {
                 case MenuSheepAction.StartGame:
                     // TODO (COMPI): Implementar aquí la lógica para iniciar la partida (ej. cargar la escena de juego).
-                    Debug.Log("[MenuSheepTrigger] StartGame activado (pendiente de implementar por el compi).");
+                    Debug.Log("[MenuSheepTrigger] StartGame activado.");
                     break;
 
                 case MenuSheepAction.QuitGame:
                     // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
-                    Debug.Log("[MenuSheepTrigger] QuitGame activado (pendiente de implementar por el compi).");
+                    Debug.Log("[MenuSheepTrigger] QuitGame activado.");
                     break;
 
-                // TODO (COMPI): Añade aquí los nuevos "case MenuSheepAction.TuAccion:" que crees en el enum de arriba.
+                case MenuSheepAction.Coop:
+                    // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
+                    Debug.Log("[MenuSheepTrigger] Coop activado.");
+                    break;
+
+                case MenuSheepAction.VS:
+                    // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
+                    Debug.Log("[MenuSheepTrigger] VS activado.");
+                    break;
             }
         }
 
