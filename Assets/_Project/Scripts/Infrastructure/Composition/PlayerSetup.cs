@@ -294,6 +294,12 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void OnSettingsMenuToggled(bool isOpen)
         {
+            if (pauseMenu == null)
+            {
+                SetGameplayActive(!isOpen);
+                return;
+            }
+
             playerLook.enabled = !isOpen;
             playerGrab?.SetPaused(isOpen);
             if (playerMelee != null)

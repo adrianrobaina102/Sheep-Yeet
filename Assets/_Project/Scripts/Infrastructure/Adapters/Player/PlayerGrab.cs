@@ -139,7 +139,13 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private void TryGrab()
         {
-            if (cameraTransform == null || !TryFindGrabbable(out RaycastHit hit))
+            if (cameraTransform == null)
+                return;
+
+            if (TryInteractWithMenuObjects())
+                return;
+
+            if (!TryFindGrabbable(out RaycastHit hit))
                 return;
 
             MeleeWeaponObject weapon = hit.collider.GetComponentInParent<MeleeWeaponObject>();
@@ -180,6 +186,29 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 heldSheep.OnEscapeRequested += Drop;
                 heldSheep.NotifyGrabbed();
             }
+        }
+
+        private bool TryInteractWithMenuObjects()
+        {
+            Ray ray = new Ray(cameraTransform.position, cameraTransform.forward);
+            if (!Physics.Raycast(ray, out RaycastHit hit, config.GrabDistance, ~0, QueryTriggerInteraction.Ignore))
+                return false;
+
+            Menu.SettingsStation station = hit.collider.GetComponentInParent<Menu.SettingsStation>();
+            if (station != null)
+            {
+                station.Interact();
+                return true;
+            }
+
+            Menu.MenuSheepTrigger menuSheep = hit.collider.GetComponentInParent<Menu.MenuSheepTrigger>();
+            if (menuSheep != null)
+            {
+                menuSheep.Interact();
+                return true;
+            }
+
+            return false;
         }
 
         private bool TryFindGrabbable(out RaycastHit hit)
