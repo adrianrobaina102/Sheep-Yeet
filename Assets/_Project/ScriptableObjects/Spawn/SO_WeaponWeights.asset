@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6022, type: 3}
+  m_Name: SO_WeaponWeights
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_SpawnTable
+  entries:
+  - prefab: {fileID: 100001, guid: 8b0a1a173f034ff8b381b5a344c36cb9, type: 3}
+    weight: 35
+  - prefab: {fileID: 100001, guid: dad1a7618fb343a9a34b976785bd6ef9, type: 3}
+    weight: 30
+  - prefab: {fileID: 100001, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
+    weight: 25
+  - prefab: {fileID: 100001, guid: 9167ba07f2ab4c47870c38c19a429867, type: 3}
+    weight: 10
