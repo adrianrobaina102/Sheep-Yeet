@@ -454,3 +454,11 @@ Todos los balances del juego viven en `Assets/_Project/ScriptableObjects/` para 
 ### Spawns Modulares (`MapSpawner` y `ScriptableObjects/Spawn/`)
 - **Dónde se usa:** en `P_MapSpawner.prefab` (`Assets/_Project/Prefabs/Spawn/`), con tablas por defecto `SO_SheepWeights`, `SO_GoatWeights`, `SO_WeaponWeights` y `SO_SpawnPointDefaults`.
 - **Cómo funciona:** cada punto en `spawnPoints` puede heredar área y pesos por defecto (`useDefaultArea` / `useDefaultProbabilities`) o definir sus propios pesos por `SpawnVariant` (`CustomSpawnWeight`), como `Spawn Premio Granero` que fuerza 100 % `Sheep_Golden` (`weight: 0` en la tabla normal para que no salga aleatoriamente en la arena).
+
+### Eventos Aleatorios (`RandomEventManager`, `SO_RandomEventsConfig` y `DevEventControls`)
+- **Configuración (`ScriptableObjects/SO_RandomEventsConfig.asset`):** controla si se auto-disparan en `Normal`, `Developer` o `Sandbox` y el intervalo entre eventos (`minIntervalSeconds`, `maxIntervalSeconds`).
+- **Componentes en escena (`Game.unity`):** `RandomEvents` (`RandomEventManager` + `DevEventControls` + hijos `GameEventBehaviour` en `Adapters/Events/Effects/`) y `Canvas/EventBannerText` (`EventBannerUI` con subtítulo irónico).
+- **Eventos implementados:**
+  - **Buenos:** `DoubleFeverEvent` (*Fiebre x2 + Turbo*), `WeaponRainEvent` (*Lluvia de Armas*), `GeneralNapEvent` (*Siesta General*) y `PiedPiperEvent` (*Flautista*).
+  - **Caos:** `PinballSheepEvent` (*Ovejas Pinball*), `LunarGravityEvent` (*Gravedad Lunar*) y `InvertedControlsEvent` (*Controles Invertidos*).
+- **Atajos en modo `Developer`:** `F1`–`F7` lanzan cada evento, `R` lanza uno aleatorio y `0` detiene el evento activo.
