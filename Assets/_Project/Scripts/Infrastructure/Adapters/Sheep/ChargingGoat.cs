@@ -29,7 +29,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private void FixedUpdate()
         {
-            if (isDisabled || config == null || !CanActOnGround())
+            if (isDisabled || config == null || SheepMovement.IsGlobalNapActive || !CanActOnGround())
             {
                 isCharging = false;
                 movement.IsAbilityControllingMovement = false;

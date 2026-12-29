@@ -14,6 +14,14 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public const string RunAnimation = "run_forward";
         public const string IdleAnimation = "idle";
         private const float FleeExitMultiplier = 1.8f;
+        private const float PiedPiperRadiusMultiplier = 3f;
+        private const float PiedPiperStopDistanceSq = 3.24f;
+
+        private static readonly List<SheepMovement> ActiveAnimals = new List<SheepMovement>();
+
+        public static IReadOnlyList<SheepMovement> Active => ActiveAnimals;
+        public static bool IsGlobalNapActive { get; set; }
+        public static bool IsGlobalPiedPiperActive { get; set; }
 
         [SerializeField] private SO_SheepConfig config;
         [SerializeField] private Animator animator;
@@ -34,6 +42,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public SheepObject SheepObject { get; private set; }
         public SheepState CurrentState { get; private set; }
         public bool IsDelivered => SheepObject != null && SheepObject.Model.IsDelivered;
+        public bool IsGoat => IsGoatAnimal();
         public bool IsAbilityControllingMovement { get; set; }
 
         private void Awake()
@@ -41,6 +50,17 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             InitializeComponents();
             InitializeStates();
             ChangeState(SheepState.Idle);
+        }
+
+        private void OnEnable()
+        {
+            if (!ActiveAnimals.Contains(this))
+                ActiveAnimals.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActiveAnimals.Remove(this);
         }
 
         private void FixedUpdate()
@@ -54,6 +74,15 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (IsAbilityControllingMovement)
             {
                 TryTransitionCommonGroundBreaks();
+                return;
+            }
+
+            if (IsGlobalNapActive && CanSleepOnGround())
+            {
+                if (knockbackTimer <= 0f)
+                    Body.linearVelocity = new Vector3(0f, Body.linearVelocity.y, 0f);
+                RecoverUpright();
+                PlayAnimation(IdleAnimation);
                 return;
             }
 
@@ -133,7 +162,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return true;
             }
 
-            float radius = useExitMultiplier ? config.FleeRadius * FleeExitMultiplier : config.FleeRadius;
+            bool followPlayer = IsGlobalPiedPiperActive && !IsGoatAnimal();
+            float radius = followPlayer
+                ? config.FleeRadius * PiedPiperRadiusMultiplier
+                : (useExitMultiplier ? config.FleeRadius * FleeExitMultiplier : config.FleeRadius);
             int hitCount = Physics.OverlapSphereNonAlloc(
                 transform.position, radius, playerHits, config.PlayerLayer, QueryTriggerInteraction.Ignore);
 
@@ -155,11 +187,36 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 }
             }
 
-            Vector3 away = transform.position - closestPlayer.position;
-            away.y = 0f;
+            Vector3 offset = closestPlayer.position - transform.position;
+            offset.y = 0f;
+            if (followPlayer)
+            {
+                if (offset.sqrMagnitude <= PiedPiperStopDistanceSq)
+                {
+                    direction = Vector3.zero;
+                    return false;
+                }
+
+                direction = offset.normalized;
+                return true;
+            }
+
+            Vector3 away = -offset;
             direction = away.sqrMagnitude > 0.001f ? away.normalized : transform.forward;
             return true;
         }
+
+        private bool CanSleepOnGround() =>
+            !IsDelivered
+            && CurrentState != SheepState.Held
+            && CurrentState != SheepState.Airborne
+            && CurrentState != SheepState.Stunned;
+
+        private bool IsGoatAnimal() =>
+            SheepObject != null
+            && (SheepObject.Model.Type == SheepType.ScreamerGoat
+                || SheepObject.Model.Type == SheepType.ChargeSheepGoat
+                || SheepObject.Model.Type == SheepType.ChargePlayerGoat);
 
         public void ApplyKnockback(Vector3 impulse)
         {

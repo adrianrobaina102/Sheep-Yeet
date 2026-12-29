@@ -26,7 +26,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         private void Update()
         {
-            if (isDisabled || config == null || !CanScreamInCurrentState())
+            if (isDisabled || config == null || SheepMovement.IsGlobalNapActive || !CanScreamInCurrentState())
                 return;
 
             if (cooldownTimer > 0f)
