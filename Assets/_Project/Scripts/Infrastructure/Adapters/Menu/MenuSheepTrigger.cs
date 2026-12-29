@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using SheepYeet.Architecture.Model;
 
 namespace SheepYeet.Infrastructure.Adapters.Menu
 {
@@ -39,25 +40,27 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
         {
             switch (action)
             {
-                case MenuSheepAction.StartGame:
-                    // TODO (COMPI): Implementar aquí la lógica para iniciar la partida (ej. cargar la escena de juego).
-                    Debug.Log("[MenuSheepTrigger] StartGame activado.");
-                    break;
 
                 case MenuSheepAction.QuitGame:
-                    // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
-                    Debug.Log("[MenuSheepTrigger] QuitGame activado.");
                     QuitGame();
                     break;
 
+                case MenuSheepAction.StartGame:
+                    PlayerPrefs.SetInt("SelectedMatchMode", (int)MatchMode.SinglePlayer);
+                    PlayerPrefs.Save();
+                    UnityEngine.SceneManagement.SceneManager.LoadScene("Carlos");
+                    break;
+
                 case MenuSheepAction.Coop:
-                    // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
-                    Debug.Log("[MenuSheepTrigger] Coop activado.");
+                    PlayerPrefs.SetInt("SelectedMatchMode", (int)MatchMode.CoopSplitScreen);
+                    PlayerPrefs.Save();
+                    UnityEngine.SceneManagement.SceneManager.LoadScene("Carlos");
                     break;
 
                 case MenuSheepAction.VS:
-                    // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
-                    Debug.Log("[MenuSheepTrigger] VS activado.");
+                    PlayerPrefs.SetInt("SelectedMatchMode", (int)MatchMode.VersusSplitScreen);
+                    PlayerPrefs.Save();
+                    UnityEngine.SceneManagement.SceneManager.LoadScene("Carlos");
                     break;
             }
         }
