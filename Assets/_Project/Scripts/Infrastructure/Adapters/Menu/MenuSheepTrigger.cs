@@ -47,6 +47,7 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
                 case MenuSheepAction.QuitGame:
                     // TODO (COMPI): Implementar aquí la lógica para salir del juego (ej. Application.Quit()).
                     Debug.Log("[MenuSheepTrigger] QuitGame activado.");
+                    QuitGame();
                     break;
 
                 case MenuSheepAction.Coop:
@@ -76,6 +77,16 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
             floatingLabel.fontStyle = FontStyles.Bold;
             floatingLabel.alignment = TextAlignmentOptions.Center;
             floatingLabel.color = Color.white;
+        }
+
+        private static void QuitGame()
+        {
+            Time.timeScale = 1f;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
     }
 }
