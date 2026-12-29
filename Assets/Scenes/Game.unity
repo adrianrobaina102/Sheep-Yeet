@@ -455,7 +455,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.68, z: 0.13}
+  m_LocalPosition: {x: 0, y: 0.68, z: 0.22}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1260,7 +1260,7 @@ MonoBehaviour:
   groundCheckRadius: 0.25
   groundLayer:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 905
 --- !u!114 &876410215
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3661,47 +3661,27 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: -5298134389561429158, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
-      propertyPath: config
-      value: 
-      objectReference: {fileID: 11400000, guid: c1731c75f416cc2409372f89afee3493, type: 2}
-    - target: {fileID: 1900000106, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
-      propertyPath: m_Parameters.colorGradient.key0.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1900000106, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
-      propertyPath: m_Parameters.colorGradient.key0.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1900000106, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
-      propertyPath: m_Parameters.colorGradient.key0.r
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1900000106, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
-      propertyPath: m_Parameters.colorGradient.m_ColorSpace
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1868461998570734801, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
+    - target: {fileID: 1868461998570734801, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6071, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3
       objectReference: {fileID: 0}
-    - target: {fileID: 1868461998570734801, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
+    - target: {fileID: 1868461998570734801, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6071, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.05
       objectReference: {fileID: 0}
-    - target: {fileID: 1868461998570734801, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
+    - target: {fileID: 1868461998570734801, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6071, type: 3}
       propertyPath: m_LocalPosition.z
       value: 6
       objectReference: {fileID: 0}
-    - target: {fileID: 1868461998570734802, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
+    - target: {fileID: 1868461998570734802, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6071, type: 3}
       propertyPath: m_Name
-      value: P_Sheep_Heavy
+      value: P_Sheep_Golden
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 04d5017304764fdd85261b9d69ba25f6, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6071, type: 3}
 --- !u!1001 &1900000203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7398,7 +7378,7 @@ MonoBehaviour:
   groundCheckRadius: 0.25
   groundLayer:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 905
 --- !u!114 &1900001008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7610,7 +7590,7 @@ Transform:
   m_GameObject: {fileID: 1900001015}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.68, z: 0.13}
+  m_LocalPosition: {x: 0, y: 0.68, z: 0.22}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

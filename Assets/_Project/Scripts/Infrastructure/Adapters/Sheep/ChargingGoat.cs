@@ -134,7 +134,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             SheepObject sheep = targetBody.GetComponent<SheepObject>();
             if (sheep != null)
             {
-                if (sheep.IsHeld || sheep.Model.IsDelivered || sheep.Model.Type == SheepType.Heavy)
+                if (sheep.IsHeld || sheep.Model.IsDelivered)
                     return false;
 
                 float stunDuration = movement.Config != null ? movement.Config.StunDuration : 1.5f;

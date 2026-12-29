@@ -23,7 +23,7 @@ MonoBehaviour:
   maxDurability: 3
   hitLayerMask:
     serializedVersion: 2
-    m_Bits: 896
+    m_Bits: 9088
   hitDelay: 0.05
   swingDuration: 0.28
   swingAngle: 75

@@ -15,4 +15,4 @@ MonoBehaviour:
   sensitivity: 0.15
   gamepadLookSpeed: 1200
   minPitch: -80
-  maxPitch: 80
+  maxPitch: 62

@@ -26,11 +26,12 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
 
         public void ConfigureRound(
             bool isVersus,
+            bool allowCorralStealing,
             DeliverSheepOperation deliverOpP1,
             DeliverSheepOperation deliverOpP2)
         {
-            ConfigureCorral(corralP1, true, isVersus, deliverOpP1, Player1Label, Player1Color);
-            ConfigureCorral(corralP2, isVersus, isVersus, deliverOpP2, Player2Label, Player2Color);
+            ConfigureCorral(corralP1, true, isVersus, deliverOpP1, 0, allowCorralStealing, Player1Label, Player1Color);
+            ConfigureCorral(corralP2, isVersus, isVersus, deliverOpP2, 1, allowCorralStealing, Player2Label, Player2Color);
         }
 
         public void PlayDeliveredP1() => corralP1?.PlayDelivered();
@@ -42,6 +43,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             bool isActive,
             bool showLabel,
             DeliverSheepOperation operation,
+            int ownerPlayerIndex,
+            bool allowStealing,
             string label,
             Color color)
         {
@@ -53,7 +56,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
                 return;
 
             if (operation != null)
-                corral.Initialize(operation);
+                corral.Initialize(operation, ownerPlayerIndex, allowStealing);
 
             corral.SetVersusLabel(showLabel, label, color);
         }

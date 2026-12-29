@@ -14,11 +14,15 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
 
         private DeliverSheepOperation deliverOperation;
         private int sheepLayerIndex;
+        private int ownerPlayerIndex = -1;
+        private bool allowStealing;
         private TextMeshPro labelText;
 
-        public void Initialize(DeliverSheepOperation operation)
+        public void Initialize(DeliverSheepOperation operation, int ownerPlayerIndex = -1, bool allowStealing = false)
         {
             deliverOperation = operation;
+            this.ownerPlayerIndex = ownerPlayerIndex;
+            this.allowStealing = allowStealing;
         }
 
         public void SetVersusLabel(bool visible, string text, Color color)
@@ -82,8 +86,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             if (!deliverOperation.Execute(animal.Model, isGoat))
                 return;
 
-            animal.MarkDelivered();
-            if (isSheep)
+            animal.MarkDelivered(ownerPlayerIndex, allowStealing);
+            if (isSheep && !allowStealing)
                 animal.gameObject.layer = deliveredLayer;
         }
 
@@ -91,7 +95,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         {
             int layer = other.gameObject.layer;
             bool isGoat = IsInMask(goatLayer, layer);
-            if (deliverOperation == null || (layer != deliveredLayer && !isGoat))
+            bool isSheep = IsInMask(sheepLayer, layer);
+            if (deliverOperation == null || (layer != deliveredLayer && !isGoat && !isSheep))
                 return;
 
             SheepObject animal = other.GetComponentInParent<SheepObject>();
@@ -102,7 +107,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
                 return;
 
             animal.UnmarkDelivered();
-            if (!isGoat)
+            if (!isGoat && animal.gameObject.layer == deliveredLayer)
                 animal.gameObject.layer = sheepLayerIndex;
         }
 

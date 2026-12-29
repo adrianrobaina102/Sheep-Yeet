@@ -13,6 +13,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private const float DropForwardSpeed = 3.5f;
         private const float WindupAngle = 25f;
         private const float PlayerKnockbackDuration = 0.35f;
+        private const string PropLayerName = "Prop";
         private const int MaxHitColliders = 16;
 
         [SerializeField] private Transform weaponHoldPoint;
@@ -22,6 +23,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private PlayerInputReader input;
         private Transform cameraTransform;
         private Rigidbody playerBody;
+        private int playerIndex;
         private MeleeWeaponObject equippedWeapon;
         private MeleeSwingOperation swingOp;
         private Quaternion baseHoldRotation = Quaternion.identity;
@@ -48,10 +50,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 baseHoldRotation = weaponHoldPoint.localRotation;
         }
 
-        public void Initialize(PlayerInputReader input, Transform cameraTransform)
+        public void Initialize(PlayerInputReader input, Transform cameraTransform, int playerIndex = 0)
         {
             this.input = input;
             this.cameraTransform = cameraTransform;
+            this.playerIndex = playerIndex;
             playerBody = GetComponent<Rigidbody>();
         }
 
@@ -225,6 +228,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             hitBodies.Clear();
             float appliedForce = swingOp.CalculateForce(activeSwingCharge);
             Vector3 impulse = horizontalForward * appliedForce + Vector3.up * config.UpwardForce;
+            int propLayer = LayerMask.NameToLayer(PropLayerName);
             bool hitAny = false;
 
             for (int i = 0; i < hitCount; i++)
@@ -233,10 +237,17 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 if (body == null || body == playerBody || body.isKinematic || !hitBodies.Add(body))
                     continue;
 
+                bool isProp = propLayer >= 0 && body.gameObject.layer == propLayer;
                 Sheep.SheepMovement movement = body.GetComponent<Sheep.SheepMovement>();
                 if (movement != null)
                 {
+                    Sheep.SheepObject sheep = body.GetComponent<Sheep.SheepObject>();
+                    if (sheep != null && !sheep.CanPlayerInteract(playerIndex))
+                        continue;
+
                     movement.ApplyKnockback(impulse);
+                    if (sheep != null)
+                        sheep.NotifyReleased(true);
                 }
                 else
                 {
@@ -253,7 +264,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 if (equippedWeapon != null)
                     equippedWeapon.PlayHitFeedback(body.worldCenterOfMass);
 
-                hitAny = true;
+                if (!isProp)
+                    hitAny = true;
             }
 
             if (hitAny && equippedWeapon != null)

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6022, type: 3}
+  m_Name: SO_SheepWeights
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_SpawnTable
+  entries:
+  - variant: 0
+    prefab: {fileID: 1868461998570734802, guid: c312d09471d441ca90c2fe7d47cac9ed, type: 3}
+    weight: 48
+  - variant: 1
+    prefab: {fileID: 1868461998570734802, guid: 70a0781ed7994b24ab0dc9a37cdf757f, type: 3}
+    weight: 22
+  - variant: 2
+    prefab: {fileID: 1868461998570734802, guid: 39e45382a7ec4fa49e2dfbe6f589171c, type: 3}
+    weight: 16
+  - variant: 3
+    prefab: {fileID: 1868461998570734802, guid: b24a7df339e4480b9df5914ad8f1a392, type: 3}
+    weight: 14
+  - variant: 4
+    prefab: {fileID: 1868461998570734802, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6071, type: 3}
+    weight: 0

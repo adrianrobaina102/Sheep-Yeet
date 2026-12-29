@@ -2,6 +2,23 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.11] — 2026-12-29
+### Mapa Arena Circular (`Carlos.unity`), Límites y Parkour en el Granero
+- Nuevo mapa circular [Carlos.unity](Assets/Scenes/Carlos.unity) con corrales simétricos, granero central (`Bld_Barn_02`), anillo de árboles y cultivos sin colisión molesta.
+- Sistema de límites invisibles perimetrales (`BoundaryWall` y `CircleBoundaryManager` en layer `Boundary` 12): al impactar un jugador muestra un pulso rojo en la zona, y al impactar ovejas/objetos lanza efecto *Cartoon FX* (`CFXR2 Ground Hit`).
+- Mini parkour secreto oculto tras el granero (`Platform`..`Platform (4)` rodeando la esquina Noreste con `BoxCollider` en plataformas, tamaños variados y sin colisión en las patas `WoodLog_01`) guiado por `BarnPrizeBeacon` en la cumbrera.
+- Entorno vivo y destruible/dinámico: layer `Prop` (13) para cajas y fardos con `BoxCollider` + `Rigidbody` golpeables sin gastar durabilidad en `PlayerMelee`, partículas finas de polvo y hojas (`AmbientFarmDust` + `SoftParticleTextureUtility`), y brisa ambiental (`AmbientFarmAudio`).
+
+### Oveja Dorada (`Golden` x4) y Sistema Modular de Spawns (`MapSpawner`)
+- Nuevo sistema `MapSpawner` basado en pesos por defecto (`SO_SheepWeights`, `SO_GoatWeights`, `SO_WeaponWeights`, `SO_SpawnPointDefaults`) y overrides por variante (`SpawnVariant` + `CustomSpawnWeight`), con `WeightedSpawnSelector` y tests EditMode.
+- Reemplazo completo de `SheepType.Heavy` por `SheepType.Golden` (`P_Sheep_Golden`, `M_Sheep_Golden`, `SO_SheepConfig_Golden`, aura `GoldenSheep`, `400 pts` = x4 puntos sobre `Normal`), exclusiva del punto superior `Spawn Premio Granero` cada `20 s`.
+
+### Menú Principal Jugable y Gameplay Versus
+- Nueva escena jugable `MainMenu.unity` con ovejas interactivas (`MenuSheepTrigger`) y estación de ajustes en TV (`SettingsStation`).
+- Opción de robo entre corrales configurable en `SO_RoundConfig`, activación de efectos especiales de ovejas también al golpearlas con melee y balido más fuerte tras el impacto.
+
+---
+
 ## [v0.0.9] — 2026-12-27
 ### Personajes Humanoides 3D y Animación con IK
 - Integración del paquete *Creative Characters FREE* en `Assets/ThirdParty/ithappy/Creative_Characters_FREE/` (limpieza de escenas/URP innecesarios y registro en `docs/assets.md`).

@@ -42,7 +42,8 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void Awake()
         {
-            matchMode = roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer;
+            MatchMode defaultMode = roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer;
+            matchMode = PlayerPrefs.HasKey("SelectedMatchMode") ? (MatchMode)PlayerPrefs.GetInt("SelectedMatchMode") : defaultMode;
             GameMode gameMode = roundConfig != null ? roundConfig.EffectiveMode : GameMode.Normal;
             bool isSandbox = gameMode == GameMode.Sandbox;
             bool infiniteWeapons = gameMode != GameMode.Normal;
@@ -77,7 +78,8 @@ namespace SheepYeet.Infrastructure.Composition
             float initialSeconds = roundConfig != null ? roundConfig.RoundDurationSeconds : DefaultRoundSeconds;
             roundTimerOperation = new RoundTimerOperation(initialSeconds);
 
-            corralGroup?.ConfigureRound(isVersus, deliverOperation, deliverOperationP2);
+            bool allowStealing = roundConfig == null || roundConfig.AllowCorralStealing;
+            corralGroup?.ConfigureRound(isVersus, allowStealing, deliverOperation, deliverOperationP2);
             ConfigureScoreUIs(isVersus);
             roundTimerUI?.SetVisible(true);
             roundTimerUI?.Initialize(roundTimerOperation);
@@ -153,7 +155,7 @@ namespace SheepYeet.Infrastructure.Composition
         private void HandleScoreChanged(ScoreState state)
         {
             scoreUI?.UpdateScore(state);
-            if (state.DeliveredCount > lastDeliveredCount || state.TotalScore != lastTotalScore)
+            if (state.DeliveredCount > lastDeliveredCount)
                 corralGroup?.PlayDeliveredP1();
             lastDeliveredCount = state.DeliveredCount;
             lastTotalScore = state.TotalScore;
@@ -162,7 +164,7 @@ namespace SheepYeet.Infrastructure.Composition
         private void HandleScoreChangedP2(ScoreState state)
         {
             scoreUI_P2?.UpdateScore(state);
-            if (state.DeliveredCount > lastDeliveredCountP2 || state.TotalScore != lastTotalScoreP2)
+            if (state.DeliveredCount > lastDeliveredCountP2)
                 corralGroup?.PlayDeliveredP2();
             lastDeliveredCountP2 = state.DeliveredCount;
             lastTotalScoreP2 = state.TotalScore;
