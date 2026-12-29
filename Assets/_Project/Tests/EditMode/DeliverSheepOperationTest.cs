@@ -115,6 +115,19 @@ namespace SheepYeet.Tests.EditMode
         }
 
         [Test]
+        public void Execute_WhenGoldenSheepDelivered_AwardsFourTimesNormalPoints()
+        {
+            var normalCorral = new DeliverSheepOperation();
+            var goldenCorral = new DeliverSheepOperation();
+
+            normalCorral.Execute(new Sheep(1, SheepType.Normal, 100));
+            goldenCorral.Execute(new Sheep(2, SheepType.Golden, 400));
+
+            Assert.AreEqual(normalCorral.CurrentScore.TotalScore * 4, goldenCorral.CurrentScore.TotalScore);
+            Assert.AreEqual(400, goldenCorral.CurrentScore.TotalScore);
+        }
+
+        [Test]
         public void Undo_WhenSheepBelongsToAnotherCorral_ReturnsFalseAndPreservesScore()
         {
             var corralP1 = new DeliverSheepOperation();
