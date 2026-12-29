@@ -46,7 +46,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             return type switch
             {
                 SheepType.Normal => "Normal",
-                SheepType.Heavy => "Pesada",
+                SheepType.Golden => "Dorada (x4)",
                 SheepType.Balloon => "Globo",
                 SheepType.Explosive => "Explosiva",
                 SheepType.Bouncy => "Rebotona",

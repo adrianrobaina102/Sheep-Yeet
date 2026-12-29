@@ -3,7 +3,7 @@ namespace SheepYeet.Architecture.Model
     public enum SheepType
     {
         Normal = 0,
-        Heavy = 1,
+        Golden = 1,
         Balloon = 2,
         Explosive = 3,
         Bouncy = 4,

@@ -47,7 +47,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 return false;
 
             SheepObject sheep = candidate.GetComponentInParent<SheepObject>();
-            return sheep == null || (!sheep.IsHeld && !sheep.Model.IsDelivered && sheep.Model.Type != SheepType.Heavy);
+            return sheep == null || (!sheep.IsHeld && !sheep.Model.IsDelivered);
         }
     }
 }
