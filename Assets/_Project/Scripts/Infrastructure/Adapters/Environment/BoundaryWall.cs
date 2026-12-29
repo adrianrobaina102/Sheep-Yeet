@@ -6,7 +6,7 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
     [RequireComponent(typeof(BoxCollider))]
     public sealed class BoundaryWall : MonoBehaviour
     {
-        public event Action<BoundaryWall, Vector3> OnHit;
+        public event Action<BoundaryWall, Vector3, int> OnHit;
 
         private void OnCollisionEnter(Collision collision)
         {
@@ -14,7 +14,7 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                 ? collision.GetContact(0).point
                 : collision.transform.position;
 
-            OnHit?.Invoke(this, hitPoint);
+            OnHit?.Invoke(this, hitPoint, collision.gameObject.layer);
         }
     }
 }

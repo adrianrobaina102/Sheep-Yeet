@@ -5,10 +5,15 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 {
     public sealed class CircleBoundaryManager : MonoBehaviour
     {
-        [Header("Hit Visual Patch")]
+        [Header("Player Hit Visual (Quad)")]
+        [SerializeField] private LayerMask playerLayer = 1 << 8;
         [SerializeField] private Color hitColor = new Color(1f, 0.25f, 0.25f, 0.55f);
         [SerializeField, Min(1f)] private float patchSize = 6.5f;
         [SerializeField, Min(0.1f)] private float displayDuration = 0.6f;
+
+        [Header("Sheep & Other Hit Visual (VFX)")]
+        [SerializeField] private GameObject nonPlayerHitVfxPrefab;
+        [SerializeField, Min(0.2f)] private float vfxLifetime = 2f;
 
         private BoundaryWall[] walls;
         private Material sharedPatchMaterial;
@@ -42,7 +47,18 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                 Destroy(sharedPatchMaterial);
         }
 
-        private void HandleWallHit(BoundaryWall wall, Vector3 hitPoint)
+        private void HandleWallHit(BoundaryWall wall, Vector3 hitPoint, int hitLayer)
+        {
+            if ((playerLayer.value & (1 << hitLayer)) != 0)
+            {
+                SpawnPlayerHitQuad(wall, hitPoint);
+                return;
+            }
+
+            SpawnNonPlayerHitVfx(wall, hitPoint);
+        }
+
+        private void SpawnPlayerHitQuad(BoundaryWall wall, Vector3 hitPoint)
         {
             if (sharedPatchMaterial == null)
                 return;
@@ -68,6 +84,16 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
             }
 
             Destroy(quad, displayDuration);
+        }
+
+        private void SpawnNonPlayerHitVfx(BoundaryWall wall, Vector3 hitPoint)
+        {
+            if (nonPlayerHitVfxPrefab == null)
+                return;
+
+            Vector3 pos = hitPoint - wall.transform.forward * 0.35f;
+            GameObject vfx = Instantiate(nonPlayerHitVfxPrefab, pos, Quaternion.LookRotation(-wall.transform.forward));
+            Destroy(vfx, vfxLifetime);
         }
     }
 }

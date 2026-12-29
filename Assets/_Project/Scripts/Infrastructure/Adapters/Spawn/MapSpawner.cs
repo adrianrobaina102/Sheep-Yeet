@@ -7,6 +7,13 @@ using UnityEngine;
 namespace SheepYeet.Infrastructure.Adapters.Spawn
 {
     [Serializable]
+    public struct CustomSpawnWeight
+    {
+        public SpawnVariant variant;
+        [Min(0f)] public float weight;
+    }
+
+    [Serializable]
     public sealed class SpawnPointEntry
     {
         public string name = "Spawn Point";
@@ -18,7 +25,7 @@ namespace SheepYeet.Infrastructure.Adapters.Spawn
         [Min(1)] public int maxActive = 3;
         [Min(0.5f)] public float respawnInterval = 6f;
         public bool useDefaultProbabilities = true;
-        public List<SpawnEntry> customProbabilities = new List<SpawnEntry>();
+        public List<CustomSpawnWeight> customProbabilities = new List<CustomSpawnWeight>();
 
         [NonSerialized] public readonly List<GameObject> Active = new List<GameObject>();
         [NonSerialized] public float Timer;
@@ -80,12 +87,17 @@ namespace SheepYeet.Infrastructure.Adapters.Spawn
                 return GetDefaultTable(point.type)?.PickRandomPrefab();
 
             List<float> weights = new List<float>(point.customProbabilities.Count);
-            foreach (SpawnEntry entry in point.customProbabilities)
-                weights.Add(entry.prefab != null ? entry.weight : 0f);
+            foreach (CustomSpawnWeight entry in point.customProbabilities)
+                weights.Add(ResolvePrefab(entry.variant) != null ? entry.weight : 0f);
 
             int index = WeightedSpawnSelector.SelectIndex(weights, UnityEngine.Random.value);
-            return index >= 0 ? point.customProbabilities[index].prefab : null;
+            return index >= 0 ? ResolvePrefab(point.customProbabilities[index].variant) : null;
         }
+
+        private GameObject ResolvePrefab(SpawnVariant variant)
+            => defaultSheepWeights?.FindPrefab(variant)
+               ?? defaultGoatWeights?.FindPrefab(variant)
+               ?? defaultWeaponWeights?.FindPrefab(variant);
 
         private SO_SpawnTable GetDefaultTable(SpawnCategory type) => type switch
         {
