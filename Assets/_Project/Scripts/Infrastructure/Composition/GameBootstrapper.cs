@@ -42,7 +42,8 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void Awake()
         {
-            matchMode = roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer;
+            MatchMode defaultMode = roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer;
+            matchMode = PlayerPrefs.HasKey("SelectedMatchMode") ? (MatchMode)PlayerPrefs.GetInt("SelectedMatchMode") : defaultMode;
             GameMode gameMode = roundConfig != null ? roundConfig.EffectiveMode : GameMode.Normal;
             bool isSandbox = gameMode == GameMode.Sandbox;
             bool infiniteWeapons = gameMode != GameMode.Normal;
