@@ -128,6 +128,22 @@ namespace SheepYeet.Tests.EditMode
         }
 
         [Test]
+        public void SetScoreMultiplier_AppliesToDeliveriesAndPreservesExactUndoAfterReset()
+        {
+            var operation = new DeliverSheepOperation();
+            var sheep = new Sheep(10, SheepType.Normal, 100);
+
+            operation.SetScoreMultiplier(2);
+            operation.Execute(sheep);
+            Assert.AreEqual(200, operation.CurrentScore.TotalScore);
+
+            operation.SetScoreMultiplier(1);
+            operation.Undo(sheep.MarkDelivered());
+            Assert.AreEqual(0, operation.CurrentScore.TotalScore);
+            Assert.AreEqual(0, operation.CurrentScore.DeliveredCount);
+        }
+
+        [Test]
         public void Undo_WhenSheepBelongsToAnotherCorral_ReturnsFalseAndPreservesScore()
         {
             var corralP1 = new DeliverSheepOperation();
