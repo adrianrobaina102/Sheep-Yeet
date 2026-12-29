@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: SO_GoatWeights
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_SpawnTable
   entries:
-  - prefab: {fileID: 4026167085268298930, guid: 7eb80694b16c1ff458be7d63b31bcc7e, type: 3}
+  - variant: 10
+    prefab: {fileID: 4026167085268298930, guid: 7eb80694b16c1ff458be7d63b31bcc7e, type: 3}
     weight: 35
-  - prefab: {fileID: 6885452974112614176, guid: 51bb098402e92c44da7e7270e7ab3617, type: 3}
+  - variant: 11
+    prefab: {fileID: 6885452974112614176, guid: 51bb098402e92c44da7e7270e7ab3617, type: 3}
     weight: 35
-  - prefab: {fileID: 6885452974112614176, guid: 3ab07304c1f8f9844b04161d85de1897, type: 3}
+  - variant: 12
+    prefab: {fileID: 6885452974112614176, guid: 3ab07304c1f8f9844b04161d85de1897, type: 3}
     weight: 30

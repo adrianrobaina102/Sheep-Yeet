@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: SO_WeaponWeights
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_SpawnTable
   entries:
-  - prefab: {fileID: 100001, guid: 8b0a1a173f034ff8b381b5a344c36cb9, type: 3}
+  - variant: 20
+    prefab: {fileID: 100001, guid: 8b0a1a173f034ff8b381b5a344c36cb9, type: 3}
     weight: 35
-  - prefab: {fileID: 100001, guid: dad1a7618fb343a9a34b976785bd6ef9, type: 3}
+  - variant: 21
+    prefab: {fileID: 100001, guid: dad1a7618fb343a9a34b976785bd6ef9, type: 3}
     weight: 30
-  - prefab: {fileID: 100001, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
+  - variant: 22
+    prefab: {fileID: 100001, guid: 6d3eeb7728164551ad91f4784285d3b2, type: 3}
     weight: 25
-  - prefab: {fileID: 100001, guid: 9167ba07f2ab4c47870c38c19a429867, type: 3}
+  - variant: 23
+    prefab: {fileID: 100001, guid: 9167ba07f2ab4c47870c38c19a429867, type: 3}
     weight: 10

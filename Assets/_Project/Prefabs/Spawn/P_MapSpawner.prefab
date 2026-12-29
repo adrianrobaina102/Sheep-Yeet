@@ -51,7 +51,7 @@ MonoBehaviour:
   spawnPoints:
   - name: Spawn Sheep NO
     type: 0
-    position: {x: -10, y: 0.2, z: 10}
+    position: {x: -10, y: 0.2, z: 8}
     useDefaultArea: 1
     radius: 5
     initialCount: 2
@@ -61,7 +61,17 @@ MonoBehaviour:
     customProbabilities: []
   - name: Spawn Sheep NE
     type: 0
-    position: {x: 10, y: 0.2, z: 10}
+    position: {x: 10, y: 0.2, z: 8}
+    useDefaultArea: 1
+    radius: 5
+    initialCount: 2
+    maxActive: 3
+    respawnInterval: 6
+    useDefaultProbabilities: 1
+    customProbabilities: []
+  - name: Spawn Sheep Sur
+    type: 0
+    position: {x: 0, y: 0.2, z: -16}
     useDefaultArea: 1
     radius: 5
     initialCount: 2
@@ -71,9 +81,9 @@ MonoBehaviour:
     customProbabilities: []
   - name: Spawn Goat Sur
     type: 1
-    position: {x: 0, y: 0.2, z: -12}
+    position: {x: 0, y: 0.2, z: -9}
     useDefaultArea: 0
-    radius: 6
+    radius: 5.5
     initialCount: 2
     maxActive: 3
     respawnInterval: 8
@@ -83,9 +93,21 @@ MonoBehaviour:
     type: 2
     position: {x: 0, y: 0.5, z: 0}
     useDefaultArea: 0
-    radius: 8
+    radius: 7
     initialCount: 2
     maxActive: 3
     respawnInterval: 10
     useDefaultProbabilities: 1
     customProbabilities: []
+  - name: Spawn Premio Granero
+    type: 0
+    position: {x: 0, y: 8.1, z: 20.92}
+    useDefaultArea: 0
+    radius: 1.2
+    initialCount: 1
+    maxActive: 1
+    respawnInterval: 20
+    useDefaultProbabilities: 0
+    customProbabilities:
+    - variant: 4
+      weight: 100
