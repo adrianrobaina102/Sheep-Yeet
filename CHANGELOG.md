@@ -2,6 +2,24 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.12] — 2026-12-30
+### Sistema de Eventos Aleatorios
+- Nuevo núcleo puro de eventos (`RandomEventOperation`, `RandomEventDefinition`, `RandomEventState`, `IGameEventEffect`) con tests unitarios (`RandomEventOperationTest`) y diagrama `docs/diagrams/architecture/events-uml.drawio`.
+- Adaptadores `RandomEventManager`, `SO_RandomEventsConfig` (`20–35 s` en modo `Normal`), `EventBannerUI` con subtítulo irónico y `DevEventControls` (`F1–F7`, `R`, `0` en modo `Developer`), integrados en `Game.unity` y `RanchArena.unity`.
+- **4 Eventos Buenos:** *Fiebre x2 + Turbo* (`DoubleFeverEvent` con multiplicador de puntuación en `DeliverSheepOperation`), *Lluvia de Armas* (`WeaponRainEvent`), *Siesta General* (`GeneralNapEvent`) y *Flautista* (`PiedPiperEvent`).
+- **3 Eventos de Caos:** *Ovejas Pinball* (`PinballSheepEvent`), *Gravedad Lunar* (`LunarGravityEvent`) y *Controles Invertidos* (`InvertedControlsEvent`).
+
+### Fin de Ronda, Récords Persistentes y Escena `RanchArena`
+- Nuevo evaluador de rango arcade (`S / A / B / C / F`) con comentario irónico (`RoundRankEvaluator`) y desglose por tipo de entrega (`DeliveryBreakdown` en `DeliverSheepOperation`).
+- Persistencia local separada en `records.json` (`JsonRoundRecordRepository`, `RecordRoundResultOperation`) para récords por mapa/modo, Top 5 y serie Versus (`P1 - P2`), junto con botón **Menú Principal** (`MainMenu`) en `RoundEndUI` + tests EditMode.
+- Renombre profesional de la escena `Carlos.unity` a [RanchArena.unity](Assets/Scenes/RanchArena.unity) (actualizado en `EditorBuildSettings`, `MenuSheepTrigger`, tests y documentación).
+
+### Estela de Lanzamiento y Ajuste de Ovejas Especiales
+- Cálculo puro de trayectoria (`ThrowTrajectoryCalculator` + `ThrowTrajectoryCalculatorTest`) y visor en escena `ThrowTrajectoryPreview` con arco físico y doble diana pulsante (verde, cian para oveja globo y dorada al apuntar dentro de un `CorralZone`).
+- Carga de lanzamiento estable (`Mathf.Clamp01`) y soltar suave sin activar habilidades en `PlayerGrab`.
+- Zona de captura del corral ampliada a `5.5 m` en `P_Corral.prefab`, amortiguación de velocidad en `CorralZone` y apagado real de habilidades en `SheepObject.MarkDelivered`.
+- Ajuste de equilibrio: saltito propio configurable y reducido en `ExplosiveSheep` (`selfHopMultiplier: 0.16`), planeo predecible en `SO_BalloonSheep`, rebote suave en `SO_BouncySheep` y ajuste de `fleeRadius`, `grabDistance` y `maxHoldDuration`.
+
 ## [v0.0.11] — 2026-12-29
 ### Mapa Arena Circular (`Carlos.unity`), Límites y Parkour en el Granero
 - Nuevo mapa circular [Carlos.unity](Assets/Scenes/Carlos.unity) con corrales simétricos, granero central (`Bld_Barn_02`), anillo de árboles y cultivos sin colisión molesta.
