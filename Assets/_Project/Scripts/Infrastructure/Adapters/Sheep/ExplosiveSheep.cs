@@ -71,7 +71,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 ApplyExplosionToCollider(hitBuffer[i]);
 
             SpawnExplosionVfx();
-            rb.AddForce(Vector3.up * (config.ExplosionForce * 0.5f), ForceMode.Impulse);
+            if (config.SelfHopMultiplier > 0f)
+                rb.AddForce(Vector3.up * (config.ExplosionForce * config.SelfHopMultiplier), ForceMode.Impulse);
         }
 
         private void SpawnExplosionVfx()

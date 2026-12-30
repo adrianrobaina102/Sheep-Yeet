@@ -14,6 +14,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private bool isFloating;
         private float floatTimer;
 
+        public float FloatAcceleration => config != null ? config.FloatAcceleration : 0f;
+        public float MaxRiseSpeed => config != null ? config.MaxRiseSpeed : float.MaxValue;
+        public float PreviewFloatDuration => config != null ? (config.MinFloatDuration + config.MaxFloatDuration) * 0.5f : 0f;
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();

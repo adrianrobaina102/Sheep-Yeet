@@ -14,6 +14,8 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
 
     public sealed class MenuSheepTrigger : MonoBehaviour
     {
+        private const string DefaultArenaScene = "RanchArena";
+
         [SerializeField] private MenuSheepAction action = MenuSheepAction.StartGame;
         [SerializeField] private string labelText = "START\n[Pulsa E]";
         [SerializeField] private float labelHeight = 1.6f;
@@ -46,23 +48,24 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
                     break;
 
                 case MenuSheepAction.StartGame:
-                    PlayerPrefs.SetInt("SelectedMatchMode", (int)MatchMode.SinglePlayer);
-                    PlayerPrefs.Save();
-                    UnityEngine.SceneManagement.SceneManager.LoadScene("Carlos");
+                    StartMatch(MatchMode.SinglePlayer);
                     break;
 
                 case MenuSheepAction.Coop:
-                    PlayerPrefs.SetInt("SelectedMatchMode", (int)MatchMode.CoopSplitScreen);
-                    PlayerPrefs.Save();
-                    UnityEngine.SceneManagement.SceneManager.LoadScene("Carlos");
+                    StartMatch(MatchMode.CoopSplitScreen);
                     break;
 
                 case MenuSheepAction.VS:
-                    PlayerPrefs.SetInt("SelectedMatchMode", (int)MatchMode.VersusSplitScreen);
-                    PlayerPrefs.Save();
-                    UnityEngine.SceneManagement.SceneManager.LoadScene("Carlos");
+                    StartMatch(MatchMode.VersusSplitScreen);
                     break;
             }
+        }
+
+        private static void StartMatch(MatchMode mode)
+        {
+            PlayerPrefs.SetInt("SelectedMatchMode", (int)mode);
+            PlayerPrefs.Save();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(DefaultArenaScene);
         }
 
         private void CreateFloatingLabel()

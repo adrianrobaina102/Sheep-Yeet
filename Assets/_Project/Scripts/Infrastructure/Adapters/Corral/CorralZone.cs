@@ -11,6 +11,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         [SerializeField] private LayerMask sheepLayer;
         [SerializeField] private LayerMask goatLayer;
         [SerializeField] private int deliveredLayer;
+        [SerializeField, Range(0f, 1f)] private float deliveryVelocityDamping = 0.25f;
 
         private DeliverSheepOperation deliverOperation;
         private int sheepLayerIndex;
@@ -87,8 +88,19 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
                 return;
 
             animal.MarkDelivered(ownerPlayerIndex, allowStealing);
+            DampenDeliveredVelocity(animal);
             if (isSheep && !allowStealing)
                 animal.gameObject.layer = deliveredLayer;
+        }
+
+        private void DampenDeliveredVelocity(SheepObject animal)
+        {
+            Rigidbody body = animal.GetComponent<Rigidbody>();
+            if (body == null)
+                return;
+
+            body.linearVelocity *= deliveryVelocityDamping;
+            body.angularVelocity *= deliveryVelocityDamping;
         }
 
         private void OnTriggerExit(Collider other)

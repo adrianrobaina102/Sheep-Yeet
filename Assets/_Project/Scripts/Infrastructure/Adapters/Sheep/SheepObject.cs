@@ -53,6 +53,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             Model = Model.MarkDelivered();
             DeliveredOwnerIndex = ownerIndex;
             AllowStealing = allowStealing;
+            ability?.OnDelivered();
             if (throwTrail != null)
                 throwTrail.emitting = false;
         }
@@ -62,6 +63,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             Model = Model.UnmarkDelivered();
             DeliveredOwnerIndex = -1;
             AllowStealing = true;
+            ability?.OnUndelivered();
         }
 
         public void NotifyGrabbed()
@@ -76,7 +78,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             OnEscapeRequested?.Invoke();
         }
 
-        public void NotifyReleased(bool isMeleeHit = false)
+        public void NotifyReleased(bool isMeleeHit = false, bool activateAbility = true)
         {
             IsHeld = false;
 
@@ -89,7 +91,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 sheepAudio?.PlayHitBleat();
             else
                 sheepAudio?.PlayBleat();
-            ability?.OnReleased();
+
+            if (activateAbility)
+                ability?.OnReleased();
         }
 
         private void OnCollisionEnter(Collision collision)
