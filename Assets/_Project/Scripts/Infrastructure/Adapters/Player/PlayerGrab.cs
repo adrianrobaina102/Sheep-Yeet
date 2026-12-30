@@ -9,6 +9,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
     {
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private Transform holdPoint;
+        [SerializeField] private ThrowTrajectoryPreview trajectoryPreview;
+        [SerializeField] private LayerMask previewIgnoreLayers;
 
         private Collider playerCollider;
         private SO_PlayerGrab config;
@@ -34,6 +36,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private void Awake()
         {
             playerCollider = GetComponent<Collider>();
+            if (trajectoryPreview == null)
+                trajectoryPreview = GetComponent<ThrowTrajectoryPreview>() ?? gameObject.AddComponent<ThrowTrajectoryPreview>();
         }
 
         public void Initialize(SO_PlayerGrab config, PlayerInputReader input, PlayerMelee playerMelee = null, int playerIndex = 0)
@@ -55,7 +59,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             CancelCharge();
             if (heldBody != null)
-                Drop();
+                Drop(false);
         }
 
         private void Update()
@@ -70,7 +74,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
                 if (heldSheep != null)
                 {
-                    heldSheep.OnEscapeRequested -= Drop;
+                    heldSheep.OnEscapeRequested -= HandleEscapeRequested;
                     heldSheep = null;
                     heldCollider = null;
                 }
@@ -89,7 +93,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (input.ConsumeInteractPressed())
             {
                 CancelCharge();
-                Drop();
+                Drop(false);
                 return;
             }
 
@@ -102,7 +106,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             {
                 isCharging = true;
                 chargeTimer += Time.deltaTime * config.ChargeSpeed;
-                OnChargeChanged?.Invoke(Mathf.PingPong(chargeTimer, 1f));
+                float charge01 = Mathf.Clamp01(chargeTimer);
+                OnChargeChanged?.Invoke(charge01);
+                UpdateTrajectoryPreview(charge01);
                 return;
             }
 
@@ -111,7 +117,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
             if (input.ConsumeDropThrowReleased())
             {
-                float charge01 = Mathf.PingPong(chargeTimer, 1f);
+                float charge01 = Mathf.Clamp01(chargeTimer);
                 CancelCharge();
                 Throw(charge01);
                 return;
@@ -134,7 +140,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             CancelCharge();
 
             if (heldBody != null)
-                Drop();
+                Drop(false);
         }
 
         private void TryGrab()
@@ -183,7 +189,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
             if (heldSheep != null)
             {
-                heldSheep.OnEscapeRequested += Drop;
+                heldSheep.OnEscapeRequested += HandleEscapeRequested;
                 heldSheep.NotifyGrabbed();
             }
         }
@@ -224,7 +230,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private void Throw(float charge01)
         {
             Rigidbody bodyToThrow = heldBody;
-            Drop();
+            Drop(true);
 
             if (cameraTransform == null)
                 return;
@@ -234,8 +240,28 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             bodyToThrow.AddForce(impulse, ForceMode.Impulse);
         }
 
+        private void UpdateTrajectoryPreview(float charge01)
+        {
+            if (trajectoryPreview == null || heldBody == null || cameraTransform == null)
+                return;
+
+            float force = Mathf.Lerp(config.MinThrowForce, config.MaxThrowForce, charge01);
+            BalloonSheep balloon = heldSheep != null ? heldSheep.GetComponent<BalloonSheep>() : null;
+            int ignoreMask = previewIgnoreLayers.value | (1 << gameObject.layer) | (1 << heldBody.gameObject.layer);
+
+            trajectoryPreview.Show(
+                heldBody.position,
+                cameraTransform.forward,
+                force,
+                config.UpwardThrowForce,
+                heldBody.mass,
+                balloon,
+                ignoreMask);
+        }
+
         private void CancelCharge()
         {
+            trajectoryPreview?.Hide();
             if (!isCharging)
                 return;
 
@@ -244,7 +270,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             OnChargeEnded?.Invoke();
         }
 
-        private void Drop()
+        private void HandleEscapeRequested() => Drop(false);
+
+        private void Drop(bool activateAbility = true)
         {
             if (playerCollider != null && heldCollider != null)
                 Physics.IgnoreCollision(playerCollider, heldCollider, false);
@@ -263,9 +291,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             heldSheep = null;
 
             if (releasedSheep != null)
-                releasedSheep.OnEscapeRequested -= Drop;
+                releasedSheep.OnEscapeRequested -= HandleEscapeRequested;
 
-            releasedSheep?.NotifyReleased();
+            releasedSheep?.NotifyReleased(false, activateAbility);
         }
 
         private void OnDrawGizmosSelected()

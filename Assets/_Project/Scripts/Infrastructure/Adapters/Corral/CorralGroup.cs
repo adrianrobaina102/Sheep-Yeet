@@ -13,6 +13,9 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         [SerializeField] private CorralSetup corralP1;
         [SerializeField] private CorralSetup corralP2;
 
+        private DeliverSheepOperation activeOpP1;
+        private DeliverSheepOperation activeOpP2;
+
         public void ConfigureSandbox()
         {
             if (corralP1 != null)
@@ -30,8 +33,16 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             DeliverSheepOperation deliverOpP1,
             DeliverSheepOperation deliverOpP2)
         {
+            activeOpP1 = deliverOpP1;
+            activeOpP2 = deliverOpP2;
             ConfigureCorral(corralP1, true, isVersus, deliverOpP1, 0, allowCorralStealing, Player1Label, Player1Color);
             ConfigureCorral(corralP2, isVersus, isVersus, deliverOpP2, 1, allowCorralStealing, Player2Label, Player2Color);
+        }
+
+        public void SetScoreMultiplier(int multiplier)
+        {
+            activeOpP1?.SetScoreMultiplier(multiplier);
+            activeOpP2?.SetScoreMultiplier(multiplier);
         }
 
         public void PlayDeliveredP1() => corralP1?.PlayDelivered();

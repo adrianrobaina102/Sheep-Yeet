@@ -16,12 +16,12 @@ MonoBehaviour:
   mass: 1.5
   basePoints: 100
   walkSpeed: 2
-  fleeSpeed: 3.8
-  fleeRadius: 3.5
+  fleeSpeed: 3
+  fleeRadius: 2.2
   turnSpeed: 8
   wanderInterval: 5
   stunDuration: 1.5
-  maxHoldDuration: 4.5
+  maxHoldDuration: 8.5
   flipRecoverDelay: 10
   playerLayer:
     serializedVersion: 2

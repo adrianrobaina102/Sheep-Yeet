@@ -10,6 +10,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private SO_PlayerMovement config;
         private PlayerInputReader input;
         private float knockbackTimer;
+        private float speedMultiplier = 1f;
+        private bool controlsInverted;
+
+        public Rigidbody Body => rb;
 
         private void Awake()
         {
@@ -29,6 +33,16 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             knockbackTimer = Mathf.Max(knockbackTimer, duration);
         }
 
+        public void SetSpeedMultiplier(float multiplier)
+        {
+            speedMultiplier = Mathf.Max(0.2f, multiplier);
+        }
+
+        public void SetControlsInverted(bool inverted)
+        {
+            controlsInverted = inverted;
+        }
+
         private void FixedUpdate()
         {
             if (config == null || input == null)
@@ -46,6 +60,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private Vector3 GetMoveDirection(Vector2 rawInput)
         {
+            if (controlsInverted)
+                rawInput = -rawInput;
+
             Vector3 direction = transform.right * rawInput.x + transform.forward * rawInput.y;
             direction.y = 0f;
 
@@ -57,7 +74,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private void ApplyHorizontalMovement(Vector3 moveDirection)
         {
-            Vector3 targetVelocity = moveDirection * config.MoveSpeed;
+            Vector3 targetVelocity = moveDirection * (config.MoveSpeed * speedMultiplier);
             float rate = moveDirection.sqrMagnitude > 0.001f ? config.Acceleration : config.Deceleration;
 
             Vector3 currentHorizontal = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);

@@ -6,6 +6,7 @@ using SheepYeet.Infrastructure.Adapters.Round;
 using SheepYeet.Infrastructure.Adapters.Settings;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SheepYeet.Infrastructure.Composition
 {
@@ -31,6 +32,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private ScoreUI scoreUI_P2;
 
         private readonly ResolveVersusWinnerOperation versusWinnerOperation = new ResolveVersusWinnerOperation();
+        private RecordRoundResultOperation recordOperation;
         private DeliverSheepOperation deliverOperation;
         private DeliverSheepOperation deliverOperationP2;
         private RoundTimerOperation roundTimerOperation;
@@ -42,6 +44,7 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void Awake()
         {
+            recordOperation = new RecordRoundResultOperation(new JsonRoundRecordRepository());
             MatchMode defaultMode = roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer;
             matchMode = PlayerPrefs.HasKey("SelectedMatchMode") ? (MatchMode)PlayerPrefs.GetInt("SelectedMatchMode") : defaultMode;
             GameMode gameMode = roundConfig != null ? roundConfig.EffectiveMode : GameMode.Normal;
@@ -180,14 +183,28 @@ namespace SheepYeet.Infrastructure.Composition
             if (deliverOperation == null)
                 return;
 
+            string boardKey = $"{SceneManager.GetActiveScene().name}_{matchMode}";
+
             if (matchMode == MatchMode.VersusSplitScreen && deliverOperationP2 != null)
             {
                 VersusResult winner = versusWinnerOperation.Resolve(deliverOperation.CurrentScore, deliverOperationP2.CurrentScore);
-                roundEndUI?.ShowVersus(deliverOperation.CurrentScore, deliverOperationP2.CurrentScore, winner);
+                RoundRecordSummary versusSummary = recordOperation.RecordVersus(
+                    boardKey,
+                    deliverOperation.CurrentScore.TotalScore,
+                    deliverOperationP2.CurrentScore.TotalScore,
+                    winner);
+                roundEndUI?.ShowVersus(
+                    deliverOperation.CurrentScore,
+                    deliverOperationP2.CurrentScore,
+                    winner,
+                    deliverOperation.Breakdown,
+                    deliverOperationP2.Breakdown,
+                    versusSummary);
                 return;
             }
 
-            roundEndUI?.Show(deliverOperation.CurrentScore);
+            RoundRecordSummary soloSummary = recordOperation.RecordSoloOrCoop(boardKey, deliverOperation.CurrentScore.TotalScore);
+            roundEndUI?.Show(deliverOperation.CurrentScore, deliverOperation.Breakdown, soloSummary);
         }
     }
 }

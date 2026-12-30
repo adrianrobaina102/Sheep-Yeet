@@ -27,18 +27,18 @@
    - Terminar de balancear ráfagas (`MaxBurstCharges`) y cooldown (`9s`).
 4. **Ovejas `Bouncy` y `Balloon`:**
    - Ajuste fino de rebotes/fuerzas y del hinchado en `Root_joint`.
-5. **Fin de Ronda (`RoundEndUI`):**
-   - Ahora solo muestra el botón **Reiniciar**. En el futuro añadir desglose de puntos por tipo, medallas/récord y menú principal.
+5. **Fin de Ronda (`RoundEndUI`) *(Implementado)*:**
+   - Muestra Rango `S–F`, desglose por tipo de oveja/cabra, récord persistente + Top 5 (`records.json`), serie `P1 - P2` en Versus y botón **Menú Principal** (`MainMenu`).
 6. **Evento OVNI:**
    - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.
 7. **Armas Melee (`PlayerMelee` / `SO_MeleeWeapon`):**
    - Ajustar rotaciones de agarre por arma (`BaseballBat`, `FryingPan`, `ToyHammer`) y balance fino de durabilidad/fuerzas.
 8. **Refactor de `GameBootstrapper` (Clean Code — futuro):**
    - Evitar que `GameBootstrapper` siga creciendo como `GameManager` cuando se añadan nuevos sistemas (como Eventos Aleatorios o el OVNI): que cada nuevo subsistema reciba sus dependencias una vez y gestione sus propias suscripciones.
-9. **Sistema de Eventos Aleatorios (Modular — 4 Buenos vs 4 Cabrones/Caos):**
-   - Arquitectura base en `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation`, `IGameEventEffect`, `SO_RandomEventsConfig` con duraciones configurables según tamaño final del mapa y atajos en modo `Developer`).
-   - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Ovejas Seguidoras (Flautista)*.
-   - **4 Cabrones/Caos:** *Ovejas Pinball*, *Mundo al Revés*, *Gravedad Lunar + Huracán* y *Terremoto / Controles Invertidos*.
+9. **Sistema de Eventos Aleatorios (Implementado en `Game.unity` y `RanchArena.unity` — 4 Buenos vs 3 Caos):**
+   - Arquitectura según `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation` + `RandomEventOperationTest`, `IGameEventEffect`, `RandomEventManager`, `SO_RandomEventsConfig`, `EventBannerUI` con subtítulo irónico y `DevEventControls`).
+   - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Flautista (Ovejas Seguidoras)*.
+   - **3 Caos:** *Ovejas Pinball*, *Gravedad Lunar* y *Controles Invertidos*.
 10. **Multijugador Local en Pantalla Dividida (2 Jugadores) *(Implementado en `v0.0.7`)*:**
     - Base completada (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`, `SplitScreenCoordinator`, `CorralGroup` y `ResolveVersusWinnerOperation`).
     - Pendiente futuro: decidir regla de salida de ovejas del corral en `Versus` (si permitir robar ovejas ya entregadas del corral rival).

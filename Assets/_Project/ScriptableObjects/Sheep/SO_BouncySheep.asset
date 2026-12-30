@@ -16,12 +16,12 @@ MonoBehaviour:
   mass: 1.5
   basePoints: 150
   walkSpeed: 2
-  fleeSpeed: 3.8
-  fleeRadius: 3.5
+  fleeSpeed: 3
+  fleeRadius: 2.2
   turnSpeed: 8
   wanderInterval: 5
   stunDuration: 1.5
-  maxHoldDuration: 4.5
+  maxHoldDuration: 8.5
   flipRecoverDelay: 10
   playerLayer:
     serializedVersion: 2
@@ -38,9 +38,9 @@ MonoBehaviour:
   maxBleatInterval: 120
   pitchVariation: 0.1
   bouncyMaterial: {fileID: 13400000, guid: 05c8e295c3e244a88655ac80ed2423e0, type: 2}
-  minBounces: 2
-  maxBounces: 5
-  randomBounceForce: 5
+  minBounces: 1
+  maxBounces: 3
+  randomBounceForce: 1.5
   bounceVfxPrefab: {fileID: 3432958286849152088, guid: 87ee7299dd44ed747af24dbb91bcd33b, type: 3}
   bounceSfx: {fileID: 8300000, guid: 4d0486ecf93e5a6429e634a37eae23c8, type: 3}
   minVfxImpactSpeed: 2

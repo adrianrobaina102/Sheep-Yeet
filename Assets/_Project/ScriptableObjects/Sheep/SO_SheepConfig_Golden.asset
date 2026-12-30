@@ -17,11 +17,11 @@ MonoBehaviour:
   basePoints: 400
   walkSpeed: 2.6
   fleeSpeed: 5.4
-  fleeRadius: 5
+  fleeRadius: 3.2
   turnSpeed: 10
   wanderInterval: 3.5
   stunDuration: 1.2
-  maxHoldDuration: 4
+  maxHoldDuration: 6.5
   flipRecoverDelay: 10
   playerLayer:
     serializedVersion: 2

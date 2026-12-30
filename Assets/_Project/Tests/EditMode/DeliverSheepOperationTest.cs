@@ -128,6 +128,48 @@ namespace SheepYeet.Tests.EditMode
         }
 
         [Test]
+        public void SetScoreMultiplier_AppliesToDeliveriesAndPreservesExactUndoAfterReset()
+        {
+            var operation = new DeliverSheepOperation();
+            var sheep = new Sheep(10, SheepType.Normal, 100);
+
+            operation.SetScoreMultiplier(2);
+            operation.Execute(sheep);
+            Assert.AreEqual(200, operation.CurrentScore.TotalScore);
+
+            operation.SetScoreMultiplier(1);
+            operation.Undo(sheep.MarkDelivered());
+            Assert.AreEqual(0, operation.CurrentScore.TotalScore);
+            Assert.AreEqual(0, operation.CurrentScore.DeliveredCount);
+        }
+
+        [Test]
+        public void Breakdown_TracksSheepCategoriesAndRevertsOnUndo()
+        {
+            var operation = new DeliverSheepOperation();
+            var normal = new Sheep(1, SheepType.Normal, 100);
+            var bouncy = new Sheep(2, SheepType.Bouncy, 150);
+            var golden = new Sheep(3, SheepType.Golden, 400);
+            var goat = new Sheep(4, SheepType.ChargePlayerGoat, 250);
+
+            operation.Execute(normal);
+            operation.Execute(bouncy);
+            operation.Execute(golden);
+            operation.Execute(goat, isPenalty: true);
+
+            Assert.AreEqual(1, operation.Breakdown.NormalCount);
+            Assert.AreEqual(1, operation.Breakdown.SpecialCount);
+            Assert.AreEqual(1, operation.Breakdown.GoldenCount);
+            Assert.AreEqual(1, operation.Breakdown.GoatPenaltyCount);
+
+            operation.Undo(golden.MarkDelivered());
+            operation.Undo(goat.MarkDelivered(), isPenalty: true);
+
+            Assert.AreEqual(0, operation.Breakdown.GoldenCount);
+            Assert.AreEqual(0, operation.Breakdown.GoatPenaltyCount);
+        }
+
+        [Test]
         public void Undo_WhenSheepBelongsToAnotherCorral_ReturnsFalseAndPreservesScore()
         {
             var corralP1 = new DeliverSheepOperation();

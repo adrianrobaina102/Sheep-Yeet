@@ -12,8 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b21b0b1da70a2704c830357069eefd4e, type: 3}
   m_Name: SO_PlayerGrab
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_PlayerGrab
-  grabDistance: 3
+  grabDistance: 3.6
+  grabRadius: 0.4
   holdSmoothSpeed: 15
   grabbableLayer:
     serializedVersion: 2
     m_Bits: 704
+  minThrowForce: 10
+  maxThrowForce: 22
+  chargeSpeed: 1.4
+  upwardThrowForce: 3.2

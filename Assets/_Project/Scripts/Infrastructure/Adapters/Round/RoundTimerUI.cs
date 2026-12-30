@@ -1,3 +1,4 @@
+using System;
 using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Round;
 using TMPro;
@@ -12,12 +13,28 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
         private RoundTimerOperation timerOperation;
 
+        public event Action OnRoundEnded;
+
         public void Initialize(RoundTimerOperation operation)
         {
-            timerOperation = operation;
             if (timerOperation != null)
-                UpdateTimer(timerOperation.State);
+                timerOperation.OnRoundEnded -= HandleRoundEnded;
+
+            timerOperation = operation;
+            if (timerOperation == null)
+                return;
+
+            timerOperation.OnRoundEnded += HandleRoundEnded;
+            UpdateTimer(timerOperation.State);
         }
+
+        private void OnDestroy()
+        {
+            if (timerOperation != null)
+                timerOperation.OnRoundEnded -= HandleRoundEnded;
+        }
+
+        private void HandleRoundEnded() => OnRoundEnded?.Invoke();
 
         private void Update()
         {
