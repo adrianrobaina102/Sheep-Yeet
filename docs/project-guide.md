@@ -1,7 +1,7 @@
 # Guía Maestra del Proyecto — Sheep Yeet
 
 > [!NOTE]
-> **Última actualización:** `29/12/2026` *(v0.0.11 — Arena `Carlos.unity`, Spawner modular, `MainMenu` y Oveja Dorada x4)*.
+> **Última actualización:** `30/12/2026` *(Arena `RanchArena.unity`, Eventos Aleatorios en ambas escenas, Fin de Ronda con rangos/récords `records.json` y arco de trayectoria al lanzar)*.
 > Es posible que con futuros cambios algún detalle quede desactualizado; intentaremos mantener esta guía siempre al día.
 >
 > *Refrán del día:* **«En diciembre, leña y duerme.»**
@@ -175,9 +175,10 @@ En cualquier escena de juego (`Game.unity` o mapas nuevos), respeta estos estado
 
 | Script | Campos `[SerializeField]` | Qué asignar |
 | :--- | :--- | :--- |
-| `RoundEndUI` | `panelRoot`, `summaryText`, `restartButton`, `summaryFormat` | `RoundEndPanel`, `SummaryText`, `RestartButton`. En Versus muestra marcador `J1 vs J2` y ganador. |
+| `RoundEndUI` | `panelRoot`, `summaryText`, `restartButton`, `mainMenuButton`, `mainMenuSceneName`, `summaryFormat` | `RoundEndPanel`, `SummaryText`, `RestartButton`, `MainMenuButton` (`MainMenu`). Muestra Rango `S–F`, desglose, récord/Top 5 (`records.json`) y serie `P1 - P2` en Versus. |
 | `RoundTimerUI` | `timerText`, `devOverlay` | `TimerText` (`TMP_Text`), `DevOverlay` (`GameObject`). |
 | `ThrowChargeUI` | `barRoot`, `chargeSlider` | `ThrowChargeBar` de J1 o J2 y su componente `Slider`. |
+| `ThrowTrajectoryPreview` | *(auto-añadido en `PlayerGrab` o en `P_Player`)* | Dibuja el arco de trayectoria y anillo pulsante de caída (verde, cian para globo y dorado al apuntar al corral). |
 | `WeaponDurabilityUI` | `statusText` | `WeaponDurabilityText` de J1 o J2 (`TMP_Text`). |
 
 ---
@@ -302,7 +303,7 @@ Todo se controla desde el asset **`SO_RoundConfig`** (`Create → Sheep Yeet →
 2. **Núcleo jugable:** copia `Player`, `Player2`, `Canvas` y `EventSystem` desde `Game.unity` (o parte duplicando `Game.unity` con `Ctrl + D`) respetando la tabla de activos/inactivos de la [Sección 1](#1-estado-activo--inactivo-en-escena).
 3. **Corrales:** arrastra `Assets/_Project/Prefabs/Environment/Corrals.prefab`, coloca `P_Corral` y `P2_Corral` donde toque y asegúrate de que `GameBootstrapper → Corral Group` apunta a `Corrals`.
 4. **Animales, spawns y armas:** usa `P_MapSpawner.prefab` (`Assets/_Project/Prefabs/Spawn/`) o arrastra prefabs desde `Assets/_Project/Prefabs/Sheep/` y `Assets/_Project/Prefabs/Weapons/`.
-5. **Escenas del proyecto:** `MainMenu.unity` (menú jugable con `MenuSheepTrigger` y `SettingsStation`), `Game.unity` (arena base) y `Carlos.unity` (arena circular con parkour secreto y límites `BoundaryWall`).
+5. **Escenas del proyecto:** `MainMenu.unity` (menú jugable con `MenuSheepTrigger` y `SettingsStation`), `Game.unity` (arena base) y `RanchArena.unity` (arena circular con parkour secreto y límites `BoundaryWall`).
 6. **Modo de partida:** revisa `SO_RoundConfig` (`Mode`, `MatchMode`, `RoundDurationSeconds`).
 7. **Prueba rápida:** dale a **Play**, comprueba que no hay referencias `None` en Console y prueba 1 oveja + 1 cabra + 1 golpe melee + pausa (`Esc`).
 
@@ -457,7 +458,7 @@ Todos los balances del juego viven en `Assets/_Project/ScriptableObjects/` para 
 
 ### Eventos Aleatorios (`RandomEventManager`, `SO_RandomEventsConfig` y `DevEventControls`)
 - **Configuración (`ScriptableObjects/SO_RandomEventsConfig.asset`):** controla si se auto-disparan en `Normal`, `Developer` o `Sandbox` y el intervalo entre eventos (`minIntervalSeconds`, `maxIntervalSeconds`).
-- **Componentes en escena (`Game.unity`):** `RandomEvents` (`RandomEventManager` + `DevEventControls` + hijos `GameEventBehaviour` en `Adapters/Events/Effects/`) y `Canvas/EventBannerText` (`EventBannerUI` con subtítulo irónico).
+- **Componentes en escena (`Game.unity` y `RanchArena.unity`):** `RandomEvents` (`RandomEventManager` + `DevEventControls` + hijos `GameEventBehaviour` en `Adapters/Events/Effects/`) y `Canvas/EventBannerText` (`EventBannerUI` con subtítulo irónico).
 - **Eventos implementados:**
   - **Buenos:** `DoubleFeverEvent` (*Fiebre x2 + Turbo*), `WeaponRainEvent` (*Lluvia de Armas*), `GeneralNapEvent` (*Siesta General*) y `PiedPiperEvent` (*Flautista*).
   - **Caos:** `PinballSheepEvent` (*Ovejas Pinball*), `LunarGravityEvent` (*Gravedad Lunar*) y `InvertedControlsEvent` (*Controles Invertidos*).
