@@ -10,6 +10,7 @@ namespace SheepYeet.Architecture.Operations.Corral
         private readonly Dictionary<int, int> deliveredPointsById = new Dictionary<int, int>();
 
         public ScoreState CurrentScore { get; private set; }
+        public DeliveryBreakdown Breakdown { get; private set; }
         public int ScoreMultiplier { get; private set; } = 1;
         public bool IsLocked { get; private set; }
 
@@ -29,6 +30,7 @@ namespace SheepYeet.Architecture.Operations.Corral
 
             int effectivePoints = isPenalty ? sheep.BasePoints : sheep.BasePoints * ScoreMultiplier;
             deliveredPointsById[sheep.Id] = effectivePoints;
+            Breakdown = Breakdown.Add(sheep.Type, isPenalty);
 
             CurrentScore = isPenalty
                 ? CurrentScore.SubtractPenalty(effectivePoints)
@@ -47,6 +49,7 @@ namespace SheepYeet.Architecture.Operations.Corral
                 ? stored
                 : sheep.BasePoints;
             deliveredPointsById.Remove(sheep.Id);
+            Breakdown = Breakdown.Remove(sheep.Type, isPenalty);
 
             CurrentScore = isPenalty
                 ? CurrentScore.RestorePenalty(pointsToRevert)
