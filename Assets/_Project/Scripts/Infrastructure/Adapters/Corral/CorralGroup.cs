@@ -16,6 +16,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         private DeliverSheepOperation activeOpP1;
         private DeliverSheepOperation activeOpP2;
 
+        public Transform BotCorralTarget => corralP2 != null ? corralP2.DeliveryTarget : null;
+
         public void ConfigureSandbox()
         {
             if (corralP1 != null)
@@ -31,12 +33,15 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             bool isVersus,
             bool allowCorralStealing,
             DeliverSheepOperation deliverOpP1,
-            DeliverSheepOperation deliverOpP2)
+            DeliverSheepOperation deliverOpP2,
+            string labelP1 = Player1Label,
+            string labelP2 = Player2Label)
         {
             activeOpP1 = deliverOpP1;
             activeOpP2 = deliverOpP2;
-            ConfigureCorral(corralP1, true, isVersus, deliverOpP1, 0, allowCorralStealing, Player1Label, Player1Color);
-            ConfigureCorral(corralP2, isVersus, isVersus, deliverOpP2, 1, allowCorralStealing, Player2Label, Player2Color);
+            bool hasSecondCorral = isVersus && deliverOpP2 != null;
+            ConfigureCorral(corralP1, true, hasSecondCorral, deliverOpP1, 0, allowCorralStealing, labelP1, Player1Color);
+            ConfigureCorral(corralP2, hasSecondCorral, hasSecondCorral, deliverOpP2, 1, allowCorralStealing, labelP2, Player2Color);
         }
 
         public void SetScoreMultiplier(int multiplier)

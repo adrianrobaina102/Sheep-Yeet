@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SheepYeet.Architecture.Operations.Melee;
+using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Sheep;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -261,9 +262,16 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                     {
                         targetPlayer.ApplyKnockback(PlayerKnockbackDuration);
                         body.GetComponent<PlayerGrab>()?.ForceDrop();
+                        body.AddForce(impulse, ForceMode.VelocityChange);
                     }
-
-                    body.AddForce(impulse, ForceMode.VelocityChange);
+                    else
+                    {
+                        BotFarmerAI bot = body.GetComponent<BotFarmerAI>();
+                        if (bot != null)
+                            bot.TakeHit(true, impulse, transform);
+                        else
+                            body.AddForce(impulse, ForceMode.VelocityChange);
+                    }
                 }
 
                 if (equippedWeapon != null)

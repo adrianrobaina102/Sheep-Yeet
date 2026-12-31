@@ -33,6 +33,11 @@ namespace SheepYeet.Architecture.Model
             return new ScoreState(TotalScore + Math.Max(0, penaltyPoints), DeliveredCount);
         }
 
+        public ScoreState AddBonusPoints(int bonusPoints)
+        {
+            return new ScoreState(TotalScore + Math.Max(0, bonusPoints), DeliveredCount);
+        }
+
         public bool Equals(ScoreState other)
             => TotalScore == other.TotalScore && DeliveredCount == other.DeliveredCount;
 

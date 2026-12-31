@@ -1,4 +1,5 @@
 using System;
+using SheepYeet.Infrastructure.Common;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -7,19 +8,26 @@ using UnityEngine.UI;
 namespace SheepYeet.Infrastructure.Adapters.Settings
 {
     /// <summary>
-    /// Controls the Escape pause menu, time freezing, cursor lock, and navigation to Settings or Quit.
+    /// Controls the Escape pause menu, time freezing, cursor lock, and navigation to Settings, MainMenu, or Quit.
     /// </summary>
     public sealed class PauseMenuUI : MonoBehaviour
     {
+        private static readonly Color RestartButtonColor = new Color(0.20f, 0.58f, 0.36f, 1f);
+        private static readonly Color MainMenuButtonColor = new Color(0.25f, 0.36f, 0.58f, 1f);
+        private static readonly Color QuitButtonColor = new Color(0.86f, 0.28f, 0.28f, 1f);
+
         [Header("UI")]
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private string mainMenuSceneName = "MainMenu";
 
         [Header("Submenus")]
         [SerializeField] private SettingsMenuUI settingsMenu;
 
+        private Button restartButton;
+        private Button mainMenuButton;
         private bool isPaused;
         private bool canPause = true;
 
@@ -27,6 +35,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         private void Awake()
         {
+            EnsureNavigationButtons();
             BindButtons();
             if (settingsMenu != null)
                 settingsMenu.OnBackRequested += CloseSettingsToPause;
@@ -81,6 +90,58 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         public void Resume() => SetPaused(false);
 
+        private void EnsureNavigationButtons()
+        {
+            if (pausePanel == null)
+                return;
+
+            Button template = settingsButton != null ? settingsButton : quitButton;
+            if (template != null && restartButton == null)
+                restartButton = SceneNavigationUtility.CloneButton(template, "PauseRestartButton", "Reintentar", RestartButtonColor, RestartMatch);
+
+            if (template != null && mainMenuButton == null)
+                mainMenuButton = SceneNavigationUtility.CloneButton(template, "PauseMainMenuButton", "Menú Principal", MainMenuButtonColor, GoToMainMenu);
+
+            if (quitButton != null)
+            {
+                SceneNavigationUtility.SetButtonLabel(quitButton, "Salir del juego");
+                if (quitButton.targetGraphic != null)
+                    quitButton.targetGraphic.color = QuitButtonColor;
+            }
+
+            LayoutPausePanel();
+        }
+
+        private void LayoutPausePanel()
+        {
+            RectTransform panelRect = pausePanel.GetComponent<RectTransform>();
+            if (panelRect != null)
+                panelRect.sizeDelta = new Vector2(360f, 430f);
+
+            Transform title = pausePanel.transform.Find("PauseTitle");
+            if (title is RectTransform titleRect)
+                titleRect.anchoredPosition = new Vector2(0f, 165f);
+
+            PositionButton(resumeButton, 100f);
+            PositionButton(restartButton, 42f);
+            PositionButton(settingsButton, -16f);
+            PositionButton(mainMenuButton, -74f);
+            PositionButton(quitButton, -132f);
+        }
+
+        private static void PositionButton(Button button, float yPos)
+        {
+            if (button == null)
+                return;
+
+            RectTransform rect = button.GetComponent<RectTransform>();
+            if (rect == null)
+                return;
+
+            rect.anchoredPosition = new Vector2(0f, yPos);
+            rect.sizeDelta = new Vector2(250f, 44f);
+        }
+
         private void BindButtons()
         {
             if (resumeButton != null)
@@ -90,7 +151,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                 settingsButton.onClick.AddListener(OpenSettings);
 
             if (quitButton != null)
-                quitButton.onClick.AddListener(QuitGame);
+                quitButton.onClick.AddListener(SceneNavigationUtility.QuitApplication);
         }
 
         private void UnbindButtons()
@@ -98,12 +159,22 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (resumeButton != null)
                 resumeButton.onClick.RemoveListener(Resume);
 
+            if (restartButton != null)
+                restartButton.onClick.RemoveListener(RestartMatch);
+
             if (settingsButton != null)
                 settingsButton.onClick.RemoveListener(OpenSettings);
 
+            if (mainMenuButton != null)
+                mainMenuButton.onClick.RemoveListener(GoToMainMenu);
+
             if (quitButton != null)
-                quitButton.onClick.RemoveListener(QuitGame);
+                quitButton.onClick.RemoveListener(SceneNavigationUtility.QuitApplication);
         }
+
+        private static void RestartMatch() => SceneNavigationUtility.ReloadActiveScene();
+
+        private void GoToMainMenu() => SceneNavigationUtility.LoadScene(mainMenuSceneName);
 
         private void OpenSettings()
         {
@@ -194,16 +265,6 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             EventSystem.current.SetSelectedGameObject(null);
             if (target != null)
                 EventSystem.current.SetSelectedGameObject(target);
-        }
-
-        private static void QuitGame()
-        {
-            Time.timeScale = 1f;
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
         }
     }
 }

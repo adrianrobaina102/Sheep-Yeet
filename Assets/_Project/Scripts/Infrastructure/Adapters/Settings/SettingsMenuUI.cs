@@ -25,6 +25,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         [SerializeField] private Slider sensitivitySlider;
         [SerializeField] private Text sensitivityValueText;
         [SerializeField] private Toggle invertYToggle;
+        [SerializeField] private Toggle minimalHudToggle;
         [SerializeField] private Button resetButton;
 
         [Header("Key Bindings UI")]
@@ -54,6 +55,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         private bool isOpen;
 
         public bool IsOpen => isOpen;
+        public UserSettings CurrentSettings => currentSettings;
         public bool IsRebinding => rebindTarget != RebindTarget.None;
         public bool WasRebindingThisFrame => IsRebinding || Time.frameCount == rebindEndFrame;
         public GameObject DefaultSelectable => pcTabButton != null ? pcTabButton.gameObject : null;
@@ -70,6 +72,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
             if (!isInitialized)
             {
+                EnsureMinimalHudToggle();
                 BindUIEvents();
                 isInitialized = true;
             }
@@ -98,6 +101,9 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
             if (invertYToggle != null)
                 invertYToggle.onValueChanged.AddListener(OnInvertYChanged);
+
+            if (minimalHudToggle != null)
+                minimalHudToggle.onValueChanged.AddListener(OnMinimalHudChanged);
 
             if (resetButton != null)
                 resetButton.onClick.AddListener(OnResetClicked);
@@ -131,6 +137,9 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (invertYToggle != null)
                 invertYToggle.onValueChanged.RemoveListener(OnInvertYChanged);
 
+            if (minimalHudToggle != null)
+                minimalHudToggle.onValueChanged.RemoveListener(OnMinimalHudChanged);
+
             if (resetButton != null)
                 resetButton.onClick.RemoveListener(OnResetClicked);
 
@@ -158,12 +167,20 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         private void OnSensitivityChanged(float value)
         {
             UpdateSensitivityLabel(value);
-            UpdateAndSave(new UserSettings(value, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey));
+            UpdateAndSave(new UserSettings(
+                value, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud));
         }
 
         private void OnInvertYChanged(bool invert)
         {
-            UpdateAndSave(new UserSettings(currentSettings.Sensitivity, invert, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey));
+            UpdateAndSave(new UserSettings(
+                currentSettings.Sensitivity, invert, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud));
+        }
+
+        private void OnMinimalHudChanged(bool minimalHud)
+        {
+            UpdateAndSave(new UserSettings(
+                currentSettings.Sensitivity, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, minimalHud));
         }
 
         private void OnResetClicked()
@@ -261,7 +278,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
             rebindTarget = RebindTarget.None;
             rebindEndFrame = Time.frameCount;
-            UpdateAndSave(new UserSettings(currentSettings.Sensitivity, currentSettings.InvertY, grab, dropThrow, attack));
+            UpdateAndSave(new UserSettings(currentSettings.Sensitivity, currentSettings.InvertY, grab, dropThrow, attack, currentSettings.MinimalHud));
             RefreshKeyLabels(currentSettings);
         }
 
@@ -284,7 +301,33 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (invertYToggle != null)
                 invertYToggle.SetIsOnWithoutNotify(settings.InvertY);
 
+            if (minimalHudToggle != null)
+                minimalHudToggle.SetIsOnWithoutNotify(settings.MinimalHud);
+
             RefreshKeyLabels(settings);
+        }
+
+        private void EnsureMinimalHudToggle()
+        {
+            if (minimalHudToggle != null || invertYToggle == null)
+                return;
+
+            GameObject clone = Instantiate(invertYToggle.gameObject, invertYToggle.transform.parent);
+            clone.name = "MinimalHudToggle";
+            if (clone.transform is RectTransform rect && invertYToggle.transform is RectTransform sourceRect)
+                rect.anchoredPosition = sourceRect.anchoredPosition + new Vector2(0f, -28f);
+
+            Text legacyLabel = clone.GetComponentInChildren<Text>(true);
+            if (legacyLabel != null)
+                legacyLabel.text = "HUD Mínimo";
+
+            TMP_Text tmpLabel = clone.GetComponentInChildren<TMP_Text>(true);
+            if (tmpLabel != null)
+                tmpLabel.text = "HUD Mínimo";
+
+            minimalHudToggle = clone.GetComponent<Toggle>();
+            if (minimalHudToggle != null)
+                minimalHudToggle.onValueChanged = new Toggle.ToggleEvent();
         }
 
         private void UpdateSensitivityLabel(float value)

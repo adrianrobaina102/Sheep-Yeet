@@ -1,0 +1,288 @@
+using SheepYeet.Architecture.Model;
+using SheepYeet.Architecture.Operations.Corral;
+using SheepYeet.Architecture.Operations.Round;
+using SheepYeet.Infrastructure.Adapters.Bot;
+using SheepYeet.Infrastructure.Adapters.Corral;
+using SheepYeet.Infrastructure.Adapters.Settings;
+using SheepYeet.Infrastructure.Composition;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SheepYeet.Infrastructure.Adapters.Round
+{
+    public sealed class GameManager : MonoBehaviour
+    {
+        [Header("Match Systems & UI")]
+        [SerializeField] private CorralGroup corralGroup;
+        [SerializeField] private ScoreUI scoreUI;
+        [SerializeField] private ScoreUI scoreUI_P2;
+        [SerializeField] private RoundTimerUI roundTimerUI;
+        [SerializeField] private RoundEndUI roundEndUI;
+        [SerializeField] private BotCoordinator botCoordinator;
+
+        private readonly ResolveVersusWinnerOperation versusWinnerOperation = new ResolveVersusWinnerOperation();
+        private RecordRoundResultOperation recordOperation;
+        private DeliverSheepOperation deliverOperation;
+        private DeliverSheepOperation deliverOperationP2;
+        private RoundTimerOperation roundTimerOperation;
+        private SettingsMenuUI sharedSettingsMenu;
+        private MatchMode matchMode;
+        private bool hasBots;
+        private int lastDeliveredCount;
+        private int lastDeliveredCountP2;
+        private TextMeshProUGUI modeBadgeText;
+
+        public void InitializeSandbox(
+            MatchMode currentMatchMode,
+            GameMode gameMode,
+            SettingsMenuUI settingsMenu)
+        {
+            matchMode = currentMatchMode;
+            sharedSettingsMenu = settingsMenu;
+            hasBots = false;
+
+            scoreUI?.SetVisible(false);
+            scoreUI_P2?.SetVisible(false);
+            roundTimerUI?.SetDevOverlayVisible(false);
+            roundTimerUI?.SetVisible(false);
+            roundEndUI?.Hide();
+
+            UpdateModeBadge(currentMatchMode, gameMode, false, false);
+        }
+
+        public void InitializeRound(
+            MatchMode currentMatchMode,
+            GameMode gameMode,
+            bool rivalBotsActive,
+            DeliverSheepOperation humanOp,
+            DeliverSheepOperation rivalOp,
+            RoundTimerOperation timerOp,
+            RecordRoundResultOperation recordOp,
+            SettingsMenuUI settingsMenu)
+        {
+            UnsubscribeAll();
+
+            matchMode = currentMatchMode;
+            hasBots = rivalBotsActive;
+            deliverOperation = humanOp;
+            deliverOperationP2 = rivalOp;
+            roundTimerOperation = timerOp;
+            recordOperation = recordOp;
+            sharedSettingsMenu = settingsMenu;
+
+            ConfigureScoreUIs(currentMatchMode == MatchMode.VersusSplitScreen, rivalBotsActive);
+            roundTimerUI?.SetVisible(true);
+            roundTimerUI?.Initialize(roundTimerOperation);
+            roundEndUI?.Hide();
+
+            SubscribeAll();
+            ApplyInitialHudPreferences(currentMatchMode, gameMode, rivalBotsActive);
+        }
+
+        private void OnDestroy() => UnsubscribeAll();
+
+        private void SubscribeAll()
+        {
+            if (deliverOperation != null)
+            {
+                deliverOperation.OnScoreChanged += HandleScoreChanged;
+                deliverOperation.OnPointsAwarded += HandlePointsAwarded;
+            }
+            if (deliverOperationP2 != null)
+            {
+                deliverOperationP2.OnScoreChanged += HandleScoreChangedP2;
+                deliverOperationP2.OnPointsAwarded += HandlePointsAwardedP2;
+            }
+            if (roundTimerOperation != null)
+            {
+                roundTimerOperation.OnTimeChanged += HandleTimeChanged;
+                roundTimerOperation.OnRoundEnded += HandleRoundEnded;
+            }
+            if (sharedSettingsMenu != null)
+                sharedSettingsMenu.OnSettingsChanged += HandleSharedSettingsChanged;
+        }
+
+        private void UnsubscribeAll()
+        {
+            if (deliverOperation != null)
+            {
+                deliverOperation.OnScoreChanged -= HandleScoreChanged;
+                deliverOperation.OnPointsAwarded -= HandlePointsAwarded;
+            }
+            if (deliverOperationP2 != null)
+            {
+                deliverOperationP2.OnScoreChanged -= HandleScoreChangedP2;
+                deliverOperationP2.OnPointsAwarded -= HandlePointsAwardedP2;
+            }
+            if (roundTimerOperation != null)
+            {
+                roundTimerOperation.OnTimeChanged -= HandleTimeChanged;
+                roundTimerOperation.OnRoundEnded -= HandleRoundEnded;
+            }
+            if (sharedSettingsMenu != null)
+                sharedSettingsMenu.OnSettingsChanged -= HandleSharedSettingsChanged;
+        }
+
+        private void ConfigureScoreUIs(bool isVersus, bool hasRivalBots)
+        {
+            scoreUI?.SetVisible(true);
+            if (isVersus)
+                scoreUI?.SetStyle("J1: {0} ({1} ovejas)", new Color(0.35f, 0.8f, 1f, 1f));
+            else if (hasRivalBots)
+                scoreUI?.SetStyle(matchMode == MatchMode.CoopSplitScreen ? "Equipo: {0} ({1} ovejas)" : "Tú: {0} ({1} ovejas)", new Color(0.35f, 0.8f, 1f, 1f));
+            else
+                scoreUI?.SetStyle("Puntos: {0} ({1} ovejas)", Color.white);
+            scoreUI?.UpdateScore(deliverOperation.CurrentScore);
+
+            bool showOpponentScore = (isVersus || hasRivalBots) && deliverOperationP2 != null;
+            scoreUI_P2?.SetVisible(showOpponentScore);
+            if (showOpponentScore)
+            {
+                string opponentFormat = isVersus
+                    ? "J2: {0} ({1} ovejas)"
+                    : (matchMode == MatchMode.CoopSplitScreen ? "Bots: {0} ({1} ovejas)" : "Bot Paco: {0} ({1} ovejas)");
+                scoreUI_P2?.SetStyle(opponentFormat, new Color(1f, 0.45f, 0.35f, 1f));
+                scoreUI_P2?.UpdateScore(deliverOperationP2.CurrentScore);
+            }
+        }
+
+        private void ApplyInitialHudPreferences(MatchMode currentMatchMode, GameMode gameMode, bool rivalBotsActive)
+        {
+            bool minimal = sharedSettingsMenu != null && sharedSettingsMenu.CurrentSettings.MinimalHud;
+            scoreUI?.SetMinimalHud(minimal);
+            scoreUI_P2?.SetMinimalHud(minimal);
+            UpdateModeBadge(currentMatchMode, gameMode, rivalBotsActive, minimal);
+        }
+
+        private void HandleSharedSettingsChanged(UserSettings settings)
+        {
+            scoreUI?.SetMinimalHud(settings.MinimalHud);
+            scoreUI_P2?.SetMinimalHud(settings.MinimalHud);
+            if (modeBadgeText != null)
+                modeBadgeText.gameObject.SetActive(!settings.MinimalHud);
+        }
+
+        private void HandlePointsAwarded(int points, bool isPenalty)
+            => scoreUI?.ShowPointsPopup(points, isPenalty);
+
+        private void HandlePointsAwardedP2(int points, bool isPenalty)
+            => scoreUI_P2?.ShowPointsPopup(points, isPenalty);
+
+        private void HandleScoreChanged(ScoreState state)
+        {
+            scoreUI?.UpdateScore(state);
+            if (state.DeliveredCount > lastDeliveredCount)
+                corralGroup?.PlayDeliveredP1();
+            lastDeliveredCount = state.DeliveredCount;
+        }
+
+        private void HandleScoreChangedP2(ScoreState state)
+        {
+            scoreUI_P2?.UpdateScore(state);
+            if (state.DeliveredCount > lastDeliveredCountP2)
+                corralGroup?.PlayDeliveredP2();
+            lastDeliveredCountP2 = state.DeliveredCount;
+        }
+
+        private void HandleTimeChanged(RoundState state) => roundTimerUI?.UpdateTimer(state);
+
+        private void HandleRoundEnded()
+        {
+            deliverOperation?.Lock();
+            deliverOperationP2?.Lock();
+            botCoordinator?.LockAll();
+
+            if (deliverOperation == null || recordOperation == null)
+                return;
+
+            string boardKey = $"{SceneManager.GetActiveScene().name}_{matchMode}";
+
+            if ((matchMode == MatchMode.VersusSplitScreen || hasBots) && deliverOperationP2 != null)
+            {
+                VersusResult winner = versusWinnerOperation.Resolve(deliverOperation.CurrentScore, deliverOperationP2.CurrentScore);
+                RoundRecordSummary versusSummary = recordOperation.RecordVersus(
+                    boardKey,
+                    deliverOperation.CurrentScore.TotalScore,
+                    deliverOperationP2.CurrentScore.TotalScore,
+                    winner);
+
+                bool isVersus = matchMode == MatchMode.VersusSplitScreen;
+                string p1Label = isVersus ? "Jugador 1" : (matchMode == MatchMode.CoopSplitScreen ? "Equipo" : "J1 (Tú)");
+                string p2Label = isVersus ? "Jugador 2" : (matchMode == MatchMode.CoopSplitScreen ? "Los Bots" : "Bot Paco");
+                string p1Short = isVersus ? "J1" : (matchMode == MatchMode.CoopSplitScreen ? "Equipo" : "Tú");
+                string p2Short = isVersus ? "J2" : (matchMode == MatchMode.CoopSplitScreen ? "Bots" : "Bot Paco");
+
+                roundEndUI?.ShowVersus(
+                    deliverOperation.CurrentScore,
+                    deliverOperationP2.CurrentScore,
+                    winner,
+                    deliverOperation.Breakdown,
+                    deliverOperationP2.Breakdown,
+                    versusSummary,
+                    p1Label,
+                    p2Label,
+                    p1Short,
+                    p2Short,
+                    matchMode == MatchMode.CoopSplitScreen ? 2 : 1,
+                    hasBots,
+                    matchMode == MatchMode.CoopSplitScreen && hasBots ? 2 : 1);
+                return;
+            }
+
+            RoundRecordSummary soloSummary = recordOperation.RecordSoloOrCoop(boardKey, deliverOperation.CurrentScore.TotalScore);
+            roundEndUI?.Show(deliverOperation.CurrentScore, deliverOperation.Breakdown, soloSummary);
+        }
+
+        private void UpdateModeBadge(MatchMode currentMatchMode, GameMode gameMode, bool rivalBotsActive, bool minimalHud)
+        {
+            EnsureModeBadge();
+            if (modeBadgeText == null)
+                return;
+
+            string matchLabel = gameMode == GameMode.Sandbox
+                ? "SANDBOX (Libre)"
+                : currentMatchMode == MatchMode.VersusSplitScreen
+                    ? "VERSUS 1v1"
+                    : currentMatchMode == MatchMode.CoopSplitScreen
+                        ? (rivalBotsActive ? "COOP 2v2 BOTS" : "COOP 2J")
+                        : (rivalBotsActive ? "1 JUGADOR vs BOT PACO" : "SOLO");
+
+            string rulesTag = gameMode == GameMode.Developer
+                ? " - Developer"
+                : gameMode == GameMode.Normal
+                    ? " - Normal"
+                    : string.Empty;
+
+            modeBadgeText.text = $"MODO: {matchLabel}{rulesTag}";
+            modeBadgeText.gameObject.SetActive(!minimalHud);
+        }
+
+        private void EnsureModeBadge()
+        {
+            if (modeBadgeText != null)
+                return;
+
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null)
+                return;
+
+            GameObject go = new GameObject("CurrentModeBadge", typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(canvas.transform, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-24f, -76f);
+            rect.sizeDelta = new Vector2(460f, 26f);
+
+            modeBadgeText = go.GetComponent<TextMeshProUGUI>();
+            modeBadgeText.alignment = TextAlignmentOptions.Right;
+            modeBadgeText.textWrappingMode = TextWrappingModes.NoWrap;
+            modeBadgeText.fontSize = 14f;
+            modeBadgeText.fontStyle = FontStyles.Bold;
+            modeBadgeText.color = new Color(1f, 0.92f, 0.65f, 0.92f);
+            modeBadgeText.raycastTarget = false;
+        }
+    }
+}

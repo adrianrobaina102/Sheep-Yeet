@@ -15,6 +15,7 @@ namespace SheepYeet.Architecture.Operations.Corral
         public bool IsLocked { get; private set; }
 
         public event Action<ScoreState> OnScoreChanged;
+        public event Action<int, bool> OnPointsAwarded;
 
         public void Lock() => IsLocked = true;
 
@@ -37,6 +38,7 @@ namespace SheepYeet.Architecture.Operations.Corral
                 : CurrentScore.AddSheep(effectivePoints);
 
             OnScoreChanged?.Invoke(CurrentScore);
+            OnPointsAwarded?.Invoke(isPenalty ? -effectivePoints : effectivePoints, isPenalty);
             return true;
         }
 
@@ -56,6 +58,17 @@ namespace SheepYeet.Architecture.Operations.Corral
                 : CurrentScore.RemoveSheep(pointsToRevert);
 
             OnScoreChanged?.Invoke(CurrentScore);
+            return true;
+        }
+
+        public bool GrantBonusPoints(int bonusPoints)
+        {
+            if (IsLocked || bonusPoints <= 0)
+                return false;
+
+            CurrentScore = CurrentScore.AddBonusPoints(bonusPoints);
+            OnScoreChanged?.Invoke(CurrentScore);
+            OnPointsAwarded?.Invoke(bonusPoints, false);
             return true;
         }
     }

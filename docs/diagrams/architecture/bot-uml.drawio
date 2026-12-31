@@ -1,0 +1,93 @@
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:58:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="bot-uml" name="Bot Farmer AI UML (Simplified)">
+    <mxGraphModel dx="1320" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Architecture Layer -->
+        <mxCell id="arch_box" value="Architecture - Pure C# (Mínimo: enum + autoajuste + bonus ring-out)" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1220" height="225" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bot_state_enum" value="&lt;b&gt;BotState&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;enum&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;SearchSheep&lt;br&gt;CarryToCorral&lt;br&gt;Enraged&lt;br&gt;Stunned" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="30" y="50" width="175" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bot_pacing" value="&lt;b&gt;BotPacingCalculator&lt;/b&gt; &lt;i&gt;(Rubber Banding + Paliza)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;static Domain&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Evaluate(botScore, humanScore) : BotPacing&lt;br&gt;&lt;i&gt;diff &amp;gt;= +250: 0.72x speed, 2.00s pause&lt;/i&gt;&lt;br&gt;&lt;i&gt;Igualado (-249..249): 0.85x speed, 1.15s pause&lt;/i&gt;&lt;br&gt;&lt;i&gt;Perdiendo (-250..-449): 1.08x speed, 0.45s pause&lt;/i&gt;&lt;br&gt;&lt;i&gt;Paliza (&amp;lt;= -450): 1.24x speed, 0.20s + ComebackRage&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="235" y="42" width="420" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="deliver_op" value="&lt;b&gt;DeliverSheepOperation&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Operation&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Execute(sheep, isPenalty) : bool&lt;br&gt;+ GrantBonusPoints(1000000) : bool&lt;br&gt;+ OnPointsAwarded : Action&amp;lt;int, bool&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="685" y="50" width="265" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bot_tests" value="&lt;b&gt;EditMode Tests (NUnit)&lt;/b&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;Tests&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ BotPacingCalculatorTest (4 tramos)&lt;br&gt;+ DeliverSheepOperationTest (Bonus +1M)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="arch_box">
+          <mxGeometry x="975" y="55" width="220" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- Infrastructure Layer -->
+        <mxCell id="infra_box" value="Infrastructure - Composition Root + GameManager + BotCoordinator + Cápsulas DRY" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="275" width="1220" height="550" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bootstrapper" value="&lt;b&gt;GameBootstrapper&lt;/b&gt; &lt;i&gt;(Composition Root Pure DI)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Lee MatchMode / GameMode (Sandbox o Ronda)&lt;br&gt;+ Crea DeliverSheepOperation x2, RoundTimerOperation, RecordOp&lt;br&gt;+ Inyecta a GameManager, BotCoordinator, CorralGroup, SplitScreen" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="50" width="380" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="game_manager" value="&lt;b&gt;GameManager&lt;/b&gt; &lt;i&gt;(Flujo de Ronda y HUD)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ Configura ScoreUI / ScoreUI_P2 (Tú vs Bot)&lt;br&gt;+ CurrentModeBadge + MinimalHud en vivo&lt;br&gt;+ Cierra ronda y muestra RoundEndUI (Tarjetas VS sin IA)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="210" width="380" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bot_coord" value="&lt;b&gt;BotCoordinator&lt;/b&gt; &lt;i&gt;(Ciclo y Spawn de Bots)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ SinglePlayer: 1 Bot (BOT PACO)&lt;br&gt;+ CoopSplitScreen: 2 Bots (PACO &amp;amp; PEPE)&lt;br&gt;+ VersusSplitScreen / Sandbox: 0 Bots&lt;br&gt;+ Reenvía RandomEventManager.OnEventActiveChanged" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="30" y="380" width="380" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bot_ai" value="&lt;b&gt;BotFarmerAI&lt;/b&gt; &lt;i&gt;(Único MonoBehaviour por Bot)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;- config : SO_BotConfig / state : BotState / allyBot&lt;br&gt;- Warmup inicial 3.5s / ComebackRage cooldown 16s&lt;br&gt;- Bocadillo TMP en y=2.15 (sobre sombrero)&lt;hr&gt;+ Initialize(...) / TakeHit(...) / JoinRage(...) / HandleRingOut()&lt;br&gt;+ NotifyEventState(DoubleFever / InvertedControls)&lt;br&gt;- FixedUpdate() -&amp;gt; Search / Carry / Enraged / Stunned" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#ffffff;strokeColor=#6c8ebf;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="460" y="50" width="465" height="235" as="geometry" />
+        </mxCell>
+
+        <mxCell id="capsule_vis" value="&lt;b&gt;CapsuleFarmerVisuals&lt;/b&gt; &lt;i&gt;(Shared DRY)&lt;/i&gt;&lt;br&gt;&lt;i&gt;&amp;lt;&amp;lt;static Common&amp;gt;&amp;gt;&lt;/i&gt;&lt;hr&gt;+ BuildCapsuleVisual(root, bodyColor, hatColor, headLayer, cam)&lt;br&gt;+ Compartido por PlayerAnimator (J1 Azul / J2 Verde) y Bot (Rojo)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="460" y="315" width="465" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arena_bounds" value="&lt;b&gt;ArenaBounds + SO_BotConfig&lt;/b&gt;&lt;hr&gt;+ Si el jugador saca al Bot del mapa -&amp;gt; HandleRingOut():&lt;br&gt;  respawnea al Bot y da +1.000.000 pts + banner" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="460" y="445" width="465" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ally_note" value="&lt;b&gt;Coordinación 2v2 (Sin clases extra)&lt;/b&gt;&lt;hr&gt;1. &lt;i&gt;allyBot.ReservedSheep&lt;/i&gt;: no repiten objetivo&lt;br&gt;2. &lt;i&gt;Relevo emergente&lt;/i&gt;: oveja suelta cercana (4.5m)&lt;br&gt;3. &lt;i&gt;Furia dúo&lt;/i&gt;: 50% llama al aliado por golpe; en paliza (-450) solo va uno a incordiar" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;spacingRight=8;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="infra_box">
+          <mxGeometry x="960" y="50" width="230" height="235" as="geometry" />
+        </mxCell>
+
+        <!-- Relations -->
+        <mxCell id="e1" edge="1" parent="1" source="bot_ai" target="bot_state_enum" style="endArrow=classic;html=1;strokeColor=#82b366;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="bot_ai" target="bot_pacing" style="endArrow=classic;html=1;strokeColor=#82b366;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="bot_ai" target="deliver_op" style="endArrow=classic;html=1;strokeColor=#82b366;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="arch_box" source="bot_tests" target="bot_pacing" style="endArrow=classic;dashed=1;html=1;strokeColor=#9673a6;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="infra_box" source="bootstrapper" target="game_manager" style="endArrow=classic;html=1;strokeColor=#d6b656;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="infra_box" source="bootstrapper" target="bot_coord" style="endArrow=classic;html=1;strokeColor=#d6b656;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="infra_box" source="bot_coord" target="bot_ai" style="endArrow=classic;html=1;strokeColor=#6c8ebf;" value="Instancia / DI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="infra_box" source="bot_ai" target="capsule_vis" style="endArrow=classic;html=1;strokeColor=#9673a6;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="infra_box" source="arena_bounds" target="bot_ai" style="endArrow=classic;html=1;strokeColor=#b85450;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
@@ -90,6 +91,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             SheepMovement movement = target.GetComponent<SheepMovement>();
             if (movement != null)
                 movement.Stun(stunDuration);
+            else if (target.TryGetComponent(out BotFarmerAI bot))
+                bot.TakeHit(false, Vector3.zero);
             else
                 target.GetComponent<PlayerMovement>()?.ApplyKnockback(PlayerKnockbackDuration);
 

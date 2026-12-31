@@ -1,4 +1,5 @@
 using SheepYeet.Architecture.Model;
+using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -142,7 +143,22 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             }
             else
             {
-                targetBody.GetComponent<PlayerMovement>()?.ApplyKnockback(config.PlayerKnockbackDuration);
+                PlayerMovement playerMove = targetBody.GetComponent<PlayerMovement>();
+                if (playerMove != null)
+                {
+                    playerMove.ApplyKnockback(config.PlayerKnockbackDuration);
+                }
+                else
+                {
+                    BotFarmerAI bot = targetBody.GetComponent<BotFarmerAI>();
+                    if (bot != null)
+                    {
+                        Vector3 botImpulse = chargeDirection * config.HitForce + Vector3.up * config.UpwardHitForce;
+                        bot.TakeHit(false, botImpulse);
+                        PlayHitSfx();
+                        return true;
+                    }
+                }
             }
 
             Vector3 impulse = chargeDirection * config.HitForce + Vector3.up * config.UpwardHitForce;

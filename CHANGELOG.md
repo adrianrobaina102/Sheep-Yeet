@@ -2,6 +2,21 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.16] — 2026-12-31
+
+### Added
+- **IA de Bots competitivos (`BotFarmerAI` + `BotCoordinator`):** **BOT PACO** (en 1P) y **BOT PEPE** (en Co-op) con máquina de estados, robo de ovejas, recogida/uso de armas cuerpo a cuerpo cuando se pican (`-450` pts de desventaja o provocación), comprobación de línea despejada (`SphereCast`) antes de lanzar al corral y fuerza de lanzamiento proporcional a la distancia.
+- **Curva de ritmo en ronda (`BotPacingCalculator`):** 4 tramos progresivos de velocidad y actividad del bot para evitar abusos en los primeros segundos y mantener tensión al final de la ronda, cubierto con tests unitarios en `EditMode`.
+- **Feedback y HUD (`PlayerCrosshairUI` + `ScoreUI`):** mirilla central dinámica, avisos contextuales de agarre/carga, popups flotantes de puntuación (`+100`, `+400`, etc.) y opción de **HUD mínimo** en `UserSettings`.
+- **Bono Ring-Out contra bots:** sacar a un bot fuera de los límites de la arena otorga **`+1.000.000 pts`** mediante `DeliverSheepOperation.GrantBonusPoints` y lo reaparece en el mapa.
+- **Documentación del proyecto:** nuevo [README.md](README.md) con explicación de modos, controles, tipos de ovejas/cabras, eventos y arquitectura; eliminada la guía heredada `docs/project-guide.md`.
+
+### Changed
+- **Visuales y combate simplificados:** sustitución de avatares humanoides por `CapsuleFarmerVisuals` compartida para jugadores y bots, simplificando armas cuerpo a cuerpo y sujeción.
+- **Refactor de `GameBootstrapper`:** extracción de coordinación de ronda y bots a `GameManager` y `BotCoordinator`, manteniendo `GameBootstrapper` como Composition Root puro.
+- **Pantalla final y menú de pausa unificados (`RoundEndUI`, `PauseMenuUI`, `SceneNavigationUtility`):** marcador comparativo con desglose y ganador resaltado (`J1 vs BOT PACO`, `Equipo vs Bots` o `J1 vs J2`), más botones explícitos y separados para **Reintentar**, **Menú Principal** y **Salir del juego** en ambos menús.
+- **Mayor densidad de ovejas en `RanchArena`:** aumento de límites por punto de spawn (`SO_SpawnPointDefaults`), `maxFreeSheepInArena` a `24` y nuevo 4.º punto de spawn central en `P_MapSpawner`.
+
 ## [v0.0.15] — 2026-12-31
 ### Ritmo de Partida, Spawns, Cabras y Límites de Arena (`ArenaBounds`)
 - Ronda ajustada a **`90 s`** en `SO_RoundConfig.asset` y alerta de **`¡RECTA FINAL!`** en rojo pulsante durante los últimos `25 s` (`RoundTimerUI`).

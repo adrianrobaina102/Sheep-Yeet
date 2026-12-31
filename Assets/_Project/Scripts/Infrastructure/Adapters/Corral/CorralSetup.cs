@@ -8,6 +8,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         [SerializeField] private CorralZone corralZone;
         [SerializeField] private CorralAudio corralAudio;
 
+        public Transform DeliveryTarget => corralZone != null ? corralZone.transform : transform;
+
         public void SetActive(bool active)
         {
             gameObject.SetActive(active);

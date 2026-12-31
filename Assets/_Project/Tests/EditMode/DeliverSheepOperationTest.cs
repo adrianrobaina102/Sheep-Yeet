@@ -183,5 +183,43 @@ namespace SheepYeet.Tests.EditMode
             Assert.AreEqual(0, corralP2.CurrentScore.TotalScore);
             Assert.AreEqual(-250, corralP1.CurrentScore.TotalScore);
         }
+
+        [Test]
+        public void Execute_InvokesOnPointsAwardedForSheepAndGoatPenalty()
+        {
+            var op = new DeliverSheepOperation();
+            int lastPoints = 0;
+            bool lastPenalty = false;
+            op.OnPointsAwarded += (pts, penalty) => { lastPoints = pts; lastPenalty = penalty; };
+
+            op.Execute(new Sheep(1, SheepType.Golden, 400));
+            Assert.AreEqual(400, lastPoints);
+            Assert.IsFalse(lastPenalty);
+
+            op.Execute(new Sheep(2, SheepType.ChargePlayerGoat, 50), isPenalty: true);
+            Assert.AreEqual(-50, lastPoints);
+            Assert.IsTrue(lastPenalty);
+        }
+
+        [Test]
+        public void GrantBonusPoints_AddsPointsWithoutChangingDeliveredCount()
+        {
+            var op = new DeliverSheepOperation();
+            int awardedPoints = 0;
+            bool awardedPenalty = true;
+            op.OnPointsAwarded += (pts, penalty) => { awardedPoints = pts; awardedPenalty = penalty; };
+
+            bool granted = op.GrantBonusPoints(1000000);
+
+            Assert.IsTrue(granted);
+            Assert.AreEqual(1000000, op.CurrentScore.TotalScore);
+            Assert.AreEqual(0, op.CurrentScore.DeliveredCount);
+            Assert.AreEqual(1000000, awardedPoints);
+            Assert.IsFalse(awardedPenalty);
+
+            op.Lock();
+            Assert.IsFalse(op.GrantBonusPoints(500));
+            Assert.AreEqual(1000000, op.CurrentScore.TotalScore);
+        }
     }
 }
