@@ -183,5 +183,22 @@ namespace SheepYeet.Tests.EditMode
             Assert.AreEqual(0, corralP2.CurrentScore.TotalScore);
             Assert.AreEqual(-250, corralP1.CurrentScore.TotalScore);
         }
+
+        [Test]
+        public void Execute_InvokesOnPointsAwardedForSheepAndGoatPenalty()
+        {
+            var op = new DeliverSheepOperation();
+            int lastPoints = 0;
+            bool lastPenalty = false;
+            op.OnPointsAwarded += (pts, penalty) => { lastPoints = pts; lastPenalty = penalty; };
+
+            op.Execute(new Sheep(1, SheepType.Golden, 400));
+            Assert.AreEqual(400, lastPoints);
+            Assert.IsFalse(lastPenalty);
+
+            op.Execute(new Sheep(2, SheepType.ChargePlayerGoat, 50), isPenalty: true);
+            Assert.AreEqual(-50, lastPoints);
+            Assert.IsTrue(lastPenalty);
+        }
     }
 }

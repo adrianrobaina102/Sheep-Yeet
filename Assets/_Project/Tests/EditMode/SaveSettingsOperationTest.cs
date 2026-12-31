@@ -12,12 +12,13 @@ namespace SheepYeet.Tests.EditMode
         {
             FakeSettingsRepository repository = new FakeSettingsRepository();
             SaveSettingsOperation operation = new SaveSettingsOperation(repository);
-            UserSettings input = new UserSettings(0.35f, true, "F", "G", "Mouse1");
+            UserSettings input = new UserSettings(0.35f, true, "F", "G", "Mouse1", minimalHud: true);
 
             UserSettings result = operation.Execute(input);
 
             Assert.AreEqual(input, result);
             Assert.AreEqual(input, repository.SavedSettings);
+            Assert.IsTrue(result.MinimalHud);
         }
 
         [Test]
