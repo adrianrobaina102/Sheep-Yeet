@@ -25,6 +25,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public bool IsHeld { get; private set; }
         public int DeliveredOwnerIndex { get; private set; } = -1;
         public bool AllowStealing { get; private set; } = true;
+        public int LastActorTeamIndex { get; private set; } = -1;
         public event Action OnEscapeRequested;
 
         private void Awake()
@@ -63,6 +64,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             Model = Model.UnmarkDelivered();
             DeliveredOwnerIndex = -1;
             AllowStealing = true;
+            LastActorTeamIndex = -1;
             ability?.OnUndelivered();
         }
 
@@ -78,9 +80,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             OnEscapeRequested?.Invoke();
         }
 
-        public void NotifyReleased(bool isMeleeHit = false, bool activateAbility = true)
+        public void NotifyReleased(bool isMeleeHit = false, bool activateAbility = true, int actorTeamIndex = -1)
         {
             IsHeld = false;
+            if (actorTeamIndex >= 0)
+                LastActorTeamIndex = actorTeamIndex;
 
             if (throwTrail != null && !Model.IsDelivered)
             {

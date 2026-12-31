@@ -39,6 +39,7 @@ namespace SheepYeet.Infrastructure.Composition
         private RoundTimerOperation boundRoundTimer;
         private PlayerCrosshairUI crosshairUI;
         private int assignedPlayerIndex;
+        private int assignedTeamIndex = -1;
         private bool isSplitScreenMode;
         private bool hasStarted;
 
@@ -59,9 +60,11 @@ namespace SheepYeet.Infrastructure.Composition
             playerJump.Initialize(playerConfig, playerInput);
             playerLook.Initialize(lookConfig, playerInput);
             int playerIndex = settingsMenu != null ? 0 : 1;
+            int resolvedTeam = assignedTeamIndex >= 0 ? assignedTeamIndex : playerIndex;
             if (playerGrab != null)
             {
                 playerGrab.Initialize(grabConfig, playerInput, playerMelee, playerIndex);
+                playerGrab.SetTeamIndex(resolvedTeam);
                 if (throwChargeUI != null)
                 {
                     playerGrab.OnChargeChanged += throwChargeUI.ShowCharge;
@@ -72,6 +75,7 @@ namespace SheepYeet.Infrastructure.Composition
             if (playerMelee != null)
             {
                 playerMelee.Initialize(playerInput, cameraTransform, playerIndex);
+                playerMelee.SetTeamIndex(resolvedTeam);
                 if (throwChargeUI != null)
                 {
                     playerMelee.OnChargeChanged += throwChargeUI.ShowCharge;
@@ -152,10 +156,13 @@ namespace SheepYeet.Infrastructure.Composition
 
         public void ApplyUserSettings(UserSettings settings) => OnSettingsChanged(settings);
 
-        public void ConfigureSplitScreen(int playerIndex, int totalPlayers)
+        public void ConfigureSplitScreen(int playerIndex, int totalPlayers, int teamIndex = -1)
         {
             assignedPlayerIndex = playerIndex;
+            assignedTeamIndex = teamIndex >= 0 ? teamIndex : playerIndex;
             isSplitScreenMode = totalPlayers > 1;
+            playerGrab?.SetTeamIndex(assignedTeamIndex);
+            playerMelee?.SetTeamIndex(assignedTeamIndex);
 
             bool isActive = playerIndex < totalPlayers;
             gameObject.SetActive(isActive);

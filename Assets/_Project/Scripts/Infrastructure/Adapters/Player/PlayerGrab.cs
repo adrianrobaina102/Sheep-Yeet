@@ -17,6 +17,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private PlayerInputReader input;
         private PlayerMelee playerMelee;
         private int playerIndex;
+        private int teamIndex;
         private Rigidbody heldBody;
         private Collider heldCollider;
         private SheepObject heldSheep;
@@ -48,7 +49,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             this.input = input;
             this.playerMelee = playerMelee;
             this.playerIndex = playerIndex;
+            teamIndex = playerIndex;
         }
+
+        public void SetTeamIndex(int index) => teamIndex = index;
 
         public void SetPaused(bool paused)
         {
@@ -295,7 +299,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (releasedSheep != null)
                 releasedSheep.OnEscapeRequested -= HandleEscapeRequested;
 
-            releasedSheep?.NotifyReleased(false, activateAbility);
+            releasedSheep?.NotifyReleased(false, activateAbility, teamIndex);
         }
 
         private void OnDrawGizmosSelected()
