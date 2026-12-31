@@ -340,8 +340,28 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier * 0.92f;
             MoveTowardsTarget(corralTarget.position, speed);
 
-            if (HorizontalDistance(transform.position, corralTarget.position) <= config.ThrowTriggerDistance)
-                ThrowHeldSheep(pacing.ReactionPauseSeconds);
+            float distToCorral = HorizontalDistance(transform.position, corralTarget.position);
+            if (distToCorral <= config.ThrowTriggerDistance && HasClearThrowPath(corralTarget, distToCorral))
+                ThrowHeldSheep(pacing.ReactionPauseSeconds, distToCorral);
+        }
+
+        private bool HasClearThrowPath(Transform target, float horizontalDist)
+        {
+            Vector3 origin = transform.position + Vector3.up * 1.25f;
+            Vector3 aimPoint = target.position + Vector3.up * 1.45f;
+            Vector3 toTarget = aimPoint - origin;
+            float dist = toTarget.magnitude;
+            if (dist <= 0.1f)
+                return true;
+
+            if (!Physics.SphereCast(origin, 0.52f, toTarget / dist, out RaycastHit hit, dist, config.ObstacleMask, QueryTriggerInteraction.Ignore))
+                return true;
+
+            if (target.parent != null && hit.transform.IsChildOf(target.parent))
+                return true;
+
+            // Avoid launching directly into a nearby obstacle like a tree, bale, or box
+            return hit.distance > 2.2f && horizontalDist <= 3.6f;
         }
 
         private void TickEnraged(BotPacing pacing)
@@ -450,7 +470,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             Say("¡Mía!");
         }
 
-        private void ThrowHeldSheep(float reactionPauseSeconds)
+        private void ThrowHeldSheep(float reactionPauseSeconds, float distanceToCorral)
         {
             Rigidbody bodyToThrow = heldBody;
             Vector3 toCorral = corralTarget != null
@@ -466,7 +486,9 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 
             if (bodyToThrow != null)
             {
-                Vector3 impulse = dir * config.ThrowForce + Vector3.up * config.UpwardThrowForce;
+                float distanceFactor = Mathf.Clamp01(distanceToCorral / Mathf.Max(1f, config.ThrowTriggerDistance));
+                float scaledForce = Mathf.Lerp(7.4f, config.ThrowForce, distanceFactor);
+                Vector3 impulse = dir * scaledForce + Vector3.up * config.UpwardThrowForce;
                 bodyToThrow.AddForce(impulse, ForceMode.Impulse);
             }
 

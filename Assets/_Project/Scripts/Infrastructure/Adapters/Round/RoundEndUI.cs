@@ -1,8 +1,8 @@
 using SheepYeet.Architecture.Model;
+using SheepYeet.Infrastructure.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SheepYeet.Infrastructure.Adapters.Round
@@ -38,25 +38,35 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         [SerializeField] private Button mainMenuButton;
         [SerializeField] private string mainMenuSceneName = "MainMenu";
 
+        private static readonly Color QuitButtonColor = new Color(0.86f, 0.28f, 0.28f, 1f);
+
         private GameObject versusBoardRoot;
         private TeamCardRefs leftCard;
         private TeamCardRefs rightCard;
+        private Button quitGameButton;
 
         private void Awake()
         {
             Hide();
             if (restartButton != null)
-                restartButton.onClick.AddListener(RestartScene);
+                restartButton.onClick.AddListener(SceneNavigationUtility.ReloadActiveScene);
             if (mainMenuButton != null)
+            {
+                SceneNavigationUtility.SetButtonLabel(mainMenuButton, "Menú Principal");
                 mainMenuButton.onClick.AddListener(LoadMainMenu);
+                quitGameButton = SceneNavigationUtility.CloneButton(
+                    mainMenuButton, "QuitGameButton", "Salir del juego", QuitButtonColor, SceneNavigationUtility.QuitApplication);
+            }
         }
 
         private void OnDestroy()
         {
             if (restartButton != null)
-                restartButton.onClick.RemoveListener(RestartScene);
+                restartButton.onClick.RemoveListener(SceneNavigationUtility.ReloadActiveScene);
             if (mainMenuButton != null)
                 mainMenuButton.onClick.RemoveListener(LoadMainMenu);
+            if (quitGameButton != null)
+                quitGameButton.onClick.RemoveListener(SceneNavigationUtility.QuitApplication);
         }
 
         private void Update()
@@ -178,19 +188,36 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
         private void PositionButtonsForBoard(bool versusLayout)
         {
-            if (restartButton != null)
+            if (versusLayout)
             {
-                RectTransform r = restartButton.GetComponent<RectTransform>();
-                r.anchoredPosition = versusLayout ? new Vector2(-140f, -168f) : new Vector2(0f, -135f);
-                restartButton.transform.SetAsLastSibling();
+                PositionRowButton(restartButton, new Vector2(-245f, -168f), 225f, 56f, 22f);
+                PositionRowButton(mainMenuButton, new Vector2(0f, -168f), 225f, 56f, 22f);
+                PositionRowButton(quitGameButton, new Vector2(245f, -168f), 225f, 56f, 22f);
+                return;
             }
 
-            if (mainMenuButton != null)
+            PositionRowButton(restartButton, new Vector2(0f, -110f), 250f, 54f, 24f);
+            PositionRowButton(mainMenuButton, new Vector2(0f, -176f), 250f, 54f, 24f);
+            PositionRowButton(quitGameButton, new Vector2(0f, -242f), 250f, 54f, 24f);
+        }
+
+        private static void PositionRowButton(Button button, Vector2 pos, float width, float height, float fontSize)
+        {
+            if (button == null)
+                return;
+
+            RectTransform rect = button.GetComponent<RectTransform>();
+            if (rect != null)
             {
-                RectTransform m = mainMenuButton.GetComponent<RectTransform>();
-                m.anchoredPosition = versusLayout ? new Vector2(140f, -168f) : new Vector2(0f, -210f);
-                mainMenuButton.transform.SetAsLastSibling();
+                rect.anchoredPosition = pos;
+                rect.sizeDelta = new Vector2(width, height);
             }
+
+            TMP_Text tmp = button.GetComponentInChildren<TMP_Text>(true);
+            if (tmp != null)
+                tmp.fontSize = fontSize;
+
+            button.transform.SetAsLastSibling();
         }
 
         private void EnsureVersusBoard()
@@ -349,17 +376,6 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             }
         }
 
-        private static void RestartScene()
-        {
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
-
-        private void LoadMainMenu()
-        {
-            Time.timeScale = 1f;
-            if (!string.IsNullOrWhiteSpace(mainMenuSceneName))
-                SceneManager.LoadScene(mainMenuSceneName);
-        }
+        private void LoadMainMenu() => SceneNavigationUtility.LoadScene(mainMenuSceneName);
     }
 }
