@@ -60,5 +60,16 @@ namespace SheepYeet.Architecture.Operations.Corral
             OnScoreChanged?.Invoke(CurrentScore);
             return true;
         }
+
+        public bool GrantBonusPoints(int bonusPoints)
+        {
+            if (IsLocked || bonusPoints <= 0)
+                return false;
+
+            CurrentScore = CurrentScore.AddBonusPoints(bonusPoints);
+            OnScoreChanged?.Invoke(CurrentScore);
+            OnPointsAwarded?.Invoke(bonusPoints, false);
+            return true;
+        }
     }
 }
