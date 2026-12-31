@@ -48,7 +48,7 @@ MonoBehaviour:
   defaultGoatWeights: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6033, type: 2}
   defaultWeaponWeights: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6034, type: 2}
   pointDefaults: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6035, type: 2}
-  maxFreeSheepInArena: 11
+  maxFreeSheepInArena: 16
   spawnPoints:
   - name: Spawn Sheep NO
     type: 0

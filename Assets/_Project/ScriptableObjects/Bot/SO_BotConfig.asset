@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60bb, type: 3}
+  m_Name: SO_BotConfig
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_BotConfig
+  baseMoveSpeed: 5.6
+  acceleration: 28
+  turnSpeed: 10
+  obstacleAvoidDistance: 2
+  jumpImpulse: 6.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 12297
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 905
+  grabDistance: 2.6
+  holdSmoothSpeed: 18
+  throwTriggerDistance: 7.2
+  throwForce: 11.5
+  upwardThrowForce: 5.4
+  aimNoiseDegrees: 13
+  minMicroPause: 0.9
+  maxMicroPause: 1.9
+  maxHeightReachDifference: 3.2
+  groundRelayRadius: 4.5
+  aggroThreshold: 2
+  maxRageSeconds: 8
+  duoRageChance: 0.5
+  weaponSearchRadius: 10
+  weaponMask:
+    serializedVersion: 2
+    m_Bits: 64
+  meleeAttackRange: 2.2
+  meleeHitForce: 12
+  meleeUpwardForce: 5
+  playerKnockbackDuration: 0.35
+  stunDuration: 1.5
