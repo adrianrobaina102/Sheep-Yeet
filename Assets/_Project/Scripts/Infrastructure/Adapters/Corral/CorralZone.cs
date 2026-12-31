@@ -1,3 +1,4 @@
+using System;
 using SheepYeet.Architecture.Operations.Corral;
 using SheepYeet.Infrastructure.Adapters.Sheep;
 using TMPro;
@@ -17,6 +18,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         private int sheepLayerIndex;
         private int ownerPlayerIndex = -1;
         private bool allowStealing;
+
+        public event Action<SheepObject> OnSheepRemoved;
         private TextMeshPro labelText;
 
         public void Initialize(DeliverSheepOperation operation, int ownerPlayerIndex = -1, bool allowStealing = false)
@@ -121,6 +124,9 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             animal.UnmarkDelivered();
             if (!isGoat && animal.gameObject.layer == deliveredLayer)
                 animal.gameObject.layer = sheepLayerIndex;
+
+            if (!isGoat)
+                OnSheepRemoved?.Invoke(animal);
         }
 
         private static bool IsInMask(LayerMask mask, int layer) => (mask.value & (1 << layer)) != 0;

@@ -101,13 +101,15 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             DeliveryBreakdown p1Breakdown,
             DeliveryBreakdown p2Breakdown,
             RoundRecordSummary record,
-            string p1Label = "Jugador 1",
-            string p2Label = "Jugador 2",
+            string p1Label = "Equipo Azul",
+            string p2Label = "Equipo Rojo",
             string p1Short = "J1",
             string p2Short = "J2",
             int leftPlayerCount = 1,
             bool rightUsesBot = false,
-            int rightMemberCount = 1)
+            int rightMemberCount = 1,
+            string p1EmblemOverride = null,
+            string p2EmblemOverride = null)
         {
             ActivatePanelFullScreen();
             EnsureVersusBoard();
@@ -116,8 +118,12 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
             UpdateHeadline(result, p1Label, p2Label);
 
-            string leftEmblem = leftPlayerCount >= 2 ? "EQ" : "J1";
-            string rightEmblem = rightUsesBot ? (rightMemberCount >= 2 ? "BOTS" : "BOT") : "J2";
+            string leftEmblem = !string.IsNullOrEmpty(p1EmblemOverride)
+                ? p1EmblemOverride
+                : (leftPlayerCount >= 2 ? "EQUIPO" : "J1");
+            string rightEmblem = !string.IsNullOrEmpty(p2EmblemOverride)
+                ? p2EmblemOverride
+                : (rightUsesBot ? (rightMemberCount >= 2 ? "BOTS" : "BOT") : "J2");
 
             PopulateCard(leftCard, leftEmblem, p1Short.ToUpperInvariant(), p1Score, BlueAccentColor,
                 result == VersusResult.Player1Wins, LoserBlueBorder);
@@ -295,7 +301,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = new Vector2(0f, 48f);
-            rect.sizeDelta = new Vector2(92f, 42f);
+            rect.sizeDelta = new Vector2(124f, 42f);
 
             Image bg = go.GetComponent<Image>();
             bg.color = new Color(accentColor.r * 0.35f, accentColor.g * 0.35f, accentColor.b * 0.35f, 1f);
@@ -303,7 +309,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             outline.effectColor = accentColor;
             outline.effectDistance = new Vector2(2f, -2f);
 
-            TMP_Text label = CreateCardText(go.transform, "EmblemText", Vector2.zero, 20f, FontStyles.Bold, 88f);
+            TMP_Text label = CreateCardText(go.transform, "EmblemText", Vector2.zero, 20f, FontStyles.Bold, 118f);
             label.color = Color.white;
             return (bg, label);
         }
