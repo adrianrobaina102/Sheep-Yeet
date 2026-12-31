@@ -2,6 +2,19 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.15] — 2026-12-31
+### Ritmo de Partida, Spawns, Cabras y Límites de Arena (`ArenaBounds`)
+- Ronda ajustada a **`90 s`** en `SO_RoundConfig.asset` y alerta de **`¡RECTA FINAL!`** en rojo pulsante durante los últimos `25 s` (`RoundTimerUI`).
+- Regeneración inteligente en `MapSpawner`: ignora ovejas ya entregadas hasta un tope simultáneo (`maxFreeSheepInArena = 11`, `3` iniciales por punto), sin regenerar cabras al entrar en un corral, y **`1` Cabra Gritona garantizada** en `Spawn Goat Norte` (`P_MapSpawner.prefab`).
+- Cabras con mayor presión (`SO_Goat_ChargePlayer`, `SO_Goat_ChargeSheep`, `SO_Goat_Screamer`) y colisiones físicas mejoradas (`CollisionDetection = Continuous` en ovejas/cabras y vallas más gruesas y manejables en `P_Corral.prefab`).
+- Nuevo componente `ArenaBounds` en `Game.unity` y `RanchArena.unity`: destruye ovejas/cabras/armas caídas fuera del mapa para regenerarlas al instante y dispara al jugador el evento secreto **`¿A dónde vas, listillo?`** (`4 s` de velocidad `0.35x` + controles invertidos + regreso al centro).
+
+### Eventos Aleatorios Potenciados y Apuntado Melee
+- Activación automática habilitada también en modo `Developer` (`12–20 s` en `SO_RandomEventsConfig.asset`) y atajos mostrados en `DevTimeControls`.
+- `EventBannerUI` renovado con sonido de alerta Bueno/Caos, animación pop y fondo oscuro traslúcido.
+- `WeaponRainEvent` convertido en **Lluvia de Martillos** (`ToyHammerUltimate` cerca de los jugadores), nuevo evento **Lluvia de Ovejas** (`SheepRainEvent`, `F8`), y refuerzo en *Fiebre x2* (`1.6x`) y *Ovejas Pinball* (`initialHopForce = 7.5` con pulsos cada `4 s`).
+- Apuntado visual con `ThrowTrajectoryPreview` integrado en `PlayerMelee`, limpieza de deriva lateral en `SheepMovement.ApplyKnockback` y ajuste de fuerzas en `SO_BaseballBat`, `SO_FryingPan`, `SO_ToyHammer` y `SO_ToyHammerUltimate`.
+
 ## [v0.0.12] — 2026-12-30
 ### Sistema de Eventos Aleatorios
 - Nuevo núcleo puro de eventos (`RandomEventOperation`, `RandomEventDefinition`, `RandomEventState`, `IGameEventEffect`) con tests unitarios (`RandomEventOperationTest`) y diagrama `docs/diagrams/architecture/events-uml.drawio`.
