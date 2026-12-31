@@ -2,43 +2,23 @@
 
 ## 1. Gestión de Ramas y Versiones con Git Tags (GitFlow)
 - **`develop`:** Rama de trabajo diario para funcionalidades, refactorizaciones y pruebas.
-- **`master`:** Rama estable de entrega. Solo recibe código terminado mediante *merge* desde `develop`.
-- **Versionado Semántico (Tags):**
-  - **`v1.0.0`** *(Objetivo inicial)*: Escena `Sandbox` jugable con jugador, oveja normal con físicas *ragdoll*, acción de lanzamiento/empuje y rayo abductor verde sumando puntos.
-  - **`v2.0.0`**: Variantes de ovejas (`SheepType`) con su código de color, combos/bonus por distancia y rebote, temporizador de ronda y HUD.
-  - **`v3.0.0`**: Granjero con `NavMeshAgent`, audio dinámico por velocidad, escenario `MainGame` *low-poly* vertical (molino, rampas, ventiladores, trampolines) y pulido final.
+- **`master`:** Rama estable de entrega. Solo recibe código terminado mediante *merge* desde `develop` con tag semántico (`v0.0.X`).
 
 ---
 
 ## 2. Estado Actual del Proyecto
 - **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.18`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
-- **Siguiente plan en 2 bloques** *(vista gráfica para el equipo en [roadmap-blocks.png](../images/roadmap-blocks.png))*:
-  - **Bloque A (Gameplay, Caos y Armas):** Sistema de Eventos Aleatorios (4 Buenos vs 4 Caos + OVNI), armas a distancia físicas curradas (sin armas de fuego: Soplador/Aspirador + Lanzador de bolas de goma) y balanceo/testeo técnico.
-  - **Bloque B (Flujo, Mapas y Pulido):** Pantalla de Inicio (`MainMenu`), botón "Menú Principal" en Pausa y Fin de Ronda, Spawner/Respawn de ovejas y armas, música de fondo + control de volumen en Ajustes, mapas nuevos y testeo final.
+- **Sistemas implementados:**
+  - Arquitectura Hexagonal + Pure DI (`GameBootstrapper`, `GameManager`, `BotCoordinator`).
+  - Flujo completo `MainMenu.unity` → `RanchArena.unity` (y escena de pruebas `Game.unity`) con pausa, ajustes persistentes (`UserSettings`), pantalla final comparativa y top récords (`records.json`).
+  - Variantes de ovejas (`Normal`, `Golden`, `Balloon`, `Explosive`, `Bouncy`) y cabras (`ChargePlayerGoat`, `ChargeSheepGoat`, `ScreamerGoat`).
+  - Bots competitivos (`BotFarmerAI` + `BotPacingCalculator`: `BOT PACO` y `BOT PEPE`) con defensa del corral, expulsión/sabotaje con cabras, evasión entre actores y uso de armas cuerpo a cuerpo.
+  - Multijugador local en pantalla partida (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`), eventos aleatorios (`RanchArena`) y sabotaje con oveja explosiva en corral rival.
 
 ---
 
-## 3. Notas de Testeo y Ajustes Pendientes *(Para el Adri del futuro)*
-1. **Cabra Embiste Jugador (`ChargePlayerGoat`):**
-   - Ajustar fuerza de embestida y boost tras fallar tras últimas pruebas.
-2. **Oveja Pesada (`Heavy`):**
-   - Darle una mecánica extra divertida (por ejemplo mini temblor al caer fuerte; ya es inmune a cabezazos de `ChargeSheepGoat`).
-3. **Cabra Embiste Ovejas (`ChargeSheepGoat`):**
-   - Terminar de balancear ráfagas (`MaxBurstCharges`) y cooldown (`9s`).
-4. **Ovejas `Bouncy` y `Balloon`:**
-   - Ajuste fino de rebotes/fuerzas y del hinchado en `Root_joint`.
-5. **Fin de Ronda (`RoundEndUI`) *(Implementado)*:**
-   - Muestra Rango `S–F`, desglose por tipo de oveja/cabra, récord persistente + Top 5 (`records.json`), serie `P1 - P2` en Versus y botón **Menú Principal** (`MainMenu`).
-6. **Evento OVNI:**
-   - Diseñar e implementar la aparición periódica del OVNI intentando abducir ovejas del corral.
-7. **Armas Melee (`PlayerMelee` / `SO_MeleeWeapon`):**
-   - Ajustar rotaciones de agarre por arma (`BaseballBat`, `FryingPan`, `ToyHammer`) y balance fino de durabilidad/fuerzas.
-8. **Refactor de `GameBootstrapper` (Completado en `v0.0.16`):**
-   - Separado en Composition Root (`GameBootstrapper`), ciclo de ronda/escena (`GameManager`) y coordinación de IA (`BotCoordinator`) junto con utilidades compartidas (`SceneNavigationUtility`).
-9. **Sistema de Eventos Aleatorios (Implementado en `Game.unity` y `RanchArena.unity` — 5 Buenos vs 3 Caos):**
-   - Arquitectura según `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation` + `RandomEventOperationTest`, `IGameEventEffect`, `RandomEventManager`, `SO_RandomEventsConfig`, `EventBannerUI` con audio/pop/fondo irónico y `DevEventControls`).
-   - **5 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Martillos*, *Siesta General*, *Flautista (Ovejas Seguidoras)* y *Lluvia de Ovejas*.
-   - **3 Caos:** *Ovejas Pinball*, *Gravedad Lunar* y *Controles Invertidos*.
-10. **Multijugador Local en Pantalla Dividida (2 Jugadores) *(Implementado en `v0.0.7`)*:**
-    - Base completada (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`, `SplitScreenCoordinator`, `CorralGroup` y `ResolveVersusWinnerOperation`).
-    - Pendiente futuro: decidir regla de salida de ovejas del corral en `Versus` (si permitir robar ovejas ya entregadas del corral rival).
+## 3. Tareas y Mejoras Futuras
+1. **Evento OVNI:** aparición periódica del platillo volante (`UFO_Battleship`) abduciendo ovejas de la arena o corrales.
+2. **Nuevos mapas y armas físicas:** escenarios adicionales más allá de `RanchArena` y posibles herramientas físicas sin armas de fuego (p. ej. soplador/aspirador o lanzador de bolas de goma).
+3. **Pulido audiovisual y capturas:** música de fondo con control de volumen en Ajustes, captura de GIFs/vídeos de gameplay para [README.md](../../README.md) y balanceo final tras pruebas de equipo.
+4. **Regla de robo en `Versus 1v1`:** decidir tras playtesting si mantener `allowCorralStealing` activo o parametrizarlo por modo en el menú.

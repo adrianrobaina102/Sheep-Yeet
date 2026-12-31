@@ -93,6 +93,15 @@ Cuando `SO_RoundConfig` está en modo `Developer` (activo en builds de editor/de
 
 ---
 
+## Cómo ejecutar el proyecto
+
+1. Clona el repositorio y ábrelo con **Unity `6000.4.1f1`** (Unity Hub detecta la versión automáticamente en `ProjectSettings/ProjectVersion.txt`).
+2. Abre la escena inicial `Assets/Scenes/MainMenu.unity` y pulsa **Play** para elegir modo (`SinglePlayer`, `CoopSplitScreen` o `VersusSplitScreen`) y saltar a `RanchArena.unity`.
+   - También puedes abrir directamente `Assets/Scenes/RanchArena.unity` o `Assets/Scenes/Game.unity` (sandbox/pruebas rápidas).
+3. Para ejecutar los tests unitarios de dominio: en Unity abre *Window → General → Test Runner*, pestaña **EditMode** → *Run All*.
+
+---
+
 ## Arquitectura y Estructura del Proyecto
 
 El código propio vive íntegramente en `Assets/_Project/` siguiendo **Arquitectura Hexagonal + Pure DI** (los paquetes externos en `Assets/ThirdParty/` no se modifican):
@@ -101,7 +110,15 @@ El código propio vive íntegramente en `Assets/_Project/` siguiendo **Arquitect
 - `Assets/_Project/Scripts/Infrastructure/` — Adaptadores Unity (`Adapters/`), `Config/` (`ScriptableObjects`), utilidades comunes (`Common/`) y `Composition/GameBootstrapper.cs` como Composition Root único junto a `GameManager` y `BotCoordinator`.
 - `Assets/_Project/Tests/EditMode/` — Suite de tests unitarios NUnit para `Model`, `Domain` y `Operations`.
 - `Assets/Scenes/` — Escenas principales: `MainMenu.unity`, `RanchArena.unity` y `Game.unity`.
-- `docs/` — Documentación viva para agentes (`docs/agent/`), historial de versiones ([CHANGELOG.md](CHANGELOG.md)) y diagramas `.drawio` (`docs/diagrams/`).
+- `docs/` — Documentación viva ([roadmap](docs/agent/roadmap.md), [arquitectura](docs/agent/architecture.md), [diseño](docs/agent/game-design.md)), historial ([CHANGELOG.md](CHANGELOG.md)) y diagramas `.drawio` (`docs/diagrams/`).
+
+---
+
+## Próximos objetivos
+
+- Evento de **OVNI** abduciendo ovejas durante la ronda.
+- Nuevos escenarios y herramientas físicas adicionales (sin armas de fuego).
+- Música de fondo con control de volumen en Ajustes y capturas/clips de gameplay.
 
 ---
 
