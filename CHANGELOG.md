@@ -2,6 +2,20 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.17] — 2026-12-31
+
+### Added
+- **Defensa y represalia del corral bot (`CorralZone` → `BotCoordinator` → `BotFarmerAI`):** aviso en el 1.er robo (`¡Eh, ladrón!`), entrada en estado `Enraged` (`¡Deja mi corral!`) al 2.º robo consecutivo o al vaciar el corral, y contra-robo inmediato (`¡Ojo por ojo!`) hacia el corral humano.
+- **Expulsión de cabras y toque pícaro (`BotFarmerAI`):** retirada prioritaria de cabras que entren en el corral de los bots con `40%` de probabilidad de cruzar a encestarlas en el corral humano (`¡Pa tu corral!`) más evento pícaro periódico con cabras sueltas (`¡Regalito!`) o robos oportunistas.
+- **Evasión entre personajes y lanzamientos despejados (`BotFarmerAI`):** separación lateral entre bots aliados, detección de capa `Player` al navegar fuera de `Enraged` y bloqueo de lanzamiento si otro jugador/bot tapa el cono hacia el corral.
+
+### Changed
+- **Pantalla final más clara (`GameManager` + `RoundEndUI`):** titulares por bando (`¡GANADOR: EQUIPO AZUL!` / `¡GANADOR: EQUIPO ROJO!`) y tarjetas explícitas (`EQUIPO` / `J1 Y J2` vs `BOTS` / `PACO Y PEPE` en Co-op, `J1` vs `BOT PACO` en 1P y `J1` vs `J2` en Versus).
+- **Audio de entregas en corral (`CorralAudio` + `GameManager`):** silenciado para las entregas de bots y suavizado en entregas humanas (volumen por defecto `0.12` y duración recortada a `0.28 s` con fade-out).
+
+### Fixed
+- Corregido el agarre y persecución de ovejas robables en el corral humano (`GrabSheep`, `NotifyCorralTheft` y `FindBestSheep`) e interrupción limpia de embestidas al agarrar cabras (`ChargingGoat.OnGrabbed`).
+
 ## [v0.0.16] — 2026-12-31
 
 ### Added
