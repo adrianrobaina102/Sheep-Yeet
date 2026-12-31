@@ -23,7 +23,7 @@ namespace SheepYeet.Architecture.Operations.Settings
             string dropThrowKey = string.IsNullOrWhiteSpace(value.DropThrowKey) ? defaults.DropThrowKey : value.DropThrowKey;
             string attackKey = string.IsNullOrWhiteSpace(value.AttackKey) ? defaults.AttackKey : value.AttackKey;
 
-            return new UserSettings(value.Sensitivity, value.InvertY, grabKey, dropThrowKey, attackKey);
+            return new UserSettings(value.Sensitivity, value.InvertY, grabKey, dropThrowKey, attackKey, value.MinimalHud);
         }
     }
 }

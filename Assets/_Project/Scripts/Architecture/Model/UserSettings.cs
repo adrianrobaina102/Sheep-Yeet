@@ -13,24 +13,28 @@ namespace SheepYeet.Architecture.Model
         public string GrabKey { get; }
         public string DropThrowKey { get; }
         public string AttackKey { get; }
+        public bool MinimalHud { get; }
 
         public UserSettings(
             float sensitivity,
             bool invertY,
             string grabKey = DefaultGrabKey,
             string dropThrowKey = DefaultDropThrowKey,
-            string attackKey = DefaultAttackKey)
+            string attackKey = DefaultAttackKey,
+            bool minimalHud = false)
         {
             Sensitivity = sensitivity;
             InvertY = invertY;
             GrabKey = string.IsNullOrWhiteSpace(grabKey) ? DefaultGrabKey : grabKey;
             DropThrowKey = string.IsNullOrWhiteSpace(dropThrowKey) ? DefaultDropThrowKey : dropThrowKey;
             AttackKey = string.IsNullOrWhiteSpace(attackKey) ? DefaultAttackKey : attackKey;
+            MinimalHud = minimalHud;
         }
 
         public bool Equals(UserSettings other)
             => Sensitivity.Equals(other.Sensitivity)
                && InvertY == other.InvertY
+               && MinimalHud == other.MinimalHud
                && string.Equals(GrabKey, other.GrabKey, StringComparison.OrdinalIgnoreCase)
                && string.Equals(DropThrowKey, other.DropThrowKey, StringComparison.OrdinalIgnoreCase)
                && string.Equals(AttackKey, other.AttackKey, StringComparison.OrdinalIgnoreCase);
@@ -41,6 +45,7 @@ namespace SheepYeet.Architecture.Model
             => HashCode.Combine(
                 Sensitivity,
                 InvertY,
+                MinimalHud,
                 GrabKey?.ToUpperInvariant(),
                 DropThrowKey?.ToUpperInvariant(),
                 AttackKey?.ToUpperInvariant());

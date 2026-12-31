@@ -22,7 +22,7 @@ namespace SheepYeet.Architecture.Operations.Settings
             string dropThrowKey = SanitizeKey(settings.DropThrowKey, UserSettings.DefaultDropThrowKey);
             string attackKey = SanitizeKey(settings.AttackKey, UserSettings.DefaultAttackKey);
 
-            UserSettings sanitized = new UserSettings(clampedSensitivity, settings.InvertY, grabKey, dropThrowKey, attackKey);
+            UserSettings sanitized = new UserSettings(clampedSensitivity, settings.InvertY, grabKey, dropThrowKey, attackKey, settings.MinimalHud);
             repository.Save(sanitized);
             return sanitized;
         }
