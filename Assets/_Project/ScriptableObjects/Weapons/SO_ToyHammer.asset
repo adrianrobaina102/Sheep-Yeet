@@ -16,7 +16,7 @@ MonoBehaviour:
   minForce: 6
   maxForce: 16
   chargeSpeed: 1.6
-  upwardForce: 5.5
+  upwardForce: 5
   range: 3
   hitRadius: 1.5
   cooldown: 0.55

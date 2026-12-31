@@ -221,6 +221,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void ApplyKnockback(Vector3 impulse)
         {
             knockbackTimer = 0.25f;
+            Body.linearVelocity = Vector3.zero;
             Body.AddForce(impulse, ForceMode.VelocityChange);
         }
 

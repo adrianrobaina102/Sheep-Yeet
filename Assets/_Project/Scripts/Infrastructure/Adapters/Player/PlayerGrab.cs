@@ -37,7 +37,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             playerCollider = GetComponent<Collider>();
             if (trajectoryPreview == null)
-                trajectoryPreview = GetComponent<ThrowTrajectoryPreview>() ?? gameObject.AddComponent<ThrowTrajectoryPreview>();
+                trajectoryPreview = GetComponent<ThrowTrajectoryPreview>();
+            if (trajectoryPreview == null)
+                trajectoryPreview = gameObject.AddComponent<ThrowTrajectoryPreview>();
         }
 
         public void Initialize(SO_PlayerGrab config, PlayerInputReader input, PlayerMelee playerMelee = null, int playerIndex = 0)

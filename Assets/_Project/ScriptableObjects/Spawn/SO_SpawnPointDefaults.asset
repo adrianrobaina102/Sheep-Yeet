@@ -16,7 +16,7 @@ MonoBehaviour:
   defaultType: 0
   defaultPosition: {x: 0, y: 0.2, z: 0}
   defaultRadius: 5
-  defaultInitialCount: 2
+  defaultInitialCount: 3
   defaultMaxActive: 3
   defaultRespawnInterval: 6
   obstacleCheckRadius: 0.75

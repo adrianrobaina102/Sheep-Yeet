@@ -7,10 +7,12 @@ namespace SheepYeet.Infrastructure.Adapters.Events.Effects
     public sealed class PinballSheepEvent : GameEventBehaviour
     {
         [SerializeField] private PhysicsMaterial bouncyMaterial;
-        [SerializeField, Min(0f)] private float initialHopForce = 4.5f;
+        [SerializeField, Min(0f)] private float initialHopForce = 7.5f;
+        [SerializeField, Min(1f)] private float hopPulseInterval = 4f;
 
         private readonly Dictionary<Collider, PhysicsMaterial> originalMaterials = new Dictionary<Collider, PhysicsMaterial>();
         private bool isActive;
+        private float pulseTimer;
 
         public override void OnStart()
         {
@@ -18,13 +20,21 @@ namespace SheepYeet.Infrastructure.Adapters.Events.Effects
                 return;
 
             isActive = true;
+            pulseTimer = hopPulseInterval;
             ApplyToFreeSheep(applyHop: true);
         }
 
         private void FixedUpdate()
         {
-            if (isActive)
-                ApplyToFreeSheep(applyHop: false);
+            if (!isActive)
+                return;
+
+            pulseTimer -= Time.fixedDeltaTime;
+            bool shouldPulse = pulseTimer <= 0f;
+            if (shouldPulse)
+                pulseTimer = hopPulseInterval;
+
+            ApplyToFreeSheep(applyHop: shouldPulse);
         }
 
         public override void OnEnd()
@@ -53,11 +63,14 @@ namespace SheepYeet.Infrastructure.Adapters.Events.Effects
                 if (animal == null || animal.IsGoat || animal.IsDelivered)
                     continue;
 
-                if (!animal.TryGetComponent(out Collider col) || originalMaterials.ContainsKey(col))
+                if (!animal.TryGetComponent(out Collider col))
                     continue;
 
-                originalMaterials[col] = col.sharedMaterial;
-                col.sharedMaterial = bouncyMaterial;
+                if (!originalMaterials.ContainsKey(col))
+                {
+                    originalMaterials[col] = col.sharedMaterial;
+                    col.sharedMaterial = bouncyMaterial;
+                }
 
                 if (applyHop && initialHopForce > 0f && animal.Body != null)
                 {

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: SO_ToyHammerUltimate
   m_EditorClassIdentifier: 
   weaponName: Toy Hammer Ultimate
-  minForce: 12
-  maxForce: 28
+  minForce: 10
+  maxForce: 21
   chargeSpeed: 1.3
-  upwardForce: 7.5
+  upwardForce: 5.5
   range: 3.4
   hitRadius: 2.5
   cooldown: 0.75

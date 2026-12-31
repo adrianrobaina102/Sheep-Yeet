@@ -36,8 +36,8 @@ MonoBehaviour:
   minBleatInterval: 30
   maxBleatInterval: 120
   pitchVariation: 0.1
-  screamRadius: 8
-  screamCooldown: 18
+  screamRadius: 12
+  screamCooldown: 10
   panicDuration: 2.5
   affectedSheepLayer:
     serializedVersion: 2

@@ -8,7 +8,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 {
     public sealed class DevTimeControls : MonoBehaviour
     {
-        private const string DevHelpText = "[DEV] 1: Ocultar | +/-: Tiempo | P: Pausa | 9: Fin";
+        private const string DevHelpText = "[DEV] 1: Ocultar | +/-: Tiempo | P: Pausa | 9: Fin | F1-F7/R: Eventos | 0: Parar";
 
         private RoundTimerOperation timerOperation;
         private SO_RoundConfig config;

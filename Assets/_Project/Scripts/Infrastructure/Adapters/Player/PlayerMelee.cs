@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SheepYeet.Architecture.Operations.Melee;
+using SheepYeet.Infrastructure.Adapters.Sheep;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -23,6 +24,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private PlayerInputReader input;
         private Transform cameraTransform;
         private Rigidbody playerBody;
+        private ThrowTrajectoryPreview trajectoryPreview;
         private int playerIndex;
         private MeleeWeaponObject equippedWeapon;
         private MeleeSwingOperation swingOp;
@@ -48,6 +50,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             if (weaponHoldPoint != null)
                 baseHoldRotation = weaponHoldPoint.localRotation;
+
+            trajectoryPreview = GetComponent<ThrowTrajectoryPreview>();
+            if (trajectoryPreview == null)
+                trajectoryPreview = gameObject.AddComponent<ThrowTrajectoryPreview>();
         }
 
         public void Initialize(PlayerInputReader input, Transform cameraTransform, int playerIndex = 0)
@@ -153,6 +159,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 charge01 = Mathf.Clamp01(charge01 + Time.deltaTime * swingOp.Data.ChargeSpeed);
                 OnChargeChanged?.Invoke(charge01);
                 ApplyHoldRotation(-charge01 * WindupAngle);
+                UpdateMeleePreview(equippedWeapon.Config);
                 return true;
             }
 
@@ -218,9 +225,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                 return;
 
             Vector3 horizontalForward = GetHorizontalForward();
-            Vector3 center = transform.position + horizontalForward * (config.Range * 0.55f);
-            Vector3 bottom = center + Vector3.down * 0.5f;
-            Vector3 top = center + Vector3.up * 1.5f;
+            ComputeSwingCapsule(config, horizontalForward, out Vector3 bottom, out Vector3 top);
 
             int hitCount = Physics.OverlapCapsuleNonAlloc(
                 bottom, top, config.HitRadius, hitBuffer, config.HitLayerMask, QueryTriggerInteraction.Ignore);
@@ -238,10 +243,10 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                     continue;
 
                 bool isProp = propLayer >= 0 && body.gameObject.layer == propLayer;
-                Sheep.SheepMovement movement = body.GetComponent<Sheep.SheepMovement>();
+                SheepMovement movement = body.GetComponent<SheepMovement>();
                 if (movement != null)
                 {
-                    Sheep.SheepObject sheep = body.GetComponent<Sheep.SheepObject>();
+                    SheepObject sheep = body.GetComponent<SheepObject>();
                     if (sheep != null && !sheep.CanPlayerInteract(playerIndex))
                         continue;
 
@@ -276,6 +281,60 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             }
         }
 
+        private void UpdateMeleePreview(SO_MeleeWeapon config)
+        {
+            if (trajectoryPreview == null || cameraTransform == null || swingOp == null || config == null)
+                return;
+
+            Vector3 horizontalForward = GetHorizontalForward();
+            SheepObject targetSheep = FindClosestTargetSheep(config, horizontalForward);
+            Vector3 origin = targetSheep != null
+                ? targetSheep.transform.position
+                : transform.position + horizontalForward * (config.Range * 0.6f) + Vector3.up * 0.6f;
+
+            BalloonSheep balloon = targetSheep != null ? targetSheep.GetComponent<BalloonSheep>() : null;
+            float force = swingOp.CalculateForce(charge01);
+            int ignoreMask = (1 << gameObject.layer) | (targetSheep != null ? (1 << targetSheep.gameObject.layer) : 0);
+
+            trajectoryPreview.Show(origin, horizontalForward, force, config.UpwardForce, 1f, balloon, ignoreMask);
+        }
+
+        private SheepObject FindClosestTargetSheep(SO_MeleeWeapon config, Vector3 horizontalForward)
+        {
+            ComputeSwingCapsule(config, horizontalForward, out Vector3 bottom, out Vector3 top);
+            int hitCount = Physics.OverlapCapsuleNonAlloc(
+                bottom, top, config.HitRadius, hitBuffer, config.HitLayerMask, QueryTriggerInteraction.Ignore);
+
+            SheepObject best = null;
+            float bestDistSq = float.MaxValue;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Rigidbody body = hitBuffer[i].attachedRigidbody;
+                if (body == null || body == playerBody)
+                    continue;
+
+                SheepObject sheep = body.GetComponent<SheepObject>();
+                if (sheep == null || !sheep.CanPlayerInteract(playerIndex))
+                    continue;
+
+                float distSq = (sheep.transform.position - transform.position).sqrMagnitude;
+                if (distSq < bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    best = sheep;
+                }
+            }
+
+            return best;
+        }
+
+        private void ComputeSwingCapsule(SO_MeleeWeapon config, Vector3 horizontalForward, out Vector3 bottom, out Vector3 top)
+        {
+            Vector3 center = transform.position + horizontalForward * (config.Range * 0.55f);
+            bottom = center + Vector3.down * 0.5f;
+            top = center + Vector3.up * 1.5f;
+        }
+
         private void NotifyWeaponStatus()
         {
             if (equippedWeapon == null || equippedWeapon.Config == null || swingOp == null)
@@ -296,6 +355,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private void CancelCharge()
         {
+            trajectoryPreview?.Hide();
             if (!isCharging)
                 return;
 
@@ -327,6 +387,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         private void ClearEquippedState()
         {
+            trajectoryPreview?.Hide();
             equippedWeapon = null;
             swingOp = null;
             isSwinging = false;

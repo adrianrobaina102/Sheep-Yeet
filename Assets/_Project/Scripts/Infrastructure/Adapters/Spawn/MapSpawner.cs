@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SheepYeet.Architecture.Operations.Spawn;
+using SheepYeet.Infrastructure.Adapters.Sheep;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
 
@@ -38,6 +39,7 @@ namespace SheepYeet.Infrastructure.Adapters.Spawn
         [SerializeField] private SO_SpawnTable defaultGoatWeights;
         [SerializeField] private SO_SpawnTable defaultWeaponWeights;
         [SerializeField] private SO_SpawnPointDefaults pointDefaults;
+        [SerializeField, Min(1)] private int maxFreeSheepInArena = 11;
 
         [Header("Spawn Points")]
         [SerializeField] private List<SpawnPointEntry> spawnPoints = new List<SpawnPointEntry>();
@@ -54,10 +56,15 @@ namespace SheepYeet.Infrastructure.Adapters.Spawn
 
         private void Update()
         {
+            int freeSheepCount = CountFreeSheepInArena();
+
             foreach (SpawnPointEntry point in spawnPoints)
             {
-                point.Active.RemoveAll(obj => obj == null);
+                point.Active.RemoveAll(obj => ShouldStopTracking(point.type, obj));
                 if (point.Active.Count >= GetMaxActive(point))
+                    continue;
+
+                if (point.type == SpawnCategory.Sheep && point.useDefaultProbabilities && freeSheepCount >= maxFreeSheepInArena)
                     continue;
 
                 point.Timer -= Time.deltaTime;
@@ -65,8 +72,26 @@ namespace SheepYeet.Infrastructure.Adapters.Spawn
                     continue;
 
                 SpawnOne(point);
+                if (point.type == SpawnCategory.Sheep)
+                    freeSheepCount++;
                 point.Timer = GetRespawnInterval(point);
             }
+        }
+
+        private static bool ShouldStopTracking(SpawnCategory type, GameObject obj)
+            => obj == null || (type == SpawnCategory.Sheep && obj.TryGetComponent(out SheepObject sheep) && sheep.Model.IsDelivered);
+
+        private static int CountFreeSheepInArena()
+        {
+            int count = 0;
+            IReadOnlyList<SheepMovement> all = SheepMovement.Active;
+            for (int i = 0; i < all.Count; i++)
+            {
+                SheepMovement animal = all[i];
+                if (animal != null && !animal.IsGoat && !animal.IsDelivered)
+                    count++;
+            }
+            return count;
         }
 
         private void SpawnOne(SpawnPointEntry point)

@@ -460,6 +460,7 @@ Todos los balances del juego viven en `Assets/_Project/ScriptableObjects/` para 
 - **Configuración (`ScriptableObjects/SO_RandomEventsConfig.asset`):** controla si se auto-disparan en `Normal`, `Developer` o `Sandbox` y el intervalo entre eventos (`minIntervalSeconds`, `maxIntervalSeconds`).
 - **Componentes en escena (`Game.unity` y `RanchArena.unity`):** `RandomEvents` (`RandomEventManager` + `DevEventControls` + hijos `GameEventBehaviour` en `Adapters/Events/Effects/`) y `Canvas/EventBannerText` (`EventBannerUI` con subtítulo irónico).
 - **Eventos implementados:**
-  - **Buenos:** `DoubleFeverEvent` (*Fiebre x2 + Turbo*), `WeaponRainEvent` (*Lluvia de Armas*), `GeneralNapEvent` (*Siesta General*) y `PiedPiperEvent` (*Flautista*).
+  - **Buenos:** `DoubleFeverEvent` (*Fiebre x2 + Turbo*), `WeaponRainEvent` (*Lluvia de Martillos*), `GeneralNapEvent` (*Siesta General*), `PiedPiperEvent` (*Flautista*) y `SheepRainEvent` (*Lluvia de Ovejas*).
   - **Caos:** `PinballSheepEvent` (*Ovejas Pinball*), `LunarGravityEvent` (*Gravedad Lunar*) y `InvertedControlsEvent` (*Controles Invertidos*).
-- **Atajos en modo `Developer`:** `F1`–`F7` lanzan cada evento, `R` lanza uno aleatorio y `0` detiene el evento activo.
+  - **Secreto (`ArenaBounds`):** si el jugador sale de los límites de la escena, lo devuelve al centro con *"¿A dónde vas, listillo?"* (`4 s` de velocidad `0.35x` + controles invertidos), y recicla ovejas/cabras/armas caídas.
+- **Atajos en modo `Developer`:** `F1`–`F8` lanzan cada evento, `R` lanza uno aleatorio y `0` detiene el evento activo.

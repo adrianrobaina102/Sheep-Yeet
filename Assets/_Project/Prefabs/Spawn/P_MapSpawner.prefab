@@ -48,6 +48,7 @@ MonoBehaviour:
   defaultGoatWeights: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6033, type: 2}
   defaultWeaponWeights: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6034, type: 2}
   pointDefaults: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6035, type: 2}
+  maxFreeSheepInArena: 11
   spawnPoints:
   - name: Spawn Sheep NO
     type: 0
@@ -85,10 +86,22 @@ MonoBehaviour:
     useDefaultArea: 0
     radius: 5.5
     initialCount: 2
-    maxActive: 3
+    maxActive: 2
     respawnInterval: 8
     useDefaultProbabilities: 1
     customProbabilities: []
+  - name: Spawn Goat Norte
+    type: 1
+    position: {x: 0, y: 0.2, z: 10}
+    useDefaultArea: 0
+    radius: 6
+    initialCount: 1
+    maxActive: 1
+    respawnInterval: 12
+    useDefaultProbabilities: 0
+    customProbabilities:
+    - variant: 12
+      weight: 100
   - name: Spawn Weapons Centro
     type: 2
     position: {x: 0, y: 0.5, z: 0}

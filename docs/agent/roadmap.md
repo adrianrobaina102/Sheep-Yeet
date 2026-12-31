@@ -11,7 +11,7 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` (auditoría técnica completa resuelta + Tooltips en `SO_`) y release **`v0.0.7`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.15`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
 - **Siguiente plan en 2 bloques** *(vista gráfica para el equipo en [roadmap-blocks.png](../images/roadmap-blocks.png))*:
   - **Bloque A (Gameplay, Caos y Armas):** Sistema de Eventos Aleatorios (4 Buenos vs 4 Caos + OVNI), armas a distancia físicas curradas (sin armas de fuego: Soplador/Aspirador + Lanzador de bolas de goma) y balanceo/testeo técnico.
   - **Bloque B (Flujo, Mapas y Pulido):** Pantalla de Inicio (`MainMenu`), botón "Menú Principal" en Pausa y Fin de Ronda, Spawner/Respawn de ovejas y armas, música de fondo + control de volumen en Ajustes, mapas nuevos y testeo final.
@@ -35,9 +35,9 @@
    - Ajustar rotaciones de agarre por arma (`BaseballBat`, `FryingPan`, `ToyHammer`) y balance fino de durabilidad/fuerzas.
 8. **Refactor de `GameBootstrapper` (Clean Code — futuro):**
    - Evitar que `GameBootstrapper` siga creciendo como `GameManager` cuando se añadan nuevos sistemas (como Eventos Aleatorios o el OVNI): que cada nuevo subsistema reciba sus dependencias una vez y gestione sus propias suscripciones.
-9. **Sistema de Eventos Aleatorios (Implementado en `Game.unity` y `RanchArena.unity` — 4 Buenos vs 3 Caos):**
-   - Arquitectura según `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation` + `RandomEventOperationTest`, `IGameEventEffect`, `RandomEventManager`, `SO_RandomEventsConfig`, `EventBannerUI` con subtítulo irónico y `DevEventControls`).
-   - **4 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Armas*, *Siesta General* y *Flautista (Ovejas Seguidoras)*.
+9. **Sistema de Eventos Aleatorios (Implementado en `Game.unity` y `RanchArena.unity` — 5 Buenos vs 3 Caos):**
+   - Arquitectura según `docs/diagrams/architecture/events-uml.drawio` (`RandomEventOperation` + `RandomEventOperationTest`, `IGameEventEffect`, `RandomEventManager`, `SO_RandomEventsConfig`, `EventBannerUI` con audio/pop/fondo irónico y `DevEventControls`).
+   - **5 Buenos:** *Fiebre x2 + Turbo*, *Lluvia de Martillos*, *Siesta General*, *Flautista (Ovejas Seguidoras)* y *Lluvia de Ovejas*.
    - **3 Caos:** *Ovejas Pinball*, *Gravedad Lunar* y *Controles Invertidos*.
 10. **Multijugador Local en Pantalla Dividida (2 Jugadores) *(Implementado en `v0.0.7`)*:**
     - Base completada (`SinglePlayer`, `CoopSplitScreen`, `VersusSplitScreen`, `SplitScreenCoordinator`, `CorralGroup` y `ResolveVersusWinnerOperation`).

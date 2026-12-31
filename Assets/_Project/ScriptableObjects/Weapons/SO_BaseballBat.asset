@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: SO_BaseballBat
   m_EditorClassIdentifier: 
   weaponName: Baseball Bat
-  minForce: 8
-  maxForce: 24
+  minForce: 7
+  maxForce: 18
   chargeSpeed: 1.8
-  upwardForce: 3.5
+  upwardForce: 4.2
   range: 3.2
   hitRadius: 1.2
   cooldown: 0.35

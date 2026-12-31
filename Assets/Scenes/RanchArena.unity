@@ -58788,6 +58788,7 @@ GameObject:
   - component: {fileID: 1900004224}
   - component: {fileID: 1900004225}
   - component: {fileID: 1900004227}
+  - component: {fileID: 1900004228}
   m_Layer: 0
   m_Name: RandomEvents
   m_TagString: Untagged
@@ -58834,6 +58835,7 @@ MonoBehaviour:
   - {fileID: 1900004224}
   - {fileID: 1900004225}
   - {fileID: 1900004227}
+  - {fileID: 1900004228}
 --- !u!114 &1900004213
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58869,7 +58871,7 @@ MonoBehaviour:
   players:
   - {fileID: 876410215}
   - {fileID: 1900001008}
-  speedMultiplier: 1.45
+  speedMultiplier: 1.6
   scoreMultiplier: 2
 --- !u!114 &1900004221
 MonoBehaviour:
@@ -58884,17 +58886,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Events.Effects.WeaponRainEvent
   eventId: WeaponRain
-  displayName: Lluvia de Armas
-  ironicMessage: El cielo hoy viene con sartenes y cero explicaciones.
+  displayName: Lluvia de Martillos
+  ironicMessage: "Martillos supremos del cielo. Ahora s\xED apunta al corral."
   durationSeconds: 4
   isPositive: 1
   weaponWeights: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6034, type: 2}
+  priorityWeaponPrefab: {fileID: 100001, guid: 9167ba07f2ab4c47870c38c19a429867, type: 3}
+  dropTargets:
+  - {fileID: 876410212}
+  - {fileID: 1900001005}
   areaCenter: {x: 0, y: 0, z: 0}
-  spawnRadius: 15
-  baseHeight: 12
-  heightStagger: 1.6
-  weaponCount: 6
-  maxSpawnedHistory: 12
+  spawnRadius: 7
+  baseHeight: 11
+  heightStagger: 1.4
+  weaponCount: 2
+  maxSpawnedHistory: 8
 --- !u!114 &1900004222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58947,7 +58953,8 @@ MonoBehaviour:
   durationSeconds: 14
   isPositive: 0
   bouncyMaterial: {fileID: 13400000, guid: 05c8e295c3e244a88655ac80ed2423e0, type: 2}
-  initialHopForce: 4.5
+  initialHopForce: 7.5
+  hopPulseInterval: 4
 --- !u!114 &1900004225
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58986,6 +58993,99 @@ MonoBehaviour:
   players:
   - {fileID: 876410215}
   - {fileID: 1900001008}
+--- !u!114 &1900004228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900004210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Events.Effects.SheepRainEvent
+  eventId: SheepRain
+  displayName: Lluvia de Ovejas
+  ironicMessage: Hoy llueve lana con probabilidad de rebote.
+  durationSeconds: 4
+  isPositive: 1
+  sheepWeights: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6032, type: 2}
+  areaCenter: {x: 0, y: 0, z: 0}
+  spawnRadius: 14
+  baseHeight: 10
+  heightStagger: 1.1
+  sheepCount: 5
+--- !u!1 &1900004300
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900004301}
+  - component: {fileID: 1900004302}
+  - component: {fileID: 1900004303}
+  m_Layer: 2
+  m_Name: ArenaBounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1900004301
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900004300}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1900004302
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900004300}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 72, y: 42, z: 72}
+  m_Center: {x: 0, y: 15, z: 0}
+--- !u!114 &1900004303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900004300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Environment.ArenaBounds
+  bannerUI: {fileID: 1900004205}
+  respawnPosition: {x: 0, y: 2.5, z: 0}
+  punishmentDuration: 4
+  punishmentSpeedMultiplier: 0.35
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -59014,3 +59114,4 @@ SceneRoots:
   - {fileID: 1900003000}
   - {fileID: 1900004005}
   - {fileID: 1900004211}
+  - {fileID: 1900004301}
