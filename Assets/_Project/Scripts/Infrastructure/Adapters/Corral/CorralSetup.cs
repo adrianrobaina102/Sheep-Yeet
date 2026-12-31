@@ -1,4 +1,6 @@
+using System;
 using SheepYeet.Architecture.Operations.Corral;
+using SheepYeet.Infrastructure.Adapters.Sheep;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Adapters.Corral
@@ -9,6 +11,19 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         [SerializeField] private CorralAudio corralAudio;
 
         public Transform DeliveryTarget => corralZone != null ? corralZone.transform : transform;
+        public event Action<SheepObject> OnSheepRemoved;
+
+        private void OnEnable()
+        {
+            if (corralZone != null)
+                corralZone.OnSheepRemoved += HandleSheepRemoved;
+        }
+
+        private void OnDisable()
+        {
+            if (corralZone != null)
+                corralZone.OnSheepRemoved -= HandleSheepRemoved;
+        }
 
         public void SetActive(bool active)
         {
@@ -30,5 +45,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             corralZone?.SetVersusLabel(visible, text, color);
 
         public void PlayDelivered() => corralAudio?.PlayDelivered();
+
+        private void HandleSheepRemoved(SheepObject animal) => OnSheepRemoved?.Invoke(animal);
     }
 }

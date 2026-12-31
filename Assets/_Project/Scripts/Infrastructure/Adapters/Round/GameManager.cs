@@ -180,7 +180,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private void HandleScoreChangedP2(ScoreState state)
         {
             scoreUI_P2?.UpdateScore(state);
-            if (state.DeliveredCount > lastDeliveredCountP2)
+            if (!hasBots && state.DeliveredCount > lastDeliveredCountP2)
                 corralGroup?.PlayDeliveredP2();
             lastDeliveredCountP2 = state.DeliveredCount;
         }
@@ -208,10 +208,13 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                     winner);
 
                 bool isVersus = matchMode == MatchMode.VersusSplitScreen;
-                string p1Label = isVersus ? "Jugador 1" : (matchMode == MatchMode.CoopSplitScreen ? "Equipo" : "J1 (Tú)");
-                string p2Label = isVersus ? "Jugador 2" : (matchMode == MatchMode.CoopSplitScreen ? "Los Bots" : "Bot Paco");
-                string p1Short = isVersus ? "J1" : (matchMode == MatchMode.CoopSplitScreen ? "Equipo" : "Tú");
-                string p2Short = isVersus ? "J2" : (matchMode == MatchMode.CoopSplitScreen ? "Bots" : "Bot Paco");
+                bool isCoopBots = matchMode == MatchMode.CoopSplitScreen && hasBots;
+                string p1Label = "Equipo Azul";
+                string p2Label = "Equipo Rojo";
+                string p1Short = isCoopBots ? "J1 y J2" : "Jugador 1";
+                string p2Short = isVersus ? "Jugador 2" : (isCoopBots ? "Paco y Pepe" : "Bot Paco");
+                string p1Emblem = isCoopBots ? "EQUIPO" : "J1";
+                string p2Emblem = isVersus ? "J2" : (isCoopBots ? "BOTS" : "BOT");
 
                 roundEndUI?.ShowVersus(
                     deliverOperation.CurrentScore,
@@ -226,7 +229,9 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                     p2Short,
                     matchMode == MatchMode.CoopSplitScreen ? 2 : 1,
                     hasBots,
-                    matchMode == MatchMode.CoopSplitScreen && hasBots ? 2 : 1);
+                    isCoopBots ? 2 : 1,
+                    p1Emblem,
+                    p2Emblem);
                 return;
             }
 

@@ -4,6 +4,7 @@ using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Corral;
 using SheepYeet.Infrastructure.Adapters.Corral;
 using SheepYeet.Infrastructure.Adapters.Events;
+using SheepYeet.Infrastructure.Adapters.Sheep;
 using SheepYeet.Infrastructure.Composition;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -12,12 +13,19 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 {
     public sealed class BotCoordinator : MonoBehaviour
     {
+        private const float TheftResetWindowSeconds = 12f;
+
         [Header("Bots Setup")]
         [SerializeField] private BotFarmerAI botPrefab;
         [SerializeField] private SO_BotConfig botConfig;
         [SerializeField] private RandomEventManager randomEventManager;
 
         private readonly List<BotFarmerAI> spawnedBots = new List<BotFarmerAI>();
+        private CorralGroup subscribedCorralGroup;
+        private Transform botCorralTransform;
+        private DeliverSheepOperation botDeliverOp;
+        private int consecutiveThefts;
+        private float lastTheftTime = -100f;
 
         public bool CanSpawnBots => botConfig != null;
 
@@ -25,12 +33,19 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         {
             if (randomEventManager != null)
                 randomEventManager.OnEventActiveChanged += HandleEventActiveChanged;
+            if (subscribedCorralGroup != null)
+            {
+                subscribedCorralGroup.OnBotCorralSheepRemoved -= HandleBotCorralSheepRemoved;
+                subscribedCorralGroup.OnBotCorralSheepRemoved += HandleBotCorralSheepRemoved;
+            }
         }
 
         private void OnDisable()
         {
             if (randomEventManager != null)
                 randomEventManager.OnEventActiveChanged -= HandleEventActiveChanged;
+            if (subscribedCorralGroup != null)
+                subscribedCorralGroup.OnBotCorralSheepRemoved -= HandleBotCorralSheepRemoved;
         }
 
         public bool InitializeAndSpawn(
@@ -44,6 +59,8 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return false;
 
             Transform corralTarget = corralGroup != null ? corralGroup.BotCorralTarget : null;
+            Transform humanCorralTarget = corralGroup != null ? corralGroup.HumanCorralTarget : null;
+            BindCorralTheftEvents(corralGroup, corralTarget, botOp);
             Transform[] activeHumans = CollectActiveHumanTransforms(matchMode, playerSetups);
             int botCount = matchMode == MatchMode.CoopSplitScreen ? 2 : 1;
 
@@ -62,7 +79,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             {
                 BotFarmerAI ally = spawnedBots.Count > 1 ? spawnedBots[1 - i] : null;
                 string displayName = i == 0 ? "BOT PACO" : "BOT PEPE";
-                spawnedBots[i].Initialize(displayName, botConfig, corralTarget, activeHumans, humanOp, botOp, ally);
+                spawnedBots[i].Initialize(displayName, botConfig, corralTarget, activeHumans, humanOp, botOp, ally, humanCorralTarget);
             }
 
             return spawnedBots.Count > 0;
@@ -78,6 +95,60 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         {
             for (int i = 0; i < spawnedBots.Count; i++)
                 spawnedBots[i]?.NotifyEventState(eventId, active);
+        }
+
+        private void BindCorralTheftEvents(CorralGroup corralGroup, Transform corralTarget, DeliverSheepOperation botOp)
+        {
+            if (subscribedCorralGroup != null)
+                subscribedCorralGroup.OnBotCorralSheepRemoved -= HandleBotCorralSheepRemoved;
+
+            subscribedCorralGroup = corralGroup;
+            botCorralTransform = corralTarget;
+            botDeliverOp = botOp;
+            consecutiveThefts = 0;
+            lastTheftTime = -100f;
+
+            if (subscribedCorralGroup != null && isActiveAndEnabled)
+                subscribedCorralGroup.OnBotCorralSheepRemoved += HandleBotCorralSheepRemoved;
+        }
+
+        private void HandleBotCorralSheepRemoved(SheepObject stolenSheep)
+        {
+            if (stolenSheep == null || spawnedBots.Count == 0)
+                return;
+
+            consecutiveThefts = Time.time - lastTheftTime <= TheftResetWindowSeconds ? consecutiveThefts + 1 : 1;
+            lastTheftTime = Time.time;
+
+            int remainingCount = botDeliverOp != null ? botDeliverOp.CurrentScore.DeliveredCount : 1;
+            bool severeTheft = consecutiveThefts >= 2 || remainingCount <= 0;
+            Vector3 stealPos = botCorralTransform != null ? botCorralTransform.position : stolenSheep.transform.position;
+
+            int defenderIndex = FindClosestBotIndex(stealPos);
+            spawnedBots[defenderIndex]?.NotifyCorralTheft(stolenSheep, stealPos, severeTheft);
+
+            if (severeTheft && spawnedBots.Count > 1)
+                spawnedBots[1 - defenderIndex]?.NotifyAllyCorralRevenge();
+        }
+
+        private int FindClosestBotIndex(Vector3 referencePos)
+        {
+            int bestIndex = 0;
+            float bestSq = float.MaxValue;
+            for (int i = 0; i < spawnedBots.Count; i++)
+            {
+                BotFarmerAI bot = spawnedBots[i];
+                if (bot == null)
+                    continue;
+
+                float sq = (bot.transform.position - referencePos).sqrMagnitude;
+                if (sq < bestSq)
+                {
+                    bestSq = sq;
+                    bestIndex = i;
+                }
+            }
+            return bestIndex;
         }
 
         private static BotFarmerAI CreateRuntimeBot(Vector3 pos, Quaternion rot)

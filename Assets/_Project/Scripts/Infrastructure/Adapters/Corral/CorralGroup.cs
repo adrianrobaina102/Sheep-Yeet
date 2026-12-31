@@ -1,4 +1,6 @@
+using System;
 using SheepYeet.Architecture.Operations.Corral;
+using SheepYeet.Infrastructure.Adapters.Sheep;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Adapters.Corral
@@ -16,7 +18,21 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         private DeliverSheepOperation activeOpP1;
         private DeliverSheepOperation activeOpP2;
 
+        public Transform HumanCorralTarget => corralP1 != null ? corralP1.DeliveryTarget : null;
         public Transform BotCorralTarget => corralP2 != null ? corralP2.DeliveryTarget : null;
+        public event Action<SheepObject> OnBotCorralSheepRemoved;
+
+        private void OnEnable()
+        {
+            if (corralP2 != null)
+                corralP2.OnSheepRemoved += HandleBotCorralSheepRemoved;
+        }
+
+        private void OnDisable()
+        {
+            if (corralP2 != null)
+                corralP2.OnSheepRemoved -= HandleBotCorralSheepRemoved;
+        }
 
         public void ConfigureSandbox()
         {
@@ -53,6 +69,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         public void PlayDeliveredP1() => corralP1?.PlayDelivered();
 
         public void PlayDeliveredP2() => corralP2?.PlayDelivered();
+
+        private void HandleBotCorralSheepRemoved(SheepObject animal) => OnBotCorralSheepRemoved?.Invoke(animal);
 
         private static void ConfigureCorral(
             CorralSetup corral,

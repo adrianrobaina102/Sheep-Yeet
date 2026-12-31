@@ -14,9 +14,24 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
     public sealed class BotFarmerAI : MonoBehaviour
     {
+        private const int PlayerLayerBit = 1 << 8;
         private const float DoubleFeverSpeedMultiplier = 1.45f;
         private const float InitialWarmupSeconds = 3.5f;
         private const float ComebackRageCooldownSeconds = 16f;
+        private const float BotCorralGoatRadius = 4.8f;
+        private const float GoatRejectCooldownSeconds = 4.5f;
+        private const float AllySeparationRadius = 2.15f;
+        private const float AllySeparationWeight = 0.75f;
+        private const float GoatDunkChance = 0.4f;
+        private const float TrollPlayCooldownSeconds = 15f;
+        private const float TrollLooseGoatChance = 0.35f;
+        private const float TrollStealChance = 0.28f;
+        private const float TrollStealLeadThreshold = 150f;
+        private const float TrollMaxSearchRange = 10f;
+        private const float MaxGoatCarrySeconds = 6.5f;
+        private const float RevengeStealWindowSeconds = 14f;
+        private const float NearbyHumanCorralStealRange = 10.5f;
+        private const float NearbyStealScorePenalty = 4f;
         private const int RingOutBonusPoints = 1000000;
         private const float AvoidRayHeight = 0.6f;
         private const float AvoidAngleDegrees = 35f;
@@ -42,10 +57,12 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         [SerializeField] private Transform groundCheck;
 
         private readonly Collider[] weaponBuffer = new Collider[12];
+        private readonly RaycastHit[] throwCastBuffer = new RaycastHit[12];
         private Rigidbody rb;
         private CapsuleCollider botCollider;
         private string botName = "BOT PACO";
         private Transform corralTarget;
+        private Transform humanCorralTarget;
         private Transform[] humanPlayers;
         private DeliverSheepOperation humanDeliverOp;
         private DeliverSheepOperation botDeliverOp;
@@ -58,12 +75,20 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private float stateTimer;
         private float pauseTimer;
         private float comebackRageCooldownTimer;
+        private float lastEjectedGoatTimer;
+        private float trollCooldownTimer = 10f;
+        private float goatCarryTimer;
+        private float revengeStealWindowTimer;
         private int aggroHits;
         private Transform rageTarget;
         private Vector3 rageSourcePosition;
 
         private SheepObject targetSheep;
         private SheepObject heldSheep;
+        private SheepObject lastEjectedGoat;
+        private bool holdingGoat;
+        private bool dunkGoatIntoHumanCorral;
+        private bool targetingRevengeSteal;
         private Rigidbody heldBody;
         private Collider heldCollider;
         private float prevLinearDamping;
@@ -84,6 +109,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private float speechTimer;
 
         public SheepObject ReservedSheep => heldSheep != null ? heldSheep : targetSheep;
+        public bool IsHandlingGoat => holdingGoat || IsGoatObject(targetSheep);
 
         private void Awake()
         {
@@ -105,13 +131,15 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             Transform[] players,
             DeliverSheepOperation humanOp,
             DeliverSheepOperation botOp,
-            BotFarmerAI ally = null)
+            BotFarmerAI ally = null,
+            Transform playerCorralTarget = null)
         {
             botName = string.IsNullOrWhiteSpace(displayName) ? "BOT PACO" : displayName;
             if (botConfig != null)
                 config = botConfig;
 
             corralTarget = botCorralTarget;
+            humanCorralTarget = playerCorralTarget;
             humanPlayers = players;
             humanDeliverOp = humanOp;
             botDeliverOp = botOp;
@@ -213,6 +241,66 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             Say("¡Voy!");
         }
 
+        public void NotifyCorralTheft(SheepObject stolenSheep, Vector3 stealPos, bool escalateToRage)
+        {
+            if (!isInitialized || isRoundLocked)
+                return;
+
+            aggroHits++;
+            rageSourcePosition = stealPos;
+            rageTarget = FindClosestHumanPlayer(stealPos);
+
+            if (escalateToRage || aggroHits >= config.AggroThreshold)
+            {
+                if (escalateToRage && allyBot == null)
+                    revengeStealWindowTimer = RevengeStealWindowSeconds;
+
+                if (state == BotState.Stunned)
+                    return;
+
+                if (holdingGoat)
+                    return;
+
+                if (state == BotState.CarryToCorral)
+                    ReleaseHeldSheep(activateAbility: false);
+
+                if (rageTarget != null)
+                {
+                    EnterState(BotState.SearchSheep);
+                    TriggerRage(allowDuo: false);
+                    Say("¡Deja mi corral!");
+                    return;
+                }
+            }
+
+            if (state == BotState.SearchSheep && stolenSheep != null && !stolenSheep.Model.IsDelivered && !stolenSheep.IsHeld)
+            {
+                targetSheep = stolenSheep;
+                Say("¡Eh, ladrón!");
+                return;
+            }
+
+            Say("¡Eh, suelta eso!");
+        }
+
+        public void NotifyAllyCorralRevenge()
+        {
+            if (!isInitialized || isRoundLocked || humanCorralTarget == null)
+                return;
+
+            revengeStealWindowTimer = RevengeStealWindowSeconds;
+            if (state == BotState.SearchSheep && !IsHandlingGoat)
+            {
+                SheepObject stolen = FindStealableHumanSheep(float.MaxValue);
+                if (stolen != null)
+                {
+                    targetingRevengeSteal = true;
+                    targetSheep = stolen;
+                    Say("¡Ojo por ojo!");
+                }
+            }
+        }
+
         private void OnDisable()
         {
             ReleaseHeldSheep(activateAbility: false);
@@ -227,6 +315,12 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             UpdateGroundedState();
             if (comebackRageCooldownTimer > 0f)
                 comebackRageCooldownTimer -= Time.fixedDeltaTime;
+            if (lastEjectedGoatTimer > 0f)
+                lastEjectedGoatTimer -= Time.fixedDeltaTime;
+            if (trollCooldownTimer > 0f)
+                trollCooldownTimer -= Time.fixedDeltaTime;
+            if (revengeStealWindowTimer > 0f)
+                revengeStealWindowTimer -= Time.fixedDeltaTime;
 
             BotPacing pacing = EvaluateCurrentPacing();
 
@@ -283,8 +377,22 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             if (TryTriggerComebackRage(pacing))
                 return;
 
-            if (!IsValidTargetSheep(targetSheep))
-                targetSheep = FindBestSheep();
+            SheepObject threatGoat = FindThreatGoatInOwnCorral();
+            if (threatGoat != null && targetSheep != threatGoat)
+            {
+                dunkGoatIntoHumanCorral = Random.value < GoatDunkChance;
+                targetSheep = threatGoat;
+                Say(dunkGoatIntoHumanCorral ? "¡Esta va pa ti!" : "¡Fuera cabra!");
+            }
+
+            if (!IsValidAnimalTarget(targetSheep))
+            {
+                dunkGoatIntoHumanCorral = false;
+                targetingRevengeSteal = false;
+                targetSheep = threatGoat != null
+                    ? threatGoat
+                    : (TryPickRevengeStealTarget() ?? TryPickTrollTarget() ?? FindBestSheep());
+            }
 
             if (targetSheep == null)
             {
@@ -324,6 +432,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         {
             if (heldSheep == null || heldBody == null)
             {
+                holdingGoat = false;
                 EnterState(BotState.SearchSheep);
                 return;
             }
@@ -332,6 +441,12 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             {
                 Vector3 toHold = holdPoint.position - heldBody.position;
                 heldBody.linearVelocity = toHold * config.HoldSmoothSpeed;
+            }
+
+            if (holdingGoat)
+            {
+                TickEjectGoat(pacing);
+                return;
             }
 
             if (corralTarget == null)
@@ -345,6 +460,32 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 ThrowHeldSheep(pacing.ReactionPauseSeconds, distToCorral);
         }
 
+        private void TickEjectGoat(BotPacing pacing)
+        {
+            goatCarryTimer += Time.fixedDeltaTime;
+            Vector3 ejectTarget = humanCorralTarget != null ? humanCorralTarget.position : Vector3.zero;
+            Vector3 toTarget = ejectTarget - transform.position;
+            toTarget.y = 0f;
+            Vector3 throwDir = toTarget.sqrMagnitude > 0.01f ? toTarget.normalized : transform.forward;
+            float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier;
+
+            if (dunkGoatIntoHumanCorral && humanCorralTarget != null && goatCarryTimer < MaxGoatCarrySeconds)
+            {
+                MoveTowardsTarget(humanCorralTarget.position, speed);
+                float distToHuman = HorizontalDistance(transform.position, humanCorralTarget.position);
+                if (distToHuman <= config.ThrowTriggerDistance && HasClearThrowPath(humanCorralTarget, distToHuman))
+                    ThrowHeldGoat(throwDir, pacing.ReactionPauseSeconds);
+                return;
+            }
+
+            MoveTowardsTarget(transform.position + throwDir * 4f, speed);
+
+            bool playerAhead = HasNearbyBlocker(throwDir, 2.8f, PlayerLayerBit);
+            bool wallTooClose = HasNearbyBlocker(throwDir, 1.35f, config.ObstacleMask);
+            if (!playerAhead && !wallTooClose)
+                ThrowHeldGoat(throwDir, pacing.ReactionPauseSeconds);
+        }
+
         private bool HasClearThrowPath(Transform target, float horizontalDist)
         {
             Vector3 origin = transform.position + Vector3.up * 1.25f;
@@ -354,14 +495,53 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             if (dist <= 0.1f)
                 return true;
 
-            if (!Physics.SphereCast(origin, 0.52f, toTarget / dist, out RaycastHit hit, dist, config.ObstacleMask, QueryTriggerInteraction.Ignore))
+            int mask = config.ObstacleMask | PlayerLayerBit;
+            int hitCount = Physics.SphereCastNonAlloc(origin, 0.52f, toTarget / dist, throwCastBuffer, dist, mask, QueryTriggerInteraction.Ignore);
+            float closestDist = float.MaxValue;
+            Collider closestCollider = null;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = throwCastBuffer[i];
+                if (IsIgnoredThrowCollider(hit.transform, target))
+                    continue;
+
+                if (hit.distance < closestDist)
+                {
+                    closestDist = hit.distance;
+                    closestCollider = hit.collider;
+                }
+            }
+
+            if (closestCollider == null)
                 return true;
 
-            if (target.parent != null && hit.transform.IsChildOf(target.parent))
-                return true;
+            if (closestCollider.gameObject.layer == 8)
+                return false;
 
             // Avoid launching directly into a nearby obstacle like a tree, bale, or box
-            return hit.distance > 2.2f && horizontalDist <= 3.6f;
+            return closestDist > 2.2f && horizontalDist <= 3.6f;
+        }
+
+        private bool HasNearbyBlocker(Vector3 dir, float range, int mask)
+        {
+            Vector3 origin = transform.position + Vector3.up * 1.2f;
+            int hitCount = Physics.SphereCastNonAlloc(origin, 0.48f, dir, throwCastBuffer, range, mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hitCount; i++)
+            {
+                if (!IsIgnoredThrowCollider(throwCastBuffer[i].transform, humanCorralTarget))
+                    return true;
+            }
+            return false;
+        }
+
+        private bool IsIgnoredThrowCollider(Transform hitTransform, Transform goalTarget)
+        {
+            if (hitTransform == null || hitTransform.IsChildOf(transform))
+                return true;
+            if (heldSheep != null && hitTransform.IsChildOf(heldSheep.transform))
+                return true;
+            return goalTarget != null && goalTarget.parent != null && hitTransform.IsChildOf(goalTarget.parent);
         }
 
         private void TickEnraged(BotPacing pacing)
@@ -409,7 +589,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             EnterState(BotState.SearchSheep);
         }
 
-        private void TriggerRage()
+        private void TriggerRage(bool allowDuo = true)
         {
             if (rageTarget == null || !rageTarget.gameObject.activeInHierarchy)
                 rageTarget = FindClosestHumanPlayer(rageSourcePosition);
@@ -425,7 +605,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             stateTimer = config.MaxRageSeconds;
             Say("¡A por este!");
 
-            if (allyBot != null && Random.value < config.DuoRageChance)
+            if (allowDuo && allyBot != null && Random.value < config.DuoRageChance)
                 allyBot.JoinRage(rageTarget);
         }
 
@@ -440,7 +620,10 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private void GrabSheep(SheepObject sheep)
         {
             Rigidbody targetBody = sheep.GetComponent<Rigidbody>();
-            if (targetBody == null || targetBody.isKinematic || sheep.IsHeld || sheep.Model.IsDelivered)
+            bool canGrabDelivered = sheep.Model.IsDelivered &&
+                                    (IsGoatObject(sheep) || (sheep.AllowStealing && sheep.DeliveredOwnerIndex == 0));
+
+            if (targetBody == null || targetBody.isKinematic || sheep.IsHeld || (sheep.Model.IsDelivered && !canGrabDelivered))
             {
                 targetSheep = null;
                 return;
@@ -464,10 +647,48 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 
             heldSheep.OnEscapeRequested += HandleSheepEscape;
             heldSheep.NotifyGrabbed();
+            holdingGoat = IsGoatObject(heldSheep);
+            goatCarryTimer = 0f;
+            if (targetingRevengeSteal)
+            {
+                targetingRevengeSteal = false;
+                revengeStealWindowTimer = 0f;
+            }
 
-            pauseTimer = Random.Range(config.MinMicroPause, config.MaxMicroPause) * 0.55f;
+            pauseTimer = holdingGoat
+                ? config.MinMicroPause * 0.2f
+                : Random.Range(config.MinMicroPause, config.MaxMicroPause) * 0.55f;
             EnterState(BotState.CarryToCorral);
-            Say("¡Mía!");
+            if (holdingGoat)
+                Say(dunkGoatIntoHumanCorral ? "¡Pa tu corral!" : "¡Fuera bicho!");
+            else
+                Say("¡Mía!");
+        }
+
+        private void ThrowHeldGoat(Vector3 dir, float reactionPauseSeconds)
+        {
+            Rigidbody bodyToThrow = heldBody;
+            SheepObject thrownGoat = heldSheep;
+            float noise = config.AimNoiseDegrees * 0.5f;
+            Vector3 aimedDir = Quaternion.Euler(0f, Random.Range(-noise, noise), 0f) * dir;
+
+            ReleaseHeldSheep(activateAbility: true);
+
+            if (thrownGoat != null)
+            {
+                lastEjectedGoat = thrownGoat;
+                lastEjectedGoatTimer = GoatRejectCooldownSeconds;
+            }
+
+            if (bodyToThrow != null)
+            {
+                Vector3 impulse = aimedDir * (config.ThrowForce * 1.15f) + Vector3.up * (config.UpwardThrowForce * 1.1f);
+                bodyToThrow.AddForce(impulse, ForceMode.Impulse);
+            }
+
+            pauseTimer = reactionPauseSeconds * 0.45f;
+            EnterState(BotState.SearchSheep);
+            Say(humanCorralTarget != null ? "¡Devuelta!" : "¡Fuera!");
         }
 
         private void ThrowHeldSheep(float reactionPauseSeconds, float distanceToCorral)
@@ -514,6 +735,9 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             heldBody = null;
             heldCollider = null;
             heldSheep = null;
+            holdingGoat = false;
+            dunkGoatIntoHumanCorral = false;
+            goatCarryTimer = 0f;
 
             if (released != null)
             {
@@ -612,17 +836,18 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                     continue;
 
                 SheepObject candidate = m.SheepObject;
-                if (!IsValidTargetSheep(candidate))
+                float dist = HorizontalDistance(transform.position, candidate.transform.position);
+                bool isNearbyStealable = !IsValidTargetSheep(candidate) && IsNearbyStealableHumanSheep(candidate, dist);
+                if (!IsValidTargetSheep(candidate) && !isNearbyStealable)
                     continue;
 
-                float dist = HorizontalDistance(transform.position, candidate.transform.position);
-                bool isRelayNearby = dist <= config.GroundRelayRadius &&
+                bool isRelayNearby = !isNearbyStealable && dist <= config.GroundRelayRadius &&
                                      (allyBot == null || HorizontalDistance(allyBot.transform.position, candidate.transform.position) > dist + 1.2f);
 
                 if (candidate == allyReserved && !isRelayNearby)
                     continue;
 
-                float score = dist;
+                float score = dist + (isNearbyStealable ? NearbyStealScorePenalty : 0f);
                 if (isRelayNearby)
                     score *= 0.65f;
                 if (candidate.Model.Type == SheepType.Golden)
@@ -636,6 +861,208 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             }
 
             return best;
+        }
+
+        private bool IsNearbyStealableHumanSheep(SheepObject candidate, float horizontalDist)
+        {
+            return candidate != null
+                   && candidate.gameObject.activeInHierarchy
+                   && !candidate.IsHeld
+                   && candidate.Model.IsDelivered
+                   && candidate.AllowStealing
+                   && candidate.DeliveredOwnerIndex == 0
+                   && horizontalDist <= NearbyHumanCorralStealRange
+                   && candidate.transform.position.y - transform.position.y <= config.MaxHeightReachDifference;
+        }
+
+        private bool IsValidAnimalTarget(SheepObject candidate)
+        {
+            if (candidate == null || !candidate.gameObject.activeInHierarchy || candidate.IsHeld)
+                return false;
+
+            if (IsGoatObject(candidate))
+                return (IsGoatInOwnCorral(candidate) || (candidate == targetSheep && dunkGoatIntoHumanCorral))
+                       && !ShouldYieldGoatToAlly(candidate);
+
+            if (candidate.Model.IsDelivered)
+                return candidate == targetSheep && candidate.AllowStealing && candidate.DeliveredOwnerIndex == 0;
+
+            return IsValidTargetSheep(candidate);
+        }
+
+        private SheepObject TryPickRevengeStealTarget()
+        {
+            if (revengeStealWindowTimer <= 0f || humanCorralTarget == null)
+                return null;
+
+            SheepObject stolen = FindStealableHumanSheep(float.MaxValue);
+            if (stolen == null)
+                return null;
+
+            targetingRevengeSteal = true;
+            Say("¡Ojo por ojo!");
+            return stolen;
+        }
+
+        private SheepObject TryPickTrollTarget()
+        {
+            if (trollCooldownTimer > 0f || humanCorralTarget == null)
+                return null;
+
+            trollCooldownTimer = TrollPlayCooldownSeconds;
+            if (allyBot != null && allyBot.IsHandlingGoat)
+                return null;
+
+            int humanScore = humanDeliverOp != null ? humanDeliverOp.CurrentScore.TotalScore : 0;
+            int botScore = botDeliverOp != null ? botDeliverOp.CurrentScore.TotalScore : 0;
+            if (humanScore - botScore >= TrollStealLeadThreshold && Random.value < TrollStealChance)
+            {
+                SheepObject stolen = FindStealableHumanSheep(TrollMaxSearchRange);
+                if (stolen != null)
+                {
+                    dunkGoatIntoHumanCorral = false;
+                    Say("¡Prestada!");
+                    return stolen;
+                }
+            }
+
+            if (Random.value >= TrollLooseGoatChance)
+                return null;
+
+            SheepObject looseGoat = FindLooseGoatToTroll();
+            if (looseGoat != null)
+            {
+                dunkGoatIntoHumanCorral = true;
+                Say("¡Regalito!");
+            }
+            return looseGoat;
+        }
+
+        private SheepObject FindStealableHumanSheep(float maxSearchRange)
+        {
+            IReadOnlyList<SheepMovement> all = SheepMovement.Active;
+            SheepObject best = null;
+            float bestDist = maxSearchRange;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                SheepMovement m = all[i];
+                if (m == null || m.IsGoat || m.SheepObject == null)
+                    continue;
+
+                SheepObject candidate = m.SheepObject;
+                if (candidate.IsHeld || !candidate.Model.IsDelivered || !candidate.AllowStealing || candidate.DeliveredOwnerIndex != 0)
+                    continue;
+
+                float dist = HorizontalDistance(transform.position, candidate.transform.position);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = candidate;
+                }
+            }
+            return best;
+        }
+
+        private SheepObject FindLooseGoatToTroll()
+        {
+            IReadOnlyList<SheepMovement> all = SheepMovement.Active;
+            SheepObject best = null;
+            float bestDist = TrollMaxSearchRange;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                SheepMovement m = all[i];
+                if (m == null || !m.IsGoat || m.SheepObject == null)
+                    continue;
+
+                SheepObject candidate = m.SheepObject;
+                if (candidate.IsHeld || candidate.Model.IsDelivered || (candidate == lastEjectedGoat && lastEjectedGoatTimer > 0f))
+                    continue;
+
+                if (candidate.transform.position.y - transform.position.y > config.MaxHeightReachDifference || ShouldYieldGoatToAlly(candidate))
+                    continue;
+
+                float dist = HorizontalDistance(transform.position, candidate.transform.position);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = candidate;
+                }
+            }
+            return best;
+        }
+
+        private SheepObject FindThreatGoatInOwnCorral()
+        {
+            if (corralTarget == null)
+                return null;
+
+            if (allyBot != null && allyBot.IsHandlingGoat)
+                return null;
+
+            IReadOnlyList<SheepMovement> all = SheepMovement.Active;
+            SheepObject best = null;
+            float bestDist = float.MaxValue;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                SheepMovement m = all[i];
+                if (m == null || !m.IsGoat || m.SheepObject == null)
+                    continue;
+
+                SheepObject candidate = m.SheepObject;
+                if (candidate.IsHeld || (candidate == lastEjectedGoat && lastEjectedGoatTimer > 0f))
+                    continue;
+
+                if (!IsGoatInOwnCorral(candidate) || ShouldYieldGoatToAlly(candidate))
+                    continue;
+
+                float dist = HorizontalDistance(transform.position, candidate.transform.position);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = candidate;
+                }
+            }
+
+            return best;
+        }
+
+        private bool IsGoatInOwnCorral(SheepObject goat)
+        {
+            if (goat == null || !goat.gameObject.activeInHierarchy || corralTarget == null)
+                return false;
+
+            if (goat.Model.IsDelivered && goat.DeliveredOwnerIndex == 1)
+                return true;
+
+            return HorizontalDistance(goat.transform.position, corralTarget.position) <= BotCorralGoatRadius;
+        }
+
+        private bool ShouldYieldGoatToAlly(SheepObject goat)
+        {
+            if (allyBot == null || !allyBot.gameObject.activeInHierarchy)
+                return false;
+
+            if (allyBot.ReservedSheep == goat || allyBot.IsHandlingGoat)
+                return true;
+
+            if (allyBot.state != BotState.SearchSheep)
+                return false;
+
+            float myDist = HorizontalDistance(transform.position, goat.transform.position);
+            float allyDist = HorizontalDistance(allyBot.transform.position, goat.transform.position);
+            return allyDist + 0.5f < myDist;
+        }
+
+        private static bool IsGoatObject(SheepObject candidate)
+        {
+            if (candidate == null)
+                return false;
+
+            SheepMovement move = candidate.GetComponent<SheepMovement>();
+            return move != null && move.IsGoat;
         }
 
         private bool IsValidTargetSheep(SheepObject candidate)
@@ -683,19 +1110,39 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 dir = Quaternion.Euler(0f, wobble, 0f) * dir;
             }
 
-            Vector3 rayOrigin = transform.position + Vector3.up * AvoidRayHeight;
-            if (!Physics.Raycast(rayOrigin, dir, config.ObstacleAvoidDistance, config.ObstacleMask, QueryTriggerInteraction.Ignore))
+            dir = ApplyAllySeparation(dir);
+            int avoidMask = state == BotState.Enraged ? config.ObstacleMask : (config.ObstacleMask | PlayerLayerBit);
+            Vector3 rayOrigin = transform.position + dir * 0.55f + Vector3.up * AvoidRayHeight;
+            float rayRange = Mathf.Max(0.4f, config.ObstacleAvoidDistance - 0.55f);
+
+            if (!Physics.Raycast(rayOrigin, dir, rayRange, avoidMask, QueryTriggerInteraction.Ignore))
                 return dir;
 
             Vector3 rightDir = Quaternion.Euler(0f, AvoidAngleDegrees, 0f) * dir;
-            if (!Physics.Raycast(rayOrigin, rightDir, config.ObstacleAvoidDistance, config.ObstacleMask, QueryTriggerInteraction.Ignore))
+            if (!Physics.Raycast(transform.position + rightDir * 0.55f + Vector3.up * AvoidRayHeight, rightDir, rayRange, avoidMask, QueryTriggerInteraction.Ignore))
                 return rightDir;
 
             Vector3 leftDir = Quaternion.Euler(0f, -AvoidAngleDegrees, 0f) * dir;
-            if (!Physics.Raycast(rayOrigin, leftDir, config.ObstacleAvoidDistance, config.ObstacleMask, QueryTriggerInteraction.Ignore))
+            if (!Physics.Raycast(transform.position + leftDir * 0.55f + Vector3.up * AvoidRayHeight, leftDir, rayRange, avoidMask, QueryTriggerInteraction.Ignore))
                 return leftDir;
 
             return Vector3.Cross(Vector3.up, dir).normalized;
+        }
+
+        private Vector3 ApplyAllySeparation(Vector3 desiredDir)
+        {
+            if (state == BotState.Enraged || allyBot == null || !allyBot.gameObject.activeInHierarchy)
+                return desiredDir;
+
+            Vector3 away = transform.position - allyBot.transform.position;
+            away.y = 0f;
+            float dist = away.magnitude;
+            if (dist <= 0.001f || dist >= AllySeparationRadius)
+                return desiredDir;
+
+            float strength = (1f - dist / AllySeparationRadius) * AllySeparationWeight;
+            Vector3 blended = desiredDir + away.normalized * strength;
+            return blended.sqrMagnitude > 0.001f ? blended.normalized : desiredDir;
         }
 
         private void HandleStuckRecovery(Vector3 desiredDir)

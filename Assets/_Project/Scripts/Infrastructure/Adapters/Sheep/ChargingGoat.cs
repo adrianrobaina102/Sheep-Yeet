@@ -52,6 +52,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 TryStartCharge();
         }
 
+        public void OnGrabbed()
+        {
+            isCharging = false;
+            remainingBurst = 0;
+            movement.IsAbilityControllingMovement = false;
+        }
+
         public void OnReleased()
         {
             isCharging = false;
