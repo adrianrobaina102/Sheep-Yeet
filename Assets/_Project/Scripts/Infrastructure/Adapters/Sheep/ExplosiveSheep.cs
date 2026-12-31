@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Player;
@@ -12,6 +13,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     {
         private const int MaxAffectedBodies = 16;
         private const float PlayerKnockbackDuration = 0.35f;
+        private const float SabotageMinImpactSpeed = 0.8f;
+        private const float PostExplosionSuppressSeconds = 1.2f;
 
         [SerializeField] private SO_ExplosiveSheep config;
 
@@ -19,7 +22,13 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private readonly HashSet<Rigidbody> affectedBodies = new HashSet<Rigidbody>();
         private Rigidbody rb;
         private SheepMovement selfMovement;
+        private Coroutine sabotageRoutine;
         private bool isArmed;
+        private bool isSabotageFused;
+        private float postExplosionTimer;
+
+        public bool IsArmed => isArmed;
+        public bool SuppressOpponentDelivery => isArmed || isSabotageFused || postExplosionTimer > 0f;
 
         private void Awake()
         {
@@ -27,19 +36,39 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             selfMovement = GetComponent<SheepMovement>();
         }
 
+        private void OnDisable() => CancelSabotageFuse();
+
+        private void Update()
+        {
+            if (postExplosionTimer > 0f)
+                postExplosionTimer -= Time.deltaTime;
+        }
+
         public void OnGrabbed()
         {
+            CancelSabotageFuse();
             isArmed = false;
         }
 
         public void OnReleased()
         {
+            CancelSabotageFuse();
             isArmed = true;
         }
 
         public void OnDelivered()
         {
+            CancelSabotageFuse();
             isArmed = false;
+        }
+
+        public void TriggerSabotageFuse(float delaySeconds = 0.25f)
+        {
+            if (!isArmed || isSabotageFused || !gameObject.activeInHierarchy)
+                return;
+
+            isSabotageFused = true;
+            sabotageRoutine = StartCoroutine(SabotageFuseRoutine(delaySeconds));
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -47,18 +76,40 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             if (!isArmed || config == null)
                 return;
 
-            if (collision.relativeVelocity.magnitude < config.MinImpactSpeed)
+            float minSpeed = isSabotageFused ? SabotageMinImpactSpeed : config.MinImpactSpeed;
+            if (collision.relativeVelocity.magnitude < minSpeed)
             {
-                isArmed = false;
+                if (!isSabotageFused)
+                    isArmed = false;
                 return;
             }
 
             Explode();
         }
 
+        private IEnumerator SabotageFuseRoutine(float delaySeconds)
+        {
+            yield return new WaitForSeconds(delaySeconds);
+            sabotageRoutine = null;
+            if (isArmed && isSabotageFused)
+                Explode();
+        }
+
+        private void CancelSabotageFuse()
+        {
+            isSabotageFused = false;
+            if (sabotageRoutine != null)
+            {
+                StopCoroutine(sabotageRoutine);
+                sabotageRoutine = null;
+            }
+        }
+
         private void Explode()
         {
+            CancelSabotageFuse();
             isArmed = false;
+            postExplosionTimer = PostExplosionSuppressSeconds;
 
             affectedBodies.Clear();
             int hitCount = Physics.OverlapSphereNonAlloc(

@@ -2,6 +2,12 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.18] — 2026-12-31
+
+### Fixed
+- **Sabotaje con Oveja Explosiva en corral contrario (`ExplosiveSheep`, `CorralZone`, `SheepObject` + trazabilidad de equipo):** propagado el bando del último jugador/bot que lanza o golpea la oveja (`PlayerGrab`, `PlayerMelee`, `PlayerSetup`, `SplitScreenCoordinator`, `BotFarmerAI`) para que, si entra armada en el corral rival, no sume puntos ni suene entrega contraria y detone con mecha rápida (`0.25 s` o impacto) sacando las ovejas del corral enemigo.
+- **Robo táctico global en IA (`BotFarmerAI`):** eliminado el límite artificial de `10.5 m` en `FindBestSheep` para que los bots consideren ovejas robables del corral humano desde cualquier punto del mapa (con sobrecoste normal `+7f`, prioridad `-1.5f` si van perdiendo o en venganza, y máximo `1` saqueador simultáneo en 2v2 vía `IsTargetingOpponentCorral`).
+
 ## [v0.0.17] — 2026-12-31
 
 ### Added

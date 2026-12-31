@@ -25,13 +25,11 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private const float GoatDunkChance = 0.4f;
         private const float TrollPlayCooldownSeconds = 15f;
         private const float TrollLooseGoatChance = 0.35f;
-        private const float TrollStealChance = 0.28f;
-        private const float TrollStealLeadThreshold = 150f;
         private const float TrollMaxSearchRange = 10f;
         private const float MaxGoatCarrySeconds = 6.5f;
         private const float RevengeStealWindowSeconds = 14f;
-        private const float NearbyHumanCorralStealRange = 10.5f;
-        private const float NearbyStealScorePenalty = 4f;
+        private const float NormalStealDistancePenalty = 7f;
+        private const float BehindStealDistanceBias = -1.5f;
         private const int RingOutBonusPoints = 1000000;
         private const float AvoidRayHeight = 0.6f;
         private const float AvoidAngleDegrees = 35f;
@@ -110,6 +108,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 
         public SheepObject ReservedSheep => heldSheep != null ? heldSheep : targetSheep;
         public bool IsHandlingGoat => holdingGoat || IsGoatObject(targetSheep);
+        public bool IsTargetingOpponentCorral => ReservedSheep != null && ReservedSheep.Model.IsDelivered && ReservedSheep.DeliveredOwnerIndex == 0;
 
         private void Awake()
         {
@@ -743,7 +742,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             {
                 released.OnEscapeRequested -= HandleSheepEscape;
                 if (released.gameObject.activeInHierarchy && released.gameObject.scene.isLoaded)
-                    released.NotifyReleased(false, activateAbility);
+                    released.NotifyReleased(false, activateAbility, 1);
             }
         }
 
@@ -828,6 +827,8 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             SheepObject best = null;
             float bestScore = float.MaxValue;
             SheepObject allyReserved = allyBot != null ? allyBot.ReservedSheep : null;
+            bool allyAlreadyRaiding = allyBot != null && allyBot.IsTargetingOpponentCorral;
+            float stealScoreOffset = ComputeStealScoreOffset();
 
             for (int i = 0; i < all.Count; i++)
             {
@@ -836,18 +837,19 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                     continue;
 
                 SheepObject candidate = m.SheepObject;
-                float dist = HorizontalDistance(transform.position, candidate.transform.position);
-                bool isNearbyStealable = !IsValidTargetSheep(candidate) && IsNearbyStealableHumanSheep(candidate, dist);
-                if (!IsValidTargetSheep(candidate) && !isNearbyStealable)
+                bool isFreeTarget = IsValidTargetSheep(candidate);
+                bool isStealTarget = !isFreeTarget && !allyAlreadyRaiding && IsStealableHumanSheep(candidate);
+                if (!isFreeTarget && !isStealTarget)
                     continue;
 
-                bool isRelayNearby = !isNearbyStealable && dist <= config.GroundRelayRadius &&
+                float dist = HorizontalDistance(transform.position, candidate.transform.position);
+                bool isRelayNearby = !isStealTarget && dist <= config.GroundRelayRadius &&
                                      (allyBot == null || HorizontalDistance(allyBot.transform.position, candidate.transform.position) > dist + 1.2f);
 
                 if (candidate == allyReserved && !isRelayNearby)
                     continue;
 
-                float score = dist + (isNearbyStealable ? NearbyStealScorePenalty : 0f);
+                float score = dist + (isStealTarget ? stealScoreOffset : 0f);
                 if (isRelayNearby)
                     score *= 0.65f;
                 if (candidate.Model.Type == SheepType.Golden)
@@ -863,7 +865,17 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             return best;
         }
 
-        private bool IsNearbyStealableHumanSheep(SheepObject candidate, float horizontalDist)
+        private float ComputeStealScoreOffset()
+        {
+            if (revengeStealWindowTimer > 0f)
+                return BehindStealDistanceBias;
+
+            int humanScore = humanDeliverOp != null ? humanDeliverOp.CurrentScore.TotalScore : 0;
+            int botScore = botDeliverOp != null ? botDeliverOp.CurrentScore.TotalScore : 0;
+            return botScore < humanScore ? BehindStealDistanceBias : NormalStealDistancePenalty;
+        }
+
+        private bool IsStealableHumanSheep(SheepObject candidate)
         {
             return candidate != null
                    && candidate.gameObject.activeInHierarchy
@@ -871,7 +883,6 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                    && candidate.Model.IsDelivered
                    && candidate.AllowStealing
                    && candidate.DeliveredOwnerIndex == 0
-                   && horizontalDist <= NearbyHumanCorralStealRange
                    && candidate.transform.position.y - transform.position.y <= config.MaxHeightReachDifference;
         }
 
@@ -910,23 +921,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return null;
 
             trollCooldownTimer = TrollPlayCooldownSeconds;
-            if (allyBot != null && allyBot.IsHandlingGoat)
-                return null;
-
-            int humanScore = humanDeliverOp != null ? humanDeliverOp.CurrentScore.TotalScore : 0;
-            int botScore = botDeliverOp != null ? botDeliverOp.CurrentScore.TotalScore : 0;
-            if (humanScore - botScore >= TrollStealLeadThreshold && Random.value < TrollStealChance)
-            {
-                SheepObject stolen = FindStealableHumanSheep(TrollMaxSearchRange);
-                if (stolen != null)
-                {
-                    dunkGoatIntoHumanCorral = false;
-                    Say("¡Prestada!");
-                    return stolen;
-                }
-            }
-
-            if (Random.value >= TrollLooseGoatChance)
+            if ((allyBot != null && allyBot.IsHandlingGoat) || Random.value >= TrollLooseGoatChance)
                 return null;
 
             SheepObject looseGoat = FindLooseGoatToTroll();
@@ -951,7 +946,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                     continue;
 
                 SheepObject candidate = m.SheepObject;
-                if (candidate.IsHeld || !candidate.Model.IsDelivered || !candidate.AllowStealing || candidate.DeliveredOwnerIndex != 0)
+                if (!IsStealableHumanSheep(candidate))
                     continue;
 
                 float dist = HorizontalDistance(transform.position, candidate.transform.position);

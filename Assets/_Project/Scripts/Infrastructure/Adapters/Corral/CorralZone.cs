@@ -1,4 +1,5 @@
 using System;
+using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Corral;
 using SheepYeet.Infrastructure.Adapters.Sheep;
 using TMPro;
@@ -87,6 +88,9 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             if (animal == null || animal.IsHeld || animal.Model.IsDelivered)
                 return;
 
+            if (TryHandleEnemyExplosiveSabotage(animal))
+                return;
+
             if (!deliverOperation.Execute(animal.Model, isGoat))
                 return;
 
@@ -94,6 +98,24 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             DampenDeliveredVelocity(animal);
             if (isSheep && !allowStealing)
                 animal.gameObject.layer = deliveredLayer;
+        }
+
+        private bool TryHandleEnemyExplosiveSabotage(SheepObject animal)
+        {
+            if (animal.Model.Type != SheepType.Explosive || ownerPlayerIndex < 0)
+                return false;
+
+            bool fromOpponent = animal.LastActorTeamIndex >= 0 && animal.LastActorTeamIndex != ownerPlayerIndex;
+            if (!fromOpponent || !animal.TryGetComponent(out ExplosiveSheep explosive))
+                return false;
+
+            if (!explosive.SuppressOpponentDelivery)
+                return false;
+
+            if (explosive.IsArmed)
+                explosive.TriggerSabotageFuse(0.25f);
+
+            return true;
         }
 
         private void DampenDeliveredVelocity(SheepObject animal)

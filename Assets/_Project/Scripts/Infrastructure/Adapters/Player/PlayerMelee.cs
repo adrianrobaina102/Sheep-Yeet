@@ -27,6 +27,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private Rigidbody playerBody;
         private ThrowTrajectoryPreview trajectoryPreview;
         private int playerIndex;
+        private int teamIndex;
         private MeleeWeaponObject equippedWeapon;
         private MeleeSwingOperation swingOp;
         private Quaternion baseHoldRotation = Quaternion.identity;
@@ -62,8 +63,11 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             this.input = input;
             this.cameraTransform = cameraTransform;
             this.playerIndex = playerIndex;
+            teamIndex = playerIndex;
             playerBody = GetComponent<Rigidbody>();
         }
+
+        public void SetTeamIndex(int index) => teamIndex = index;
 
         public void SetInfiniteDurability(bool infinite)
         {
@@ -253,7 +257,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
                     movement.ApplyKnockback(impulse);
                     if (sheep != null)
-                        sheep.NotifyReleased(true);
+                        sheep.NotifyReleased(true, true, teamIndex);
                 }
                 else
                 {

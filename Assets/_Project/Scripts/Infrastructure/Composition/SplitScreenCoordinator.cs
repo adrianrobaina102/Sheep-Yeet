@@ -22,7 +22,7 @@ namespace SheepYeet.Infrastructure.Composition
             int activePlayers = isSplitScreen ? 2 : 1;
 
             ConfigureHud(isSplitScreen);
-            ConfigurePlayers(playerSetups, activePlayers, timerOp, infiniteWeapons);
+            ConfigurePlayers(matchMode, playerSetups, activePlayers, timerOp, infiniteWeapons);
         }
 
         private void ConfigureHud(bool isSplitScreen)
@@ -41,6 +41,7 @@ namespace SheepYeet.Infrastructure.Composition
         }
 
         private static void ConfigurePlayers(
+            MatchMode matchMode,
             PlayerSetup[] playerSetups,
             int activePlayers,
             RoundTimerOperation timerOp,
@@ -54,7 +55,8 @@ namespace SheepYeet.Infrastructure.Composition
                 if (playerSetups[i] == null)
                     continue;
 
-                playerSetups[i].ConfigureSplitScreen(i, activePlayers);
+                int teamIndex = matchMode == MatchMode.VersusSplitScreen ? i : 0;
+                playerSetups[i].ConfigureSplitScreen(i, activePlayers, teamIndex);
                 playerSetups[i].BindRoundTimer(timerOp);
                 playerSetups[i].SetInfiniteWeaponDurability(infiniteWeapons);
             }
