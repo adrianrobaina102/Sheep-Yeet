@@ -15,5 +15,5 @@ MonoBehaviour:
   mode: 1
   matchMode: 0
   allowCorralStealing: 1
-  roundDurationSeconds: 120
+  roundDurationSeconds: 90
   devTimeStepSeconds: 10

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: SO_FryingPan
   m_EditorClassIdentifier: 
   weaponName: Frying Pan
-  minForce: 5
-  maxForce: 13
+  minForce: 6
+  maxForce: 14
   chargeSpeed: 1.5
-  upwardForce: 9.5
+  upwardForce: 5.8
   range: 2.6
   hitRadius: 1.8
   cooldown: 0.55
