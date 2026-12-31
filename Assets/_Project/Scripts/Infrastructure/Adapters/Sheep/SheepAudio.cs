@@ -38,7 +38,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public void PlayBleat(float volumeScale = 1f)
         {
-            if (config == null || config.BleatClips == null || config.BleatClips.Length == 0)
+            if (this == null || audioSource == null || config == null || config.BleatClips == null || config.BleatClips.Length == 0)
                 return;
 
             AudioClip clip = config.BleatClips[Random.Range(0, config.BleatClips.Length)];

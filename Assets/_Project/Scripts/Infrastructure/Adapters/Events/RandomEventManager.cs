@@ -1,3 +1,4 @@
+using System;
 using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Events;
 using SheepYeet.Infrastructure.Adapters.Round;
@@ -21,6 +22,9 @@ namespace SheepYeet.Infrastructure.Adapters.Events
         [SerializeField] private GameEventBehaviour[] eventEffects;
 
         private RandomEventOperation operation;
+        private string activeEventId;
+
+        public event Action<string, bool> OnEventActiveChanged;
 
         public int EventCount => eventEffects != null ? eventEffects.Length : 0;
 
@@ -80,17 +84,30 @@ namespace SheepYeet.Infrastructure.Adapters.Events
 
         private void HandleStateChanged(RandomEventState state)
         {
-            if (bannerUI == null)
-                return;
-
             if (!state.HasActiveEvent || state.ActiveIndex < 0 || state.ActiveIndex >= EventCount)
             {
-                bannerUI.Hide();
+                if (!string.IsNullOrEmpty(activeEventId))
+                {
+                    string endedId = activeEventId;
+                    activeEventId = null;
+                    OnEventActiveChanged?.Invoke(endedId, false);
+                }
+
+                bannerUI?.Hide();
                 return;
             }
 
             RandomEventDefinition def = eventEffects[state.ActiveIndex].Definition;
-            bannerUI.Show(def.DisplayName, state.ActiveRemainingSeconds, def.IsPositive, def.Subtitle);
+            if (activeEventId != def.Id)
+            {
+                if (!string.IsNullOrEmpty(activeEventId))
+                    OnEventActiveChanged?.Invoke(activeEventId, false);
+
+                activeEventId = def.Id;
+                OnEventActiveChanged?.Invoke(activeEventId, true);
+            }
+
+            bannerUI?.Show(def.DisplayName, state.ActiveRemainingSeconds, def.IsPositive, def.Subtitle);
         }
     }
 }

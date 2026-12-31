@@ -74,7 +74,12 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
         {
             scoreFormat = format;
             if (scoreText != null)
+            {
                 scoreText.color = color;
+                Vector2 size = scoreText.rectTransform.sizeDelta;
+                if (size.x < 420f)
+                    scoreText.rectTransform.sizeDelta = new Vector2(420f, size.y);
+            }
             RefreshDisplay();
         }
 

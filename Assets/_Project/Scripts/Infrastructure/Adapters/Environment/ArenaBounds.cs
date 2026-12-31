@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Events;
 using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Adapters.Sheep;
@@ -11,6 +12,9 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
     {
         private const string SecretEventTitle = "¿A dónde vas, listillo?";
         private const string SecretEventSubtitle = "Las vallas están por algo. Piernas de gelatina activadas.";
+        private const string BotRingOutTitle = "¡BOT EXPULSADO!";
+        private const string BotRingOutSubtitle = "Lo mandaste al rancho vecino: +1.000.000 pts para ti.";
+        private const float BotRingOutBannerDuration = 3.5f;
 
         private sealed class ActivePunishment
         {
@@ -26,6 +30,7 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private readonly List<ActivePunishment> activePunishments = new List<ActivePunishment>();
         private BoxCollider boundsCollider;
+        private float botRingOutBannerTimer;
 
         private void Awake()
         {
@@ -35,6 +40,13 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private void Update()
         {
+            if (botRingOutBannerTimer > 0f)
+            {
+                botRingOutBannerTimer -= Time.deltaTime;
+                if (botRingOutBannerTimer <= 0f && bannerUI != null && bannerUI.IsShowingEvent(BotRingOutTitle))
+                    bannerUI.Hide();
+            }
+
             if (activePunishments.Count == 0)
                 return;
 
@@ -75,6 +87,14 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
             if (player != null)
             {
                 PunishEscapedPlayer(player);
+                return;
+            }
+
+            BotFarmerAI bot = other.GetComponentInParent<BotFarmerAI>();
+            if (bot != null)
+            {
+                bot.HandleRingOut();
+                ShowBotRingOutBanner();
                 return;
             }
 
@@ -167,9 +187,21 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                 bannerUI.Hide();
         }
 
+        private void ShowBotRingOutBanner()
+        {
+            if (bannerUI == null)
+                return;
+
+            if (!bannerUI.HasActiveBanner || bannerUI.IsShowingEvent(BotRingOutTitle))
+            {
+                bannerUI.Show(BotRingOutTitle, BotRingOutBannerDuration, true, BotRingOutSubtitle);
+                botRingOutBannerTimer = BotRingOutBannerDuration;
+            }
+        }
+
         private void HideSecretBannerIfOwned()
         {
-            if (bannerUI != null && bannerUI.IsShowingEvent(SecretEventTitle))
+            if (bannerUI != null && (bannerUI.IsShowingEvent(SecretEventTitle) || bannerUI.IsShowingEvent(BotRingOutTitle)))
                 bannerUI.Hide();
         }
 

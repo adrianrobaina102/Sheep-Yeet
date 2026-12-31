@@ -87,7 +87,7 @@ namespace SheepYeet.Infrastructure.Composition
             if (playerAnimator != null)
             {
                 int headLayer = LayerMask.NameToLayer(settingsMenu != null ? "P1Head" : "P2Head");
-                playerAnimator.Initialize(playerInput, playerJump, playerGrab, playerMelee, playerCamera, headLayer);
+                playerAnimator.Initialize(playerCamera, headLayer, playerIndex);
             }
 
             JsonSettingsRepository repository = new JsonSettingsRepository();
