@@ -417,6 +417,10 @@ PrefabInstance:
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 100006, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6042, type: 3}
+      propertyPath: screenLabel
+      value: AJUSTES
+      objectReference: {fileID: 0}
+    - target: {fileID: 100006, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6042, type: 3}
       propertyPath: settingsMenu
       value: 
       objectReference: {fileID: 489648977}
@@ -469,9 +473,7 @@ PrefabInstance:
       propertyPath: labelText
       value: '1 JUGADOR
 
-        (VS BOT)
-
-        [Pulsa E]'
+        (VS BOT)'
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -520,9 +522,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6043, type: 3}
       propertyPath: labelText
-      value: 'SALIR
-
-        [Pulsa E]'
+      value: SALIR
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11760,6 +11760,7 @@ MonoBehaviour:
   sensitivitySlider: {fileID: 377865988}
   sensitivityValueText: {fileID: 1900000007}
   invertYToggle: {fileID: 1010935310}
+  minimalHudToggle: {fileID: 0}
   resetButton: {fileID: 1900000012}
   grabKeyButton: {fileID: 1900000043}
   grabKeyText: {fileID: 1900000047}
@@ -11774,19 +11775,6 @@ MonoBehaviour:
   gamepadStatusText: {fileID: 1900000474}
   roundConfig: {fileID: 11400000, guid: e3c3434e1799e2a4189807084db607cd, type: 2}
   backButton: {fileID: 1900000465}
---- !u!114 &1900009103
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 489648976}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60c1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Menu.MainMenuModeBanner
-  roundConfig: {fileID: 11400000, guid: e3c3434e1799e2a4189807084db607cd, type: 2}
 --- !u!114 &489648978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13461,9 +13449,7 @@ PrefabInstance:
       propertyPath: labelText
       value: '2 JUGADORES COOP
 
-        (VS 2 BOTS)
-
-        [Pulsa E]'
+        (VS 2 BOTS)'
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26701,9 +26687,7 @@ PrefabInstance:
       propertyPath: labelText
       value: '2 JUGADORES VS
 
-        (1 CONTRA 1)
-
-        [Pulsa E]'
+        (1 CONTRA 1)'
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -32891,9 +32875,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c6011, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Environment.CircleBoundaryManager
+  playerLayer:
+    serializedVersion: 2
+    m_Bits: 256
   hitColor: {r: 1, g: 0.25, b: 0.25, a: 0.55}
   patchSize: 6.5
   displayDuration: 0.6
+  nonPlayerHitVfxPrefab: {fileID: 0}
+  vfxLifetime: 2
 --- !u!1001 &1400917632
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -46117,6 +46106,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900000610}
   m_CullTransparentMesh: 1
+--- !u!114 &1900009103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489648976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Menu.MainMenuModeBanner
+  roundConfig: {fileID: 11400000, guid: e3c3434e1799e2a4189807084db607cd, type: 2}
 --- !u!1001 &1901485806
 PrefabInstance:
   m_ObjectHideFlags: 0
