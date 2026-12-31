@@ -27,7 +27,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                     return null;
 
                 SettingsDto dto = JsonUtility.FromJson<SettingsDto>(json);
-                return new UserSettings(dto.sensitivity, dto.invertY, dto.grabKey, dto.dropThrowKey, dto.attackKey);
+                return new UserSettings(dto.sensitivity, dto.invertY, dto.grabKey, dto.dropThrowKey, dto.attackKey, dto.minimalHud);
             }
             catch (Exception ex)
             {
@@ -46,7 +46,8 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                     invertY = settings.InvertY,
                     grabKey = settings.GrabKey,
                     dropThrowKey = settings.DropThrowKey,
-                    attackKey = settings.AttackKey
+                    attackKey = settings.AttackKey,
+                    minimalHud = settings.MinimalHud
                 };
 
                 string json = JsonUtility.ToJson(dto, true);
@@ -66,6 +67,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             public string grabKey;
             public string dropThrowKey;
             public string attackKey;
+            public bool minimalHud;
         }
     }
 }

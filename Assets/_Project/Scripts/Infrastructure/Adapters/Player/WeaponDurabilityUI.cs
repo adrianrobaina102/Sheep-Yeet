@@ -12,11 +12,38 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         [SerializeField] private TMP_Text statusText;
 
+        private bool hasWeapon;
+        private bool isMinimalHud;
+        private string lastWeaponName;
+        private int lastRemaining;
+        private int lastMax;
+        private bool lastInfinite;
+
         private void Awake() => Hide();
+
+        public void SetMinimalHud(bool minimal)
+        {
+            isMinimalHud = minimal;
+            if (isMinimalHud)
+            {
+                if (statusText != null)
+                    statusText.gameObject.SetActive(false);
+                return;
+            }
+
+            if (hasWeapon)
+                Show(lastWeaponName, lastRemaining, lastMax, lastInfinite);
+        }
 
         public void Show(string weaponName, int remainingHits, int maxHits, bool isInfinite)
         {
-            if (statusText == null)
+            hasWeapon = true;
+            lastWeaponName = weaponName;
+            lastRemaining = remainingHits;
+            lastMax = maxHits;
+            lastInfinite = isInfinite;
+
+            if (statusText == null || isMinimalHud)
                 return;
 
             statusText.gameObject.SetActive(true);
@@ -34,6 +61,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
         public void Hide()
         {
+            hasWeapon = false;
             if (statusText != null)
                 statusText.gameObject.SetActive(false);
         }

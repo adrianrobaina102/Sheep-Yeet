@@ -37,6 +37,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private WeaponDurabilityUI weaponDurabilityUI;
 
         private RoundTimerOperation boundRoundTimer;
+        private PlayerCrosshairUI crosshairUI;
         private int assignedPlayerIndex;
         private bool isSplitScreenMode;
         private bool hasStarted;
@@ -97,6 +98,8 @@ namespace SheepYeet.Infrastructure.Composition
             UserSettings currentSettings = loadSettings.Execute(defaults);
             playerLook.ApplySettings(currentSettings);
             playerInput.ApplyKeyBindings(currentSettings);
+            weaponDurabilityUI?.SetMinimalHud(currentSettings.MinimalHud);
+            InitializeCrosshair(playerIndex, currentSettings);
 
             if (settingsMenu != null)
             {
@@ -278,11 +281,40 @@ namespace SheepYeet.Infrastructure.Composition
                 boundRoundTimer.OnRoundEnded += HandleRoundEnded;
         }
 
+        private void InitializeCrosshair(int playerIndex, UserSettings settings)
+        {
+            Canvas canvas = ResolveHudCanvas();
+            if (canvas == null)
+                return;
+
+            crosshairUI = GetComponent<PlayerCrosshairUI>();
+            if (crosshairUI == null)
+                crosshairUI = gameObject.AddComponent<PlayerCrosshairUI>();
+
+            crosshairUI.Initialize(canvas.transform, playerCamera, cameraTransform, playerGrab, grabConfig, settings, playerIndex);
+        }
+
+        private Canvas ResolveHudCanvas()
+        {
+            Component[] anchors = { weaponDurabilityUI, throwChargeUI, settingsMenu, pauseMenu };
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                if (anchors[i] != null)
+                {
+                    Canvas canvas = anchors[i].GetComponentInParent<Canvas>(true);
+                    if (canvas != null)
+                        return canvas;
+                }
+            }
+            return null;
+        }
+
         private void HandleRoundEnded()
         {
             pauseMenu?.SetCanPause(false);
             throwChargeUI?.Hide();
             weaponDurabilityUI?.Hide();
+            crosshairUI?.SetVisible(false);
             SetGameplayActive(false);
         }
 
@@ -290,10 +322,13 @@ namespace SheepYeet.Infrastructure.Composition
         {
             playerLook.ApplySettings(settings);
             playerInput.ApplyKeyBindings(settings);
+            weaponDurabilityUI?.SetMinimalHud(settings.MinimalHud);
+            crosshairUI?.ApplySettings(settings);
         }
 
         private void OnSettingsMenuToggled(bool isOpen)
         {
+            crosshairUI?.SetVisible(!isOpen);
             if (pauseMenu == null)
             {
                 SetGameplayActive(!isOpen);
@@ -313,6 +348,7 @@ namespace SheepYeet.Infrastructure.Composition
             if (playerLook != null) playerLook.enabled = active;
             if (playerGrab != null) playerGrab.enabled = active;
             if (playerMelee != null) playerMelee.enabled = active;
+            crosshairUI?.SetVisible(active);
 
             Cursor.lockState = active ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !active;

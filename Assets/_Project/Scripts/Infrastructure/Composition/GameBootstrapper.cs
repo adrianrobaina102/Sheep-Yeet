@@ -90,6 +90,7 @@ namespace SheepYeet.Infrastructure.Composition
             devTimeControls?.Initialize(roundTimerOperation, roundConfig, roundTimerUI);
 
             splitScreenCoordinator?.Configure(matchMode, playerSetups, roundTimerOperation, infiniteWeapons);
+            ApplyInitialHudPreferences();
         }
 
         private void ConfigureScoreUIs(bool isVersus)
@@ -112,9 +113,15 @@ namespace SheepYeet.Infrastructure.Composition
         private void OnEnable()
         {
             if (deliverOperation != null)
+            {
                 deliverOperation.OnScoreChanged += HandleScoreChanged;
+                deliverOperation.OnPointsAwarded += HandlePointsAwarded;
+            }
             if (deliverOperationP2 != null)
+            {
                 deliverOperationP2.OnScoreChanged += HandleScoreChangedP2;
+                deliverOperationP2.OnPointsAwarded += HandlePointsAwardedP2;
+            }
             if (roundTimerOperation != null)
             {
                 roundTimerOperation.OnTimeChanged += HandleTimeChanged;
@@ -128,9 +135,15 @@ namespace SheepYeet.Infrastructure.Composition
         private void OnDisable()
         {
             if (deliverOperation != null)
+            {
                 deliverOperation.OnScoreChanged -= HandleScoreChanged;
+                deliverOperation.OnPointsAwarded -= HandlePointsAwarded;
+            }
             if (deliverOperationP2 != null)
+            {
                 deliverOperationP2.OnScoreChanged -= HandleScoreChangedP2;
+                deliverOperationP2.OnPointsAwarded -= HandlePointsAwardedP2;
+            }
             if (roundTimerOperation != null)
             {
                 roundTimerOperation.OnTimeChanged -= HandleTimeChanged;
@@ -143,7 +156,7 @@ namespace SheepYeet.Infrastructure.Composition
 
         private bool TryGetSharedSettingsMenu(out SettingsMenuUI menu)
         {
-            menu = playerSetups != null && playerSetups.Length > 1 && playerSetups[0] != null
+            menu = playerSetups != null && playerSetups.Length > 0 && playerSetups[0] != null
                 ? playerSetups[0].SettingsMenu
                 : null;
             return menu != null;
@@ -151,9 +164,27 @@ namespace SheepYeet.Infrastructure.Composition
 
         private void HandleSharedSettingsChanged(UserSettings settings)
         {
+            scoreUI?.SetMinimalHud(settings.MinimalHud);
+            scoreUI_P2?.SetMinimalHud(settings.MinimalHud);
             for (int i = 1; i < playerSetups.Length; i++)
                 playerSetups[i]?.ApplyUserSettings(settings);
         }
+
+        private void ApplyInitialHudPreferences()
+        {
+            if (TryGetSharedSettingsMenu(out SettingsMenuUI sharedSettings))
+            {
+                bool minimal = sharedSettings.CurrentSettings.MinimalHud;
+                scoreUI?.SetMinimalHud(minimal);
+                scoreUI_P2?.SetMinimalHud(minimal);
+            }
+        }
+
+        private void HandlePointsAwarded(int points, bool isPenalty)
+            => scoreUI?.ShowPointsPopup(points, isPenalty);
+
+        private void HandlePointsAwardedP2(int points, bool isPenalty)
+            => scoreUI_P2?.ShowPointsPopup(points, isPenalty);
 
         private void HandleScoreChanged(ScoreState state)
         {
