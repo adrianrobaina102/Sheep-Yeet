@@ -20,6 +20,8 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         [SerializeField] private RoundTimerUI roundTimerUI;
         [SerializeField] private RoundEndUI roundEndUI;
         [SerializeField] private BotCoordinator botCoordinator;
+        [SerializeField] private GameObject pauseHintRoot;
+        [SerializeField] private TextMeshProUGUI pauseHintText;
 
         private readonly ResolveVersusWinnerOperation versusWinnerOperation = new ResolveVersusWinnerOperation();
         private RecordRoundResultOperation recordOperation;
@@ -33,8 +35,6 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private int lastDeliveredCount;
         private int lastDeliveredCountP2;
         private TextMeshProUGUI modeBadgeText;
-        private GameObject pauseHintRoot;
-        private TextMeshProUGUI pauseHintText;
         private bool lastUsingGamepad;
 
         public void InitializeSandbox(
