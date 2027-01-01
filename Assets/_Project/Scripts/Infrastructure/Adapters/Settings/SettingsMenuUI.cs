@@ -354,9 +354,32 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
         private void CreateVolumeLabels(Transform sliderTransform)
         {
-            Text titleText = sliderTransform.GetComponentInChildren<Text>(true);
-            if (titleText != null)
+            Text existingTitle = sliderTransform.GetComponentInChildren<Text>(true);
+            if (existingTitle != null)
+            {
+                existingTitle.text = "Volumen";
+            }
+            else
+            {
+                GameObject titleGo = new GameObject("VolumeTitleText", typeof(RectTransform), typeof(Text));
+                titleGo.transform.SetParent(sliderTransform, false);
+                RectTransform titleRect = titleGo.GetComponent<RectTransform>();
+                titleRect.anchorMin = new Vector2(0f, 0.5f);
+                titleRect.anchorMax = new Vector2(0f, 0.5f);
+                titleRect.pivot = new Vector2(1f, 0.5f);
+                titleRect.anchoredPosition = new Vector2(-12f, 0f);
+                titleRect.sizeDelta = new Vector2(120f, 24f);
+
+                Text titleText = titleGo.GetComponent<Text>();
+                if (sensitivityValueText != null)
+                {
+                    titleText.font = sensitivityValueText.font;
+                    titleText.fontSize = sensitivityValueText.fontSize;
+                    titleText.color = sensitivityValueText.color;
+                }
+                titleText.alignment = TextAnchor.MiddleRight;
                 titleText.text = "Volumen";
+            }
 
             GameObject valueGo = new GameObject("VolumeValueText", typeof(RectTransform), typeof(Text));
             valueGo.transform.SetParent(sliderTransform, false);
