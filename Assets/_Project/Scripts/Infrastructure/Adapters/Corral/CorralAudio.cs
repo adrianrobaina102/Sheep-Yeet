@@ -44,12 +44,12 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             float fadeDuration = Mathf.Min(fadeOutSeconds, maxDurationSeconds * 0.5f);
             float holdDuration = Mathf.Max(0f, maxDurationSeconds - fadeDuration);
             if (holdDuration > 0f)
-                yield return new WaitForSeconds(holdDuration);
+                yield return new WaitForSecondsRealtime(holdDuration);
 
             float elapsed = 0f;
             while (elapsed < fadeDuration && audioSource.isPlaying)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 audioSource.volume = Mathf.Lerp(volume, 0f, Mathf.Clamp01(elapsed / fadeDuration));
                 yield return null;
             }

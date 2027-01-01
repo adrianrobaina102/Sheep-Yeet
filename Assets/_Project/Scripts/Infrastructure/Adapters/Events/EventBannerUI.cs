@@ -27,7 +27,11 @@ namespace SheepYeet.Infrastructure.Adapters.Events
         public bool HasActiveBanner => !string.IsNullOrEmpty(activeEventName);
         public bool IsShowingEvent(string eventName) => string.Equals(activeEventName, eventName);
 
-        private void Awake() => Hide();
+        private void Awake()
+        {
+            if (string.IsNullOrEmpty(activeEventName))
+                Hide();
+        }
 
         private void OnDestroy()
         {
@@ -107,9 +111,9 @@ namespace SheepYeet.Infrastructure.Adapters.Events
             if (audioSource == null)
             {
                 Transform host = transform.parent != null ? transform.parent : transform;
-                audioSource = host.GetComponent<AudioSource>();
-                if (audioSource == null)
-                    audioSource = host.gameObject.AddComponent<AudioSource>();
+                GameObject audioGo = new GameObject("EventBannerAudio", typeof(AudioSource));
+                audioGo.transform.SetParent(host, false);
+                audioSource = audioGo.GetComponent<AudioSource>();
                 audioSource.playOnAwake = false;
                 audioSource.spatialBlend = 0f;
             }
@@ -136,8 +140,12 @@ namespace SheepYeet.Infrastructure.Adapters.Events
             bgRect.anchorMin = srcRect.anchorMin;
             bgRect.anchorMax = srcRect.anchorMax;
             bgRect.pivot = srcRect.pivot;
-            bgRect.anchoredPosition = srcRect.anchoredPosition;
-            bgRect.sizeDelta = srcRect.sizeDelta + new Vector2(40f, 14f);
+            bgRect.anchoredPosition = srcRect.pivot.y > 0.9f
+                ? srcRect.anchoredPosition + new Vector2(0f, 6f)
+                : srcRect.anchoredPosition;
+            float clampedWidth = Mathf.Min(srcRect.sizeDelta.x, 640f);
+            srcRect.sizeDelta = new Vector2(clampedWidth, srcRect.sizeDelta.y);
+            bgRect.sizeDelta = new Vector2(clampedWidth + 24f, srcRect.sizeDelta.y + 12f);
 
             Image img = backdropRoot.GetComponent<Image>();
             img.color = new Color(0.05f, 0.06f, 0.1f, 0.72f);

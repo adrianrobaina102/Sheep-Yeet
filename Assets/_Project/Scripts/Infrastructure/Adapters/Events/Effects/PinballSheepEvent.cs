@@ -63,6 +63,9 @@ namespace SheepYeet.Infrastructure.Adapters.Events.Effects
                 if (animal == null || animal.IsGoat || animal.IsDelivered)
                     continue;
 
+                if (animal.TryGetComponent(out BouncySheep bouncy) && bouncy.IsBouncyActive)
+                    continue;
+
                 if (!animal.TryGetComponent(out Collider col))
                     continue;
 

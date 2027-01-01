@@ -39,7 +39,10 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             GameMode gameMode,
             SettingsMenuUI settingsMenu)
         {
+            UnsubscribeAll();
+
             matchMode = currentMatchMode;
+            activeGameMode = gameMode;
             sharedSettingsMenu = settingsMenu;
             hasBots = false;
 
@@ -49,7 +52,10 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             roundTimerUI?.SetVisible(false);
             roundEndUI?.Hide();
 
-            UpdateModeBadge(currentMatchMode, gameMode, false, false);
+            if (sharedSettingsMenu != null)
+                sharedSettingsMenu.OnSettingsChanged += HandleSharedSettingsChanged;
+
+            ApplyInitialHudPreferences(currentMatchMode, gameMode, false);
         }
 
         public void InitializeRound(
@@ -84,8 +90,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
         private void Start()
         {
-            if (deliverOperation != null)
-                ApplyInitialHudPreferences(matchMode, activeGameMode, hasBots);
+            ApplyInitialHudPreferences(matchMode, activeGameMode, hasBots);
         }
 
         private void OnDestroy() => UnsubscribeAll();

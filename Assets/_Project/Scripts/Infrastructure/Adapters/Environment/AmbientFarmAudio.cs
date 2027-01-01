@@ -42,6 +42,9 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private void SetupBackgroundMusic()
         {
+            if (backgroundMusicClip == null && (musicSource == null || musicSource.clip == null))
+                return;
+
             BackgroundMusicPlayer.ConfigureAndPlay(
                 gameObject,
                 musicSource,

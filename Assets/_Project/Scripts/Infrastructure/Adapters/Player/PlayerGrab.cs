@@ -243,6 +243,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
 
             float force = Mathf.Lerp(config.MinThrowForce, config.MaxThrowForce, charge01);
             Vector3 impulse = cameraTransform.forward * force + Vector3.up * config.UpwardThrowForce;
+            bodyToThrow.linearVelocity = Vector3.zero;
+            bodyToThrow.angularVelocity = Vector3.zero;
             bodyToThrow.AddForce(impulse, ForceMode.Impulse);
         }
 

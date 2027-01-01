@@ -55,6 +55,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep.States
             settledTimer += Time.fixedDeltaTime;
             if (context.IsUpright() && settledTimer >= UprightSettledTimeoutSeconds)
             {
+                context.RestoreUprightConstraints();
                 context.ChangeState(SheepState.Idle);
                 return;
             }

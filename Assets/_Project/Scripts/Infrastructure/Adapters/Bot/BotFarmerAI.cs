@@ -60,8 +60,9 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private const float NormalStealDistancePenalty = 13f;
         private const float BehindStealDistancePenalty = 9f;
         private const float RevengeStealDistancePenalty = 1.5f;
-        private const int RingOutBonusPoints = 1500;
+        private const int RingOutBonusPoints = 509;
         private const float RingOutCooldownSeconds = 4.5f;
+        private const float RingOutPlayerHitWindowSeconds = 4.0f;
         private const float AvoidRayHeight = 0.35f;
         private const float LowFenceRayHeight = -0.55f;
         private const float LowFenceHopDistance = 1.55f;
@@ -113,6 +114,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private float goatCarryTimer;
         private float revengeStealWindowTimer;
         private float ringOutCooldownTimer;
+        private float lastPlayerHitTime = -100f;
         private float fenceHopCooldownTimer;
         private float retargetTimer;
         private float stunImmunityTimer;
@@ -213,14 +215,16 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             if (isRoundLocked)
                 return false;
 
-            bool grantBonus = ringOutCooldownTimer <= 0f;
+            bool hitRecentlyByPlayer = lastPlayerHitTime >= 0f && (Time.time - lastPlayerHitTime) <= RingOutPlayerHitWindowSeconds;
+            bool grantBonus = hitRecentlyByPlayer && ringOutCooldownTimer <= 0f;
             if (grantBonus)
             {
                 humanDeliverOp?.GrantBonusPoints(RingOutBonusPoints);
                 ringOutCooldownTimer = RingOutCooldownSeconds;
             }
 
-            RespawnAtSafePoint("¡No vuelve a pasar!");
+            lastPlayerHitTime = -100f;
+            RespawnAtSafePoint(grantBonus ? "¡No vuelve a pasar!" : "¡Uy, me salí!");
             return grantBonus;
         }
 
@@ -230,7 +234,10 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             DropEquippedWeapon();
             transform.position = spawnPosition + Vector3.up * 0.5f;
             if (rb != null)
+            {
                 rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
             EnterState(BotState.SearchSheep);
             Say(customPhrase);
         }
@@ -255,6 +262,9 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         {
             if (!isInitialized || isRoundLocked)
                 return;
+
+            if (fromPlayer)
+                lastPlayerHitTime = Time.time;
 
             if (fromPlayer && stunImmunityTimer > 0f)
             {

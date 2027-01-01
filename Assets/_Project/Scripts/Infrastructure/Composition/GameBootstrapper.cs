@@ -3,6 +3,7 @@ using SheepYeet.Architecture.Operations.Corral;
 using SheepYeet.Architecture.Operations.Round;
 using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Corral;
+using SheepYeet.Infrastructure.Adapters.Environment;
 using SheepYeet.Infrastructure.Adapters.Round;
 using SheepYeet.Infrastructure.Adapters.Settings;
 using SheepYeet.Infrastructure.Config;
@@ -25,6 +26,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private RoundTimerUI roundTimerUI;
         [SerializeField] private DevTimeControls devTimeControls;
         [SerializeField] private SplitScreenCoordinator splitScreenCoordinator;
+        [SerializeField] private BackgroundMusicPlayer backgroundMusicPlayer;
 
         private void Awake()
         {
@@ -51,7 +53,7 @@ namespace SheepYeet.Infrastructure.Composition
         {
             corralGroup?.ConfigureSandbox();
             devTimeControls?.Initialize(null, roundConfig, roundTimerUI);
-            splitScreenCoordinator?.Configure(matchMode, playerSetups, null, infiniteWeapons);
+            splitScreenCoordinator?.Configure(matchMode, playerSetups, null, infiniteWeapons, sharedSettings);
             gameManager?.InitializeSandbox(matchMode, gameMode, sharedSettings);
         }
 
@@ -74,7 +76,8 @@ namespace SheepYeet.Infrastructure.Composition
             corralGroup?.ConfigureRound(hasOpponentTeam, allowStealing, deliverOperation, deliverOperationP2, p1CorralLabel, p2CorralLabel);
 
             devTimeControls?.Initialize(roundTimerOperation, roundConfig, roundTimerUI);
-            splitScreenCoordinator?.Configure(matchMode, playerSetups, roundTimerOperation, infiniteWeapons);
+            splitScreenCoordinator?.Configure(matchMode, playerSetups, roundTimerOperation, infiniteWeapons, sharedSettings);
+            backgroundMusicPlayer?.BindRoundTimer(roundTimerOperation);
 
             bool botsActive = botCoordinator != null &&
                               botCoordinator.InitializeAndSpawn(matchMode, corralGroup, playerSetups, deliverOperation, deliverOperationP2, roundTimerOperation);
