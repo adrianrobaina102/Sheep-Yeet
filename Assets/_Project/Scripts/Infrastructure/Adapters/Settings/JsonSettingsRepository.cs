@@ -73,11 +73,6 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             public bool minimalHud;
             public float masterVolume;
             public bool hasMasterVolume;
-            public bool invertY;
-            public string grabKey;
-            public string dropThrowKey;
-            public string attackKey;
-            public bool minimalHud;
         }
     }
 }

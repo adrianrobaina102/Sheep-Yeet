@@ -28,6 +28,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private RoundTimerOperation roundTimerOperation;
         private SettingsMenuUI sharedSettingsMenu;
         private MatchMode matchMode;
+        private GameMode activeGameMode;
         private bool hasBots;
         private int lastDeliveredCount;
         private int lastDeliveredCountP2;
@@ -64,6 +65,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             UnsubscribeAll();
 
             matchMode = currentMatchMode;
+            activeGameMode = gameMode;
             hasBots = rivalBotsActive;
             deliverOperation = humanOp;
             deliverOperationP2 = rivalOp;
@@ -78,6 +80,12 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
             SubscribeAll();
             ApplyInitialHudPreferences(currentMatchMode, gameMode, rivalBotsActive);
+        }
+
+        private void Start()
+        {
+            if (deliverOperation != null)
+                ApplyInitialHudPreferences(matchMode, activeGameMode, hasBots);
         }
 
         private void OnDestroy() => UnsubscribeAll();
