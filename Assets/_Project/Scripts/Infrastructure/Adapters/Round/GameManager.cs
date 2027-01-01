@@ -327,10 +327,10 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             pauseHintRoot = new GameObject("PauseHintBadge", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
             pauseHintRoot.transform.SetParent(canvas.transform, false);
             RectTransform bgRect = pauseHintRoot.GetComponent<RectTransform>();
-            bgRect.anchorMin = new Vector2(1f, 1f);
-            bgRect.anchorMax = new Vector2(1f, 1f);
-            bgRect.pivot = new Vector2(1f, 1f);
-            bgRect.anchoredPosition = new Vector2(-24f, -108f);
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.zero;
+            bgRect.pivot = Vector2.zero;
+            bgRect.anchoredPosition = new Vector2(24f, 20f);
             bgRect.sizeDelta = new Vector2(240f, 34f);
 
             UnityEngine.UI.Image bg = pauseHintRoot.GetComponent<UnityEngine.UI.Image>();
@@ -366,10 +366,10 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             GameObject go = new GameObject("CurrentModeBadge", typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(canvas.transform, false);
             RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-24f, -76f);
+            rect.anchorMin = new Vector2(1f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-24f, 20f);
             rect.sizeDelta = new Vector2(460f, 26f);
 
             modeBadgeText = go.GetComponent<TextMeshProUGUI>();
