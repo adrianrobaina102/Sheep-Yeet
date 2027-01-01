@@ -10,6 +10,9 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
         [SerializeField] private SettingsMenuUI settingsMenu;
         [SerializeField] private string screenLabel = "AJUSTES\n[Pulsa E]";
 
+        private TextMeshPro labelComponent;
+        private bool lastUsingGamepad;
+
         private void Awake()
         {
             CreateScreenLabel();
@@ -29,11 +32,29 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
 
         private void Update()
         {
+            UpdatePromptForActiveDevice();
+
             if (settingsMenu == null || !settingsMenu.IsOpen || settingsMenu.WasRebindingThisFrame)
                 return;
 
             if (WasCancelPressed())
                 HandleBackRequested();
+        }
+
+        private void UpdatePromptForActiveDevice()
+        {
+            if (labelComponent == null || string.IsNullOrWhiteSpace(screenLabel))
+                return;
+
+            bool usingGamepad = Gamepad.current != null
+                && (Keyboard.current == null || Gamepad.current.lastUpdateTime > Keyboard.current.lastUpdateTime);
+            if (usingGamepad == lastUsingGamepad)
+                return;
+
+            lastUsingGamepad = usingGamepad;
+            labelComponent.text = usingGamepad
+                ? screenLabel.Replace("[Pulsa E]", "[Pulsa X / Cuadrado]")
+                : screenLabel;
         }
 
         private static bool WasCancelPressed()
@@ -79,6 +100,7 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
             go.transform.localScale = new Vector3(1f / transform.localScale.x, 1f / transform.localScale.y, 1f);
 
             TextMeshPro label = go.AddComponent<TextMeshPro>();
+            labelComponent = label;
             label.text = screenLabel;
             label.fontSize = 3.5f;
             label.fontStyle = FontStyles.Bold;

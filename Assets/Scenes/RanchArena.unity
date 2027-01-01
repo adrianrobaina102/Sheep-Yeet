@@ -47533,8 +47533,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "CONTROLES DE MANDO\n\nMover: Stick Izquierdo\nC\xE1mara:
-    Stick Derecho\nSaltar: A / Cruz\nCoger: X / Cuadrado\nLanzar (mantener): RT /
-    R2\nGolpear melee (mantener): RB / R1\nPausa: Start / Menu\nAtr\xE1s (Men\xFA):
+    Stick Derecho\nSaltar: A / Cruz\nCoger: X / Cuadrado\nSoltar / Lanzar (mantener): RT /
+    R2\nGolpear Melee (mantener): RB / R1\nPausa: Start / Menu\nAtr\xE1s (Men\xFA):
     B / C\xEDrculo"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
