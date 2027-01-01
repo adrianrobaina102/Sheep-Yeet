@@ -2,6 +2,18 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.19] — 2027-01-01
+
+### Added
+- **Control de Volumen General (`UserSettings`, `SaveSettingsOperation`, `JsonSettingsRepository`, `SettingsMenuUI`):** slider de volumen (`0–100%`) persistido en `settings.json` (retrocompatible con archivos previos) aplicado al instante sobre `AudioListener.volume`.
+- **Priorización por valor de oveja (`BotTargetScorer` + `BotTargetScorerTest`):** cálculo en `Architecture/Domain/` que pondera distancia, puntos (`BasePoints`), relevo 2v2 y offset de robo para que el bot no ignore ovejas de alto valor cercanas.
+- **Hueco de música de fondo (`AmbientFarmAudio`):** campos `musicSource`, `backgroundMusicClip` y `musicVolume` listos sin errores si están vacíos, con aviso amistoso en consola para el equipo.
+- **Inmunidad tras golpes / Ring-Out justo (`PlayerMovement`, `ArenaBounds`, `PlayerMelee`):** gracia de `2.5 s` si al jugador le sacan a golpes (`¡Por los pelos!`), cooldown de `4.5 s` en Ring-Out bot (`+1.500 pts` y `"¡No vuelve a pasar!"`), y stun escalado en armas melee (`0.9–1.6 s` a jugadores, `+0.4 s` extra a bots) con gracia anti-stunlock.
+
+### Changed
+- **IA de Bots pulida (`BotFarmerAI`, `BotPacingCalculator`, `SO_BotConfig`, `GameBootstrapper`, `BotCoordinator`):** salto automático sobre vallas bajas del corral (`TryHopLowCorralFence`), cálculo balístico exacto en lanzamientos (`ComputeBallisticThrowImpulse`), `HoldPoint` elevado en `P_BotFarmer.prefab`, `CarryIntent` explícito (`DeliverOwn`, `EjectGoat`, `SabotageOpponent`), rabia táctica solo si el jugador lleva carga, modo Recta Final (`<= 25 s`) sin troleos de cabras, y curva adaptativa de 5 tramos (suave con principiantes, agresiva al remontar).
+- **Cabras, Globo y Spawns (`ScreamerGoat`, `ChargingGoat`, `SO_Goat_Screamer`, `SO_Goat_ChargePlayer`, `SO_BalloonSheep`, `P_MapSpawner`):** Cabra Gritona a `7 s` con onda sónica de `5.5 m` que empuja y hace soltar la oveja; `ChargePlayerGoat` con `0.7 s` de knockback + `ForceDrop()`; `BalloonSheep` con inflado uniforme (`1.4x`); y `Spawn Sheep Centro` centrado en `x = 0`.
+
 ## [v0.0.18] — 2026-12-31
 
 ### Fixed

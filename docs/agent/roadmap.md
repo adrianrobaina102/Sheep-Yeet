@@ -7,7 +7,7 @@
 ---
 
 ## 2. Estado Actual del Proyecto
-- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.18`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
+- **Estado actual:** Prototipo jugable en `develop` y release **`v0.0.19`** en `master` (historial detallado en [CHANGELOG.md](../../CHANGELOG.md)).
 - **Sistemas implementados:**
   - Arquitectura Hexagonal + Pure DI (`GameBootstrapper`, `GameManager`, `BotCoordinator`).
   - Flujo completo `MainMenu.unity` → `RanchArena.unity` (y escena de pruebas `Game.unity`) con pausa, ajustes persistentes (`UserSettings`), pantalla final comparativa y top récords (`records.json`).
