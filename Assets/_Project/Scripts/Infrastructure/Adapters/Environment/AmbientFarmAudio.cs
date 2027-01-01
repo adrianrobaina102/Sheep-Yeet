@@ -7,9 +7,20 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
         [SerializeField] private AudioClip customAmbientClip;
         [SerializeField, Range(0f, 0.25f)] private float volume = 0.04f;
 
+        [Header("Background Music")]
+        [SerializeField] private AudioSource musicSource;
+        [SerializeField] private AudioClip backgroundMusicClip;
+        [SerializeField, Range(0f, 1f)] private float musicVolume = 0.25f;
+
         private AudioClip proceduralBreeze;
 
         private void Awake()
+        {
+            SetupAmbientAudio();
+            SetupBackgroundMusic();
+        }
+
+        private void SetupAmbientAudio()
         {
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.loop = true;
@@ -27,6 +38,28 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
             proceduralBreeze = CreateGentleBreezeClip();
             source.clip = proceduralBreeze;
             source.Play();
+        }
+
+        private void SetupBackgroundMusic()
+        {
+            // ¡Feliz Año Nuevo compi! Cuando metas la música de fondo en Assets/_Project/Audio/Music/,
+            // cambia/asigna este musicSource o backgroundMusicClip en el Inspector y quita este comentario y el Debug.Log.
+            if (backgroundMusicClip == null && (musicSource == null || musicSource.clip == null))
+            {
+                Debug.Log("[Music] ¡Feliz Año Nuevo compi! Cambia este AudioSource / asigna tu clip de música de fondo y quita este Debug.Log.");
+                return;
+            }
+
+            AudioSource targetSource = musicSource != null ? musicSource : gameObject.AddComponent<AudioSource>();
+            if (targetSource.clip == null)
+                targetSource.clip = backgroundMusicClip;
+
+            targetSource.loop = true;
+            targetSource.playOnAwake = false;
+            targetSource.spatialBlend = 0f;
+            targetSource.volume = musicVolume;
+            if (!targetSource.isPlaying)
+                targetSource.Play();
         }
 
         private static AudioClip CreateGentleBreezeClip()

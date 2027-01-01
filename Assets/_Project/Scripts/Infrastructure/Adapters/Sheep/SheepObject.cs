@@ -68,6 +68,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             ability?.OnUndelivered();
         }
 
+        public void ClearLastActorTeam() => LastActorTeamIndex = -1;
+
         public void NotifyGrabbed()
         {
             IsHeld = true;

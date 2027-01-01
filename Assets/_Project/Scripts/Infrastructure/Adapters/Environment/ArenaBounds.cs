@@ -12,9 +12,13 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
     {
         private const string SecretEventTitle = "¿A dónde vas, listillo?";
         private const string SecretEventSubtitle = "Las vallas están por algo. Piernas de gelatina activadas.";
+        private const string KnockbackEscapeTitle = "¡Por los pelos!";
+        private const string KnockbackEscapeSubtitle = "Te sacaron a golpes. Respawn limpio, sin castigo.";
         private const string BotRingOutTitle = "¡BOT EXPULSADO!";
-        private const string BotRingOutSubtitle = "Lo mandaste al rancho vecino: +1.000.000 pts para ti.";
-        private const float BotRingOutBannerDuration = 3.5f;
+        private const string BotRingOutSubtitle = "Lo mandaste al rancho vecino: +1.500 pts. ¡Dice que no vuelve a pasar!";
+        private const float TemporaryBannerDuration = 3.5f;
+        private const float KnockbackGraceWindowSeconds = 2.5f;
+        private const float PlayerRespawnCooldownSeconds = 1.5f;
 
         private sealed class ActivePunishment
         {
@@ -29,8 +33,10 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
         [SerializeField, Range(0.2f, 1f)] private float punishmentSpeedMultiplier = 0.35f;
 
         private readonly List<ActivePunishment> activePunishments = new List<ActivePunishment>();
+        private readonly Dictionary<PlayerMovement, float> lastRespawnTimes = new Dictionary<PlayerMovement, float>();
         private BoxCollider boundsCollider;
-        private float botRingOutBannerTimer;
+        private float temporaryBannerTimer;
+        private string activeTemporaryBannerTitle;
 
         private void Awake()
         {
@@ -40,11 +46,15 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private void Update()
         {
-            if (botRingOutBannerTimer > 0f)
+            if (temporaryBannerTimer > 0f)
             {
-                botRingOutBannerTimer -= Time.deltaTime;
-                if (botRingOutBannerTimer <= 0f && bannerUI != null && bannerUI.IsShowingEvent(BotRingOutTitle))
+                temporaryBannerTimer -= Time.deltaTime;
+                if (temporaryBannerTimer <= 0f && bannerUI != null && !string.IsNullOrEmpty(activeTemporaryBannerTitle)
+                    && bannerUI.IsShowingEvent(activeTemporaryBannerTitle))
+                {
                     bannerUI.Hide();
+                    activeTemporaryBannerTitle = null;
+                }
             }
 
             if (activePunishments.Count == 0)
@@ -93,8 +103,8 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
             BotFarmerAI bot = other.GetComponentInParent<BotFarmerAI>();
             if (bot != null)
             {
-                bot.HandleRingOut();
-                ShowBotRingOutBanner();
+                if (bot.HandleRingOut())
+                    ShowTemporaryBanner(BotRingOutTitle, BotRingOutSubtitle, true);
                 return;
             }
 
@@ -117,6 +127,18 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private void PunishEscapedPlayer(PlayerMovement player)
         {
+            if (lastRespawnTimes.TryGetValue(player, out float lastTime) && Time.time - lastTime < PlayerRespawnCooldownSeconds)
+                return;
+
+            lastRespawnTimes[player] = Time.time;
+
+            if (player.WasKnockedBackRecently(KnockbackGraceWindowSeconds))
+            {
+                TeleportToArena(player);
+                ShowTemporaryBanner(KnockbackEscapeTitle, KnockbackEscapeSubtitle, true);
+                return;
+            }
+
             if (IsPunished(player))
                 return;
 
@@ -187,21 +209,27 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                 bannerUI.Hide();
         }
 
-        private void ShowBotRingOutBanner()
+        private void ShowTemporaryBanner(string title, string subtitle, bool isPositive)
         {
             if (bannerUI == null)
                 return;
 
-            if (!bannerUI.HasActiveBanner || bannerUI.IsShowingEvent(BotRingOutTitle))
+            if (!bannerUI.HasActiveBanner || bannerUI.IsShowingEvent(title))
             {
-                bannerUI.Show(BotRingOutTitle, BotRingOutBannerDuration, true, BotRingOutSubtitle);
-                botRingOutBannerTimer = BotRingOutBannerDuration;
+                activeTemporaryBannerTitle = title;
+                temporaryBannerTimer = TemporaryBannerDuration;
+                bannerUI.Show(title, TemporaryBannerDuration, isPositive, subtitle);
             }
         }
 
         private void HideSecretBannerIfOwned()
         {
-            if (bannerUI != null && (bannerUI.IsShowingEvent(SecretEventTitle) || bannerUI.IsShowingEvent(BotRingOutTitle)))
+            if (bannerUI == null)
+                return;
+
+            if (bannerUI.IsShowingEvent(SecretEventTitle)
+                || bannerUI.IsShowingEvent(BotRingOutTitle)
+                || bannerUI.IsShowingEvent(KnockbackEscapeTitle))
                 bannerUI.Hide();
         }
 

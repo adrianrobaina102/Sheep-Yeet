@@ -26,6 +26,8 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         [SerializeField] private Text sensitivityValueText;
         [SerializeField] private Toggle invertYToggle;
         [SerializeField] private Toggle minimalHudToggle;
+        [SerializeField] private Slider volumeSlider;
+        [SerializeField] private Text volumeValueText;
         [SerializeField] private Button resetButton;
 
         [Header("Key Bindings UI")]
@@ -73,10 +75,12 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (!isInitialized)
             {
                 EnsureMinimalHudToggle();
+                EnsureVolumeSlider();
                 BindUIEvents();
                 isInitialized = true;
             }
 
+            AudioListener.volume = initialSettings.MasterVolume;
             RefreshUI(initialSettings);
             SetMenuOpen(false);
         }
@@ -98,6 +102,9 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         {
             if (sensitivitySlider != null)
                 sensitivitySlider.onValueChanged.AddListener(OnSensitivityChanged);
+
+            if (volumeSlider != null)
+                volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
 
             if (invertYToggle != null)
                 invertYToggle.onValueChanged.AddListener(OnInvertYChanged);
@@ -134,6 +141,9 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (sensitivitySlider != null)
                 sensitivitySlider.onValueChanged.RemoveListener(OnSensitivityChanged);
 
+            if (volumeSlider != null)
+                volumeSlider.onValueChanged.RemoveListener(OnVolumeChanged);
+
             if (invertYToggle != null)
                 invertYToggle.onValueChanged.RemoveListener(OnInvertYChanged);
 
@@ -168,19 +178,27 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         {
             UpdateSensitivityLabel(value);
             UpdateAndSave(new UserSettings(
-                value, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud));
+                value, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud, currentSettings.MasterVolume));
+        }
+
+        private void OnVolumeChanged(float value)
+        {
+            AudioListener.volume = Mathf.Clamp01(value);
+            UpdateVolumeLabel(value);
+            UpdateAndSave(new UserSettings(
+                currentSettings.Sensitivity, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud, value));
         }
 
         private void OnInvertYChanged(bool invert)
         {
             UpdateAndSave(new UserSettings(
-                currentSettings.Sensitivity, invert, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud));
+                currentSettings.Sensitivity, invert, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, currentSettings.MinimalHud, currentSettings.MasterVolume));
         }
 
         private void OnMinimalHudChanged(bool minimalHud)
         {
             UpdateAndSave(new UserSettings(
-                currentSettings.Sensitivity, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, minimalHud));
+                currentSettings.Sensitivity, currentSettings.InvertY, currentSettings.GrabKey, currentSettings.DropThrowKey, currentSettings.AttackKey, minimalHud, currentSettings.MasterVolume));
         }
 
         private void OnResetClicked()
@@ -278,7 +296,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
 
             rebindTarget = RebindTarget.None;
             rebindEndFrame = Time.frameCount;
-            UpdateAndSave(new UserSettings(currentSettings.Sensitivity, currentSettings.InvertY, grab, dropThrow, attack, currentSettings.MinimalHud));
+            UpdateAndSave(new UserSettings(currentSettings.Sensitivity, currentSettings.InvertY, grab, dropThrow, attack, currentSettings.MinimalHud, currentSettings.MasterVolume));
             RefreshKeyLabels(currentSettings);
         }
 
@@ -288,6 +306,7 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                 return;
 
             currentSettings = saveOperation.Execute(updated);
+            AudioListener.volume = currentSettings.MasterVolume;
             OnSettingsChanged?.Invoke(currentSettings);
         }
 
@@ -304,7 +323,64 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (minimalHudToggle != null)
                 minimalHudToggle.SetIsOnWithoutNotify(settings.MinimalHud);
 
+            if (volumeSlider != null)
+                volumeSlider.SetValueWithoutNotify(settings.MasterVolume);
+
+            UpdateVolumeLabel(settings.MasterVolume);
             RefreshKeyLabels(settings);
+        }
+
+        private void EnsureVolumeSlider()
+        {
+            if (volumeSlider != null || sensitivitySlider == null)
+                return;
+
+            GameObject clone = Instantiate(sensitivitySlider.gameObject, sensitivitySlider.transform.parent);
+            clone.name = "MasterVolumeSlider";
+            if (clone.transform is RectTransform rect && invertYToggle != null && invertYToggle.transform is RectTransform anchorRect)
+                rect.anchoredPosition = anchorRect.anchoredPosition + new Vector2(0f, -66f);
+
+            volumeSlider = clone.GetComponent<Slider>();
+            if (volumeSlider != null)
+            {
+                volumeSlider.minValue = 0f;
+                volumeSlider.maxValue = 1f;
+                volumeSlider.wholeNumbers = false;
+                volumeSlider.onValueChanged = new Slider.SliderEvent();
+            }
+
+            CreateVolumeLabels(clone.transform);
+        }
+
+        private void CreateVolumeLabels(Transform sliderTransform)
+        {
+            Text titleText = sliderTransform.GetComponentInChildren<Text>(true);
+            if (titleText != null)
+                titleText.text = "Volumen";
+
+            GameObject valueGo = new GameObject("VolumeValueText", typeof(RectTransform), typeof(Text));
+            valueGo.transform.SetParent(sliderTransform, false);
+            RectTransform valueRect = valueGo.GetComponent<RectTransform>();
+            valueRect.anchorMin = new Vector2(1f, 0.5f);
+            valueRect.anchorMax = new Vector2(1f, 0.5f);
+            valueRect.pivot = new Vector2(0f, 0.5f);
+            valueRect.anchoredPosition = new Vector2(10f, 0f);
+            valueRect.sizeDelta = new Vector2(56f, 24f);
+
+            volumeValueText = valueGo.GetComponent<Text>();
+            if (sensitivityValueText != null)
+            {
+                volumeValueText.font = sensitivityValueText.font;
+                volumeValueText.fontSize = sensitivityValueText.fontSize;
+                volumeValueText.color = sensitivityValueText.color;
+            }
+            volumeValueText.alignment = TextAnchor.MiddleLeft;
+        }
+
+        private void UpdateVolumeLabel(float value)
+        {
+            if (volumeValueText != null)
+                volumeValueText.text = $"{Mathf.RoundToInt(Mathf.Clamp01(value) * 100f)}%";
         }
 
         private void EnsureMinimalHudToggle()

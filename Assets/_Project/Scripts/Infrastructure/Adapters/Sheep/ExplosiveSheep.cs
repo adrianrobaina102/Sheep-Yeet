@@ -22,18 +22,20 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private readonly HashSet<Rigidbody> affectedBodies = new HashSet<Rigidbody>();
         private Rigidbody rb;
         private SheepMovement selfMovement;
+        private SheepObject selfObject;
         private Coroutine sabotageRoutine;
         private bool isArmed;
         private bool isSabotageFused;
         private float postExplosionTimer;
 
         public bool IsArmed => isArmed;
-        public bool SuppressOpponentDelivery => isArmed || isSabotageFused || postExplosionTimer > 0f;
+        public bool IsInPostExplosionCooldown => postExplosionTimer > 0f;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
             selfMovement = GetComponent<SheepMovement>();
+            selfObject = GetComponent<SheepObject>();
         }
 
         private void OnDisable() => CancelSabotageFuse();
@@ -64,9 +66,10 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public void TriggerSabotageFuse(float delaySeconds = 0.25f)
         {
-            if (!isArmed || isSabotageFused || !gameObject.activeInHierarchy)
+            if (isSabotageFused || postExplosionTimer > 0f || !gameObject.activeInHierarchy)
                 return;
 
+            isArmed = true;
             isSabotageFused = true;
             sabotageRoutine = StartCoroutine(SabotageFuseRoutine(delaySeconds));
         }
@@ -110,6 +113,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
             CancelSabotageFuse();
             isArmed = false;
             postExplosionTimer = PostExplosionSuppressSeconds;
+            selfObject?.ClearLastActorTeam();
 
             affectedBodies.Clear();
             int hitCount = Physics.OverlapSphereNonAlloc(

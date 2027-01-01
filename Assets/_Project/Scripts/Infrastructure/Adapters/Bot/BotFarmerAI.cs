@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SheepYeet.Architecture.Domain;
 using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Corral;
+using SheepYeet.Architecture.Operations.Round;
 using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Adapters.Sheep;
 using SheepYeet.Infrastructure.Common;
@@ -14,24 +15,57 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
     public sealed class BotFarmerAI : MonoBehaviour
     {
+        private enum CarryIntent
+        {
+            DeliverOwn = 0,
+            EjectGoat = 1,
+            SabotageOpponent = 2
+        }
+
         private const int PlayerLayerBit = 1 << 8;
         private const float DoubleFeverSpeedMultiplier = 1.45f;
-        private const float InitialWarmupSeconds = 3.5f;
-        private const float ComebackRageCooldownSeconds = 16f;
+        private const float ExplosiveSabotageSpeedMultiplier = 1.35f;
+        private const float InitialWarmupSeconds = 1.8f;
+        private const float ComebackRageCooldownSeconds = 26f;
+        private const float ComebackRageMaxDistance = 6f;
+        private const float MaxEffectiveRageSeconds = 3.5f;
+        private const float RageAbandonElapsedSeconds = 2.0f;
+        private const float RageAbandonDistance = 7.5f;
         private const float BotCorralGoatRadius = 4.8f;
         private const float GoatRejectCooldownSeconds = 4.5f;
         private const float AllySeparationRadius = 2.15f;
         private const float AllySeparationWeight = 0.75f;
         private const float GoatDunkChance = 0.4f;
-        private const float TrollPlayCooldownSeconds = 15f;
-        private const float TrollLooseGoatChance = 0.35f;
-        private const float TrollMaxSearchRange = 10f;
+        private const float InitialTrollDelaySeconds = 22f;
+        private const float TrollPlayCooldownSeconds = 18f;
+        private const float OccasionalTrollCooldownSeconds = 20f;
+        private const float TrollRetryCooldownSeconds = 5f;
+        private const float OccasionalGoatTrollChance = 0.18f;
+        private const float WinningGoatTrollChance = 0.4f;
+        private const float DesperateTrollCooldownSeconds = 32f;
+        private const float DesperateExplosiveChance = 0.35f;
+        private const int MaxExplosiveSabotageAttemptsPerRound = 2;
+        private const int DesperateDeficitThreshold = 350;
+        private const int WinningLeadThreshold = 250;
+        private const float TrollMaxSearchRange = 16f;
+        private const float OccasionalGoatSearchRange = 12f;
         private const float MaxGoatCarrySeconds = 6.5f;
+        private const float MaxExplosiveSabotageCarrySeconds = 10f;
+        private const float MaxExplosiveFallbackThrowDistance = 9f;
+        private const float OwnExplosiveDropDistance = 4.5f;
+        private const float FinalStretchSeconds = 25f;
         private const float RevengeStealWindowSeconds = 14f;
-        private const float NormalStealDistancePenalty = 7f;
-        private const float BehindStealDistanceBias = -1.5f;
-        private const int RingOutBonusPoints = 1000000;
-        private const float AvoidRayHeight = 0.6f;
+        private const float RetargetIntervalSeconds = 0.45f;
+        private const float RetargetHysteresisMeters = 2.0f;
+        private const float NormalStealDistancePenalty = 13f;
+        private const float BehindStealDistancePenalty = 9f;
+        private const float RevengeStealDistancePenalty = 1.5f;
+        private const int RingOutBonusPoints = 1500;
+        private const float RingOutCooldownSeconds = 4.5f;
+        private const float AvoidRayHeight = 0.35f;
+        private const float LowFenceRayHeight = -0.55f;
+        private const float LowFenceHopDistance = 1.55f;
+        private const float LowFenceHopCooldownSeconds = 0.65f;
         private const float AvoidAngleDegrees = 35f;
         private const float StuckCheckInterval = 1.0f;
         private const float StuckMinDisplacementSq = 0.08f;
@@ -64,6 +98,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private Transform[] humanPlayers;
         private DeliverSheepOperation humanDeliverOp;
         private DeliverSheepOperation botDeliverOp;
+        private RoundTimerOperation roundTimerOp;
         private BotFarmerAI allyBot;
         private Vector3 spawnPosition;
         private bool isInitialized;
@@ -74,19 +109,22 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private float pauseTimer;
         private float comebackRageCooldownTimer;
         private float lastEjectedGoatTimer;
-        private float trollCooldownTimer = 10f;
+        private float trollCooldownTimer = InitialTrollDelaySeconds;
         private float goatCarryTimer;
         private float revengeStealWindowTimer;
+        private float ringOutCooldownTimer;
+        private float fenceHopCooldownTimer;
+        private float retargetTimer;
+        private float stunImmunityTimer;
         private int aggroHits;
+        private int explosiveSabotageAttempts;
         private Transform rageTarget;
         private Vector3 rageSourcePosition;
 
         private SheepObject targetSheep;
         private SheepObject heldSheep;
         private SheepObject lastEjectedGoat;
-        private bool holdingGoat;
-        private bool dunkGoatIntoHumanCorral;
-        private bool targetingRevengeSteal;
+        private CarryIntent carryIntent = CarryIntent.DeliverOwn;
         private Rigidbody heldBody;
         private Collider heldCollider;
         private float prevLinearDamping;
@@ -107,7 +145,8 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private float speechTimer;
 
         public SheepObject ReservedSheep => heldSheep != null ? heldSheep : targetSheep;
-        public bool IsHandlingGoat => holdingGoat || IsGoatObject(targetSheep);
+        public bool IsHandlingGoat => carryIntent == CarryIntent.EjectGoat || IsGoatObject(ReservedSheep);
+        public bool IsSabotagingOpponent => carryIntent == CarryIntent.SabotageOpponent;
         public bool IsTargetingOpponentCorral => ReservedSheep != null && ReservedSheep.Model.IsDelivered && ReservedSheep.DeliveredOwnerIndex == 0;
 
         private void Awake()
@@ -131,7 +170,8 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             DeliverSheepOperation humanOp,
             DeliverSheepOperation botOp,
             BotFarmerAI ally = null,
-            Transform playerCorralTarget = null)
+            Transform playerCorralTarget = null,
+            RoundTimerOperation roundTimerOperation = null)
         {
             botName = string.IsNullOrWhiteSpace(displayName) ? "BOT PACO" : displayName;
             if (botConfig != null)
@@ -142,12 +182,15 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             humanPlayers = players;
             humanDeliverOp = humanOp;
             botDeliverOp = botOp;
+            roundTimerOp = roundTimerOperation;
             allyBot = ally;
             spawnPosition = transform.position;
             isInitialized = config != null;
             isRoundLocked = false;
             state = BotState.SearchSheep;
+            carryIntent = CarryIntent.DeliverOwn;
             aggroHits = 0;
+            explosiveSabotageAttempts = 0;
             pauseTimer = InitialWarmupSeconds;
 
             EnsureAnchorPoints();
@@ -165,17 +208,23 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
         }
 
-        public void HandleRingOut()
+        public bool HandleRingOut()
         {
             if (isRoundLocked)
-                return;
+                return false;
 
-            humanDeliverOp?.GrantBonusPoints(RingOutBonusPoints);
-            RespawnAtSafePoint();
-            Say("¡Volando voy!");
+            bool grantBonus = ringOutCooldownTimer <= 0f;
+            if (grantBonus)
+            {
+                humanDeliverOp?.GrantBonusPoints(RingOutBonusPoints);
+                ringOutCooldownTimer = RingOutCooldownSeconds;
+            }
+
+            RespawnAtSafePoint("¡No vuelve a pasar!");
+            return grantBonus;
         }
 
-        public void RespawnAtSafePoint()
+        public void RespawnAtSafePoint(string customPhrase = "¡Casi!")
         {
             ReleaseHeldSheep(activateAbility: false);
             DropEquippedWeapon();
@@ -183,7 +232,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             if (rb != null)
                 rb.linearVelocity = Vector3.zero;
             EnterState(BotState.SearchSheep);
-            Say("¡Casi!");
+            Say(customPhrase);
         }
 
         public void NotifyEventState(string eventId, bool active)
@@ -202,10 +251,17 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             }
         }
 
-        public void TakeHit(bool fromPlayer, Vector3 impulse, Transform attackerTransform = null)
+        public void TakeHit(bool fromPlayer, Vector3 impulse, Transform attackerTransform = null, float extraStunSeconds = 0f)
         {
             if (!isInitialized || isRoundLocked)
                 return;
+
+            if (fromPlayer && stunImmunityTimer > 0f)
+            {
+                if (rb != null)
+                    rb.AddForce(impulse, ForceMode.VelocityChange);
+                return;
+            }
 
             ReleaseHeldSheep(activateAbility: false);
             DropEquippedWeapon();
@@ -220,8 +276,11 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 rageTarget = attackerTransform != null ? attackerTransform : FindClosestHumanPlayer(rageSourcePosition);
             }
 
+            float stunDuration = config.StunDuration + Mathf.Max(0f, extraStunSeconds);
             state = BotState.Stunned;
-            stateTimer = config.StunDuration;
+            stateTimer = stunDuration;
+            if (fromPlayer)
+                stunImmunityTimer = stunDuration + 0.7f;
             targetSheep = null;
             Say(fromPlayer ? "¡Oye!" : "¡Ay!");
         }
@@ -236,7 +295,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 
             rageTarget = target;
             EnterState(BotState.Enraged);
-            stateTimer = config.MaxRageSeconds;
+            stateTimer = Mathf.Min(config.MaxRageSeconds, MaxEffectiveRageSeconds);
             Say("¡Voy!");
         }
 
@@ -257,7 +316,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 if (state == BotState.Stunned)
                     return;
 
-                if (holdingGoat)
+                if (carryIntent == CarryIntent.EjectGoat || (carryIntent == CarryIntent.SabotageOpponent && IsGoatObject(heldSheep)))
                     return;
 
                 if (state == BotState.CarryToCorral)
@@ -288,15 +347,11 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return;
 
             revengeStealWindowTimer = RevengeStealWindowSeconds;
-            if (state == BotState.SearchSheep && !IsHandlingGoat)
+            if (state == BotState.SearchSheep && !IsSabotagingOpponent)
             {
-                SheepObject stolen = FindStealableHumanSheep(float.MaxValue);
-                if (stolen != null)
-                {
-                    targetingRevengeSteal = true;
-                    targetSheep = stolen;
-                    Say("¡Ojo por ojo!");
-                }
+                targetSheep = null;
+                retargetTimer = 0f;
+                Say("¡Ojo por ojo!");
             }
         }
 
@@ -320,6 +375,12 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 trollCooldownTimer -= Time.fixedDeltaTime;
             if (revengeStealWindowTimer > 0f)
                 revengeStealWindowTimer -= Time.fixedDeltaTime;
+            if (ringOutCooldownTimer > 0f)
+                ringOutCooldownTimer -= Time.fixedDeltaTime;
+            if (fenceHopCooldownTimer > 0f)
+                fenceHopCooldownTimer -= Time.fixedDeltaTime;
+            if (stunImmunityTimer > 0f)
+                stunImmunityTimer -= Time.fixedDeltaTime;
 
             BotPacing pacing = EvaluateCurrentPacing();
 
@@ -379,18 +440,28 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             SheepObject threatGoat = FindThreatGoatInOwnCorral();
             if (threatGoat != null && targetSheep != threatGoat)
             {
-                dunkGoatIntoHumanCorral = Random.value < GoatDunkChance;
+                bool dunk = !IsFinalStretch() && GetScoreDelta() >= 0 && Random.value < GoatDunkChance;
+                carryIntent = dunk ? CarryIntent.SabotageOpponent : CarryIntent.EjectGoat;
                 targetSheep = threatGoat;
-                Say(dunkGoatIntoHumanCorral ? "¡Esta va pa ti!" : "¡Fuera cabra!");
+                Say(dunk ? "¡Esta va pa ti!" : "¡Fuera cabra!");
             }
 
             if (!IsValidAnimalTarget(targetSheep))
             {
-                dunkGoatIntoHumanCorral = false;
-                targetingRevengeSteal = false;
+                carryIntent = CarryIntent.DeliverOwn;
+                retargetTimer = RetargetIntervalSeconds;
                 targetSheep = threatGoat != null
                     ? threatGoat
-                    : (TryPickRevengeStealTarget() ?? TryPickTrollTarget() ?? FindBestSheep());
+                    : (TryPickTrollTarget() ?? FindBestSheep());
+            }
+            else if (threatGoat == null && carryIntent == CarryIntent.DeliverOwn && !IsGoatObject(targetSheep))
+            {
+                retargetTimer -= Time.fixedDeltaTime;
+                if (retargetTimer <= 0f)
+                {
+                    retargetTimer = RetargetIntervalSeconds;
+                    TrySwitchToBetterSheep();
+                }
             }
 
             if (targetSheep == null)
@@ -399,7 +470,9 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return;
             }
 
-            float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier;
+            bool isExplosiveSabotage = carryIntent == CarryIntent.SabotageOpponent && !IsGoatObject(targetSheep);
+            float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier
+                          * (isExplosiveSabotage ? ExplosiveSabotageSpeedMultiplier : 1f);
             MoveTowardsTarget(targetSheep.transform.position, speed);
 
             if (HorizontalDistance(transform.position, targetSheep.transform.position) <= config.GrabDistance)
@@ -415,14 +488,17 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return false;
 
             Transform target = FindClosestHumanPlayer(transform.position);
-            if (target == null)
+            if (target == null || HorizontalDistance(transform.position, target.position) > ComebackRageMaxDistance)
+                return false;
+
+            if (!target.TryGetComponent(out PlayerGrab grab) || !grab.IsHolding)
                 return false;
 
             comebackRageCooldownTimer = ComebackRageCooldownSeconds;
             targetSheep = null;
             rageTarget = target;
             EnterState(BotState.Enraged);
-            stateTimer = config.MaxRageSeconds;
+            stateTimer = Mathf.Min(config.MaxRageSeconds, MaxEffectiveRageSeconds);
             Say("¡Deja de abusar!");
             return true;
         }
@@ -431,7 +507,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         {
             if (heldSheep == null || heldBody == null)
             {
-                holdingGoat = false;
+                carryIntent = CarryIntent.DeliverOwn;
                 EnterState(BotState.SearchSheep);
                 return;
             }
@@ -442,21 +518,49 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 heldBody.linearVelocity = toHold * config.HoldSmoothSpeed;
             }
 
-            if (holdingGoat)
+            bool carryingGoat = IsGoatObject(heldSheep);
+            if (carryingGoat)
             {
                 TickEjectGoat(pacing);
+                return;
+            }
+
+            goatCarryTimer += Time.fixedDeltaTime;
+            if (carryIntent == CarryIntent.SabotageOpponent && humanCorralTarget != null)
+            {
+                float sabSpeed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier * ExplosiveSabotageSpeedMultiplier;
+                MoveTowardsTarget(humanCorralTarget.position, sabSpeed);
+
+                float distToHuman = HorizontalDistance(transform.position, humanCorralTarget.position);
+                bool readyToBomb = distToHuman <= config.ThrowTriggerDistance && HasClearThrowPath(humanCorralTarget, distToHuman);
+                if (readyToBomb)
+                {
+                    ThrowHeldSheepToward(humanCorralTarget, pacing.ReactionPauseSeconds, distToHuman, "¡Boom pa ti!", 1.08f);
+                    return;
+                }
+
+                if (goatCarryTimer >= MaxExplosiveSabotageCarrySeconds)
+                {
+                    if (distToHuman <= MaxExplosiveFallbackThrowDistance)
+                        ThrowHeldSheepToward(humanCorralTarget, pacing.ReactionPauseSeconds, distToHuman, "¡Boom pa ti!", 1.08f);
+                    else
+                        carryIntent = CarryIntent.DeliverOwn;
+                }
                 return;
             }
 
             if (corralTarget == null)
                 return;
 
-            float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier * 0.92f;
+            float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier;
             MoveTowardsTarget(corralTarget.position, speed);
 
             float distToCorral = HorizontalDistance(transform.position, corralTarget.position);
-            if (distToCorral <= config.ThrowTriggerDistance && HasClearThrowPath(corralTarget, distToCorral))
-                ThrowHeldSheep(pacing.ReactionPauseSeconds, distToCorral);
+            float throwTrigger = heldSheep.Model.Type == SheepType.Explosive
+                ? Mathf.Min(config.ThrowTriggerDistance, OwnExplosiveDropDistance)
+                : config.ThrowTriggerDistance;
+            if (distToCorral <= throwTrigger && HasClearThrowPath(corralTarget, distToCorral))
+                ThrowHeldSheepToward(corralTarget, pacing.ReactionPauseSeconds, distToCorral, "¡Allá va!");
         }
 
         private void TickEjectGoat(BotPacing pacing)
@@ -468,7 +572,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             Vector3 throwDir = toTarget.sqrMagnitude > 0.01f ? toTarget.normalized : transform.forward;
             float speed = config.BaseMoveSpeed * pacing.SpeedMultiplier * eventSpeedMultiplier;
 
-            if (dunkGoatIntoHumanCorral && humanCorralTarget != null && goatCarryTimer < MaxGoatCarrySeconds)
+            if (carryIntent == CarryIntent.SabotageOpponent && humanCorralTarget != null && goatCarryTimer < MaxGoatCarrySeconds)
             {
                 MoveTowardsTarget(humanCorralTarget.position, speed);
                 float distToHuman = HorizontalDistance(transform.position, humanCorralTarget.position);
@@ -515,11 +619,13 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             if (closestCollider == null)
                 return true;
 
-            if (closestCollider.gameObject.layer == 8)
+            if (closestCollider.gameObject.layer == 8 && closestDist <= 3.5f)
                 return false;
 
-            // Avoid launching directly into a nearby obstacle like a tree, bale, or box
-            return closestDist > 2.2f && horizontalDist <= 3.6f;
+            if (closestDist <= 2.2f)
+                return false;
+
+            return horizontalDist <= 4.8f || closestDist >= dist - 1.5f;
         }
 
         private bool HasNearbyBlocker(Vector3 dir, float range, int mask)
@@ -561,13 +667,22 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return;
             }
 
+            float distToTarget = HorizontalDistance(transform.position, rageTarget.position);
+            float maxDuration = Mathf.Min(config.MaxRageSeconds, MaxEffectiveRageSeconds);
+            if (maxDuration - stateTimer >= RageAbandonElapsedSeconds && distToTarget > RageAbandonDistance)
+            {
+                Say("¡Paso, a por ovejas!");
+                FinishRage();
+                return;
+            }
+
             if (equippedWeapon == null)
                 TryGrabNearbyWeapon();
 
             float speed = config.BaseMoveSpeed * Mathf.Max(1.05f, pacing.SpeedMultiplier * 1.12f) * eventSpeedMultiplier;
             MoveTowardsTarget(rageTarget.position, speed);
 
-            if (HorizontalDistance(transform.position, rageTarget.position) <= config.MeleeAttackRange)
+            if (distToTarget <= config.MeleeAttackRange)
                 StrikeHumanPlayer(rageTarget);
         }
 
@@ -601,7 +716,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             }
 
             EnterState(BotState.Enraged);
-            stateTimer = config.MaxRageSeconds;
+            stateTimer = Mathf.Min(config.MaxRageSeconds, MaxEffectiveRageSeconds);
             Say("¡A por este!");
 
             if (allowDuo && allyBot != null && Random.value < config.DuoRageChance)
@@ -644,22 +759,24 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             if (botCollider != null && heldCollider != null)
                 Physics.IgnoreCollision(botCollider, heldCollider, true);
 
+            bool wasStolen = heldSheep.Model.IsDelivered;
             heldSheep.OnEscapeRequested += HandleSheepEscape;
             heldSheep.NotifyGrabbed();
-            holdingGoat = IsGoatObject(heldSheep);
+            bool grabbedGoat = IsGoatObject(heldSheep);
             goatCarryTimer = 0f;
-            if (targetingRevengeSteal)
-            {
-                targetingRevengeSteal = false;
+            if (grabbedGoat && carryIntent != CarryIntent.SabotageOpponent)
+                carryIntent = CarryIntent.EjectGoat;
+            if (wasStolen && !grabbedGoat)
                 revengeStealWindowTimer = 0f;
-            }
 
-            pauseTimer = holdingGoat
+            pauseTimer = grabbedGoat
                 ? config.MinMicroPause * 0.2f
                 : Random.Range(config.MinMicroPause, config.MaxMicroPause) * 0.55f;
             EnterState(BotState.CarryToCorral);
-            if (holdingGoat)
-                Say(dunkGoatIntoHumanCorral ? "¡Pa tu corral!" : "¡Fuera bicho!");
+            if (grabbedGoat)
+                Say(carryIntent == CarryIntent.SabotageOpponent ? "¡Pa tu corral!" : "¡Fuera bicho!");
+            else if (carryIntent == CarryIntent.SabotageOpponent)
+                Say("¡Toma bomba!");
             else
                 Say("¡Mía!");
         }
@@ -681,6 +798,8 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 
             if (bodyToThrow != null)
             {
+                bodyToThrow.linearVelocity = Vector3.zero;
+                bodyToThrow.angularVelocity = Vector3.zero;
                 Vector3 impulse = aimedDir * (config.ThrowForce * 1.15f) + Vector3.up * (config.UpwardThrowForce * 1.1f);
                 bodyToThrow.AddForce(impulse, ForceMode.Impulse);
             }
@@ -690,11 +809,16 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             Say(humanCorralTarget != null ? "¡Devuelta!" : "¡Fuera!");
         }
 
-        private void ThrowHeldSheep(float reactionPauseSeconds, float distanceToCorral)
+        private void ThrowHeldSheepToward(
+            Transform destination,
+            float reactionPauseSeconds,
+            float distanceToCorral,
+            string phrase,
+            float upwardBoost = 1f)
         {
             Rigidbody bodyToThrow = heldBody;
-            Vector3 toCorral = corralTarget != null
-                ? corralTarget.position - transform.position
+            Vector3 toCorral = destination != null
+                ? destination.position - transform.position
                 : transform.forward;
             toCorral.y = 0f;
 
@@ -706,15 +830,36 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
 
             if (bodyToThrow != null)
             {
-                float distanceFactor = Mathf.Clamp01(distanceToCorral / Mathf.Max(1f, config.ThrowTriggerDistance));
-                float scaledForce = Mathf.Lerp(7.4f, config.ThrowForce, distanceFactor);
-                Vector3 impulse = dir * scaledForce + Vector3.up * config.UpwardThrowForce;
+                bodyToThrow.linearVelocity = Vector3.zero;
+                bodyToThrow.angularVelocity = Vector3.zero;
+                Vector3 impulse = ComputeBallisticThrowImpulse(bodyToThrow, destination, dir, upwardBoost);
                 bodyToThrow.AddForce(impulse, ForceMode.Impulse);
             }
 
             pauseTimer = reactionPauseSeconds + Random.Range(0f, config.MinMicroPause);
             EnterState(BotState.SearchSheep);
-            Say("¡Allá va!");
+            Say(phrase);
+        }
+
+        private Vector3 ComputeBallisticThrowImpulse(Rigidbody body, Transform destination, Vector3 aimDir, float upwardBoost)
+        {
+            float mass = Mathf.Max(0.1f, body.mass);
+            float upImpulse = config.UpwardThrowForce * upwardBoost;
+            if (destination == null)
+                return aimDir * config.ThrowForce + Vector3.up * upImpulse;
+
+            Vector3 flatToDest = destination.position - body.position;
+            flatToDest.y = 0f;
+            float horizontalDist = flatToDest.magnitude;
+
+            float g = Mathf.Max(0.5f, Mathf.Abs(Physics.gravity.y));
+            float vy = upImpulse / mass;
+            float dropHeight = Mathf.Max(0f, body.position.y - (destination.position.y + 0.4f));
+            float flightTime = (vy + Mathf.Sqrt(vy * vy + 2f * g * dropHeight)) / g;
+
+            float neededForwardImpulse = (horizontalDist / Mathf.Max(0.2f, flightTime)) * mass;
+            float clampedForward = Mathf.Clamp(neededForwardImpulse, 1.5f, config.ThrowForce * 1.4f);
+            return aimDir * clampedForward + Vector3.up * upImpulse;
         }
 
         private void ReleaseHeldSheep(bool activateAbility)
@@ -734,8 +879,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             heldBody = null;
             heldCollider = null;
             heldSheep = null;
-            holdingGoat = false;
-            dunkGoatIntoHumanCorral = false;
+            carryIntent = CarryIntent.DeliverOwn;
             goatCarryTimer = 0f;
 
             if (released != null)
@@ -821,11 +965,13 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             FinishRage();
         }
 
-        private SheepObject FindBestSheep()
+        private SheepObject FindBestSheep() => FindBestSheep(out _);
+
+        private SheepObject FindBestSheep(out float bestScore)
         {
             IReadOnlyList<SheepMovement> all = SheepMovement.Active;
             SheepObject best = null;
-            float bestScore = float.MaxValue;
+            bestScore = float.MaxValue;
             SheepObject allyReserved = allyBot != null ? allyBot.ReservedSheep : null;
             bool allyAlreadyRaiding = allyBot != null && allyBot.IsTargetingOpponentCorral;
             float stealScoreOffset = ComputeStealScoreOffset();
@@ -836,43 +982,69 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 if (m == null || m.IsGoat || m.SheepObject == null)
                     continue;
 
-                SheepObject candidate = m.SheepObject;
-                bool isFreeTarget = IsValidTargetSheep(candidate);
-                bool isStealTarget = !isFreeTarget && !allyAlreadyRaiding && IsStealableHumanSheep(candidate);
-                if (!isFreeTarget && !isStealTarget)
+                if (!TryScoreCandidate(m.SheepObject, allyReserved, allyAlreadyRaiding, stealScoreOffset, out float score))
                     continue;
-
-                float dist = HorizontalDistance(transform.position, candidate.transform.position);
-                bool isRelayNearby = !isStealTarget && dist <= config.GroundRelayRadius &&
-                                     (allyBot == null || HorizontalDistance(allyBot.transform.position, candidate.transform.position) > dist + 1.2f);
-
-                if (candidate == allyReserved && !isRelayNearby)
-                    continue;
-
-                float score = dist + (isStealTarget ? stealScoreOffset : 0f);
-                if (isRelayNearby)
-                    score *= 0.65f;
-                if (candidate.Model.Type == SheepType.Golden)
-                    score *= 0.85f;
 
                 if (score < bestScore)
                 {
                     bestScore = score;
-                    best = candidate;
+                    best = m.SheepObject;
                 }
             }
 
             return best;
         }
 
+        private void TrySwitchToBetterSheep()
+        {
+            SheepObject best = FindBestSheep(out float bestScore);
+            if (best == null || best == targetSheep)
+                return;
+
+            SheepObject allyReserved = allyBot != null ? allyBot.ReservedSheep : null;
+            bool allyAlreadyRaiding = allyBot != null && allyBot.IsTargetingOpponentCorral;
+            float stealScoreOffset = ComputeStealScoreOffset();
+
+            if (!TryScoreCandidate(targetSheep, allyReserved, allyAlreadyRaiding, stealScoreOffset, out float currentScore)
+                || bestScore + RetargetHysteresisMeters < currentScore)
+            {
+                targetSheep = best;
+            }
+        }
+
+        private bool TryScoreCandidate(
+            SheepObject candidate,
+            SheepObject allyReserved,
+            bool allyAlreadyRaiding,
+            float stealScoreOffset,
+            out float score)
+        {
+            score = float.MaxValue;
+            bool isFreeTarget = IsValidTargetSheep(candidate);
+            bool isStealTarget = !isFreeTarget && !allyAlreadyRaiding && IsStealableHumanSheep(candidate);
+            if (!isFreeTarget && !isStealTarget)
+                return false;
+
+            float dist = HorizontalDistance(transform.position, candidate.transform.position);
+            bool isRelayNearby = !isStealTarget && dist <= config.GroundRelayRadius &&
+                                 (allyBot == null || HorizontalDistance(allyBot.transform.position, candidate.transform.position) > dist + 1.2f);
+
+            if (candidate == allyReserved && !isRelayNearby)
+                return false;
+
+            float stealOffset = isStealTarget ? stealScoreOffset : 0f;
+            score = BotTargetScorer.Score(dist, candidate.Model.BasePoints, isRelayNearby, stealOffset);
+            return true;
+        }
+
         private float ComputeStealScoreOffset()
         {
             if (revengeStealWindowTimer > 0f)
-                return BehindStealDistanceBias;
+                return RevengeStealDistancePenalty;
 
             int humanScore = humanDeliverOp != null ? humanDeliverOp.CurrentScore.TotalScore : 0;
             int botScore = botDeliverOp != null ? botDeliverOp.CurrentScore.TotalScore : 0;
-            return botScore < humanScore ? BehindStealDistanceBias : NormalStealDistancePenalty;
+            return botScore < humanScore ? BehindStealDistancePenalty : NormalStealDistancePenalty;
         }
 
         private bool IsStealableHumanSheep(SheepObject candidate)
@@ -892,90 +1064,121 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
                 return false;
 
             if (IsGoatObject(candidate))
-                return (IsGoatInOwnCorral(candidate) || (candidate == targetSheep && dunkGoatIntoHumanCorral))
+                return (IsGoatInOwnCorral(candidate) || (candidate == targetSheep && carryIntent == CarryIntent.SabotageOpponent))
                        && !ShouldYieldGoatToAlly(candidate);
 
             if (candidate.Model.IsDelivered)
                 return candidate == targetSheep && candidate.AllowStealing && candidate.DeliveredOwnerIndex == 0;
 
+            if (candidate == targetSheep && carryIntent == CarryIntent.SabotageOpponent && candidate.Model.Type == SheepType.Explosive)
+                return true;
+
             return IsValidTargetSheep(candidate);
         }
 
-        private SheepObject TryPickRevengeStealTarget()
-        {
-            if (revengeStealWindowTimer <= 0f || humanCorralTarget == null)
-                return null;
-
-            SheepObject stolen = FindStealableHumanSheep(float.MaxValue);
-            if (stolen == null)
-                return null;
-
-            targetingRevengeSteal = true;
-            Say("¡Ojo por ojo!");
-            return stolen;
-        }
+        private bool IsFinalStretch()
+            => roundTimerOp != null && roundTimerOp.State.RemainingSeconds <= FinalStretchSeconds;
 
         private SheepObject TryPickTrollTarget()
         {
             if (trollCooldownTimer > 0f || humanCorralTarget == null)
                 return null;
 
-            trollCooldownTimer = TrollPlayCooldownSeconds;
-            if ((allyBot != null && allyBot.IsHandlingGoat) || Random.value >= TrollLooseGoatChance)
+            if (allyBot != null && allyBot.IsSabotagingOpponent)
+            {
+                trollCooldownTimer = TrollRetryCooldownSeconds;
                 return null;
-
-            SheepObject looseGoat = FindLooseGoatToTroll();
-            if (looseGoat != null)
-            {
-                dunkGoatIntoHumanCorral = true;
-                Say("¡Regalito!");
             }
-            return looseGoat;
-        }
 
-        private SheepObject FindStealableHumanSheep(float maxSearchRange)
-        {
-            IReadOnlyList<SheepMovement> all = SheepMovement.Active;
-            SheepObject best = null;
-            float bestDist = maxSearchRange;
-
-            for (int i = 0; i < all.Count; i++)
+            int scoreDelta = GetScoreDelta();
+            if (scoreDelta <= -DesperateDeficitThreshold)
             {
-                SheepMovement m = all[i];
-                if (m == null || m.IsGoat || m.SheepObject == null)
-                    continue;
-
-                SheepObject candidate = m.SheepObject;
-                if (!IsStealableHumanSheep(candidate))
-                    continue;
-
-                float dist = HorizontalDistance(transform.position, candidate.transform.position);
-                if (dist < bestDist)
+                int humanDelivered = humanDeliverOp != null ? humanDeliverOp.CurrentScore.DeliveredCount : 0;
+                int botScore = botDeliverOp != null ? botDeliverOp.CurrentScore.TotalScore : 0;
+                if (explosiveSabotageAttempts >= MaxExplosiveSabotageAttemptsPerRound || botScore <= 0 || humanDelivered < 3)
                 {
-                    bestDist = dist;
-                    best = candidate;
+                    trollCooldownTimer = TrollRetryCooldownSeconds;
+                    return null;
                 }
+                return TryPickSabotageWithProfile(DesperateExplosiveChance, DesperateTrollCooldownSeconds, false, true, TrollMaxSearchRange);
             }
-            return best;
+
+            if (IsFinalStretch())
+            {
+                trollCooldownTimer = TrollRetryCooldownSeconds;
+                return null;
+            }
+
+            if (scoreDelta >= WinningLeadThreshold)
+                return TryPickSabotageWithProfile(WinningGoatTrollChance, TrollPlayCooldownSeconds, true, false, TrollMaxSearchRange);
+
+            if (scoreDelta >= 0)
+                return TryPickSabotageWithProfile(OccasionalGoatTrollChance, OccasionalTrollCooldownSeconds, true, false, OccasionalGoatSearchRange);
+
+            trollCooldownTimer = TrollRetryCooldownSeconds;
+            return null;
         }
 
-        private SheepObject FindLooseGoatToTroll()
+        private SheepObject TryPickSabotageWithProfile(
+            float chance,
+            float successCooldown,
+            bool allowGoat,
+            bool allowExplosive,
+            float maxRange)
+        {
+            if (Random.value >= chance)
+            {
+                trollCooldownTimer = TrollRetryCooldownSeconds;
+                return null;
+            }
+
+            SheepObject sabotageTarget = FindSabotageTarget(allowGoat, allowExplosive, maxRange);
+            if (sabotageTarget == null)
+            {
+                trollCooldownTimer = TrollRetryCooldownSeconds;
+                return null;
+            }
+
+            trollCooldownTimer = successCooldown;
+            carryIntent = CarryIntent.SabotageOpponent;
+            bool isGoat = IsGoatObject(sabotageTarget);
+            if (!isGoat)
+                explosiveSabotageAttempts++;
+            Say(isGoat ? "¡Regalito!" : "¡Toma bomba!");
+            return sabotageTarget;
+        }
+
+        private int GetScoreDelta()
+        {
+            int humanScore = humanDeliverOp != null ? humanDeliverOp.CurrentScore.TotalScore : 0;
+            int botScore = botDeliverOp != null ? botDeliverOp.CurrentScore.TotalScore : 0;
+            return botScore - humanScore;
+        }
+
+        private SheepObject FindSabotageTarget(bool allowGoat, bool allowExplosive, float maxRange)
         {
             IReadOnlyList<SheepMovement> all = SheepMovement.Active;
             SheepObject best = null;
-            float bestDist = TrollMaxSearchRange;
+            float bestDist = maxRange;
+            SheepObject allyReserved = allyBot != null ? allyBot.ReservedSheep : null;
 
             for (int i = 0; i < all.Count; i++)
             {
                 SheepMovement m = all[i];
-                if (m == null || !m.IsGoat || m.SheepObject == null)
+                if (m == null || m.SheepObject == null)
                     continue;
 
                 SheepObject candidate = m.SheepObject;
-                if (candidate.IsHeld || candidate.Model.IsDelivered || (candidate == lastEjectedGoat && lastEjectedGoatTimer > 0f))
+                bool isGoat = m.IsGoat;
+                bool isExplosive = !isGoat && candidate.Model.Type == SheepType.Explosive;
+                if ((isGoat && !allowGoat) || (isExplosive && !allowExplosive) || (!isGoat && !isExplosive))
                     continue;
 
-                if (candidate.transform.position.y - transform.position.y > config.MaxHeightReachDifference || ShouldYieldGoatToAlly(candidate))
+                if (candidate.IsHeld || candidate.Model.IsDelivered || candidate == allyReserved)
+                    continue;
+                if (isGoat && ((candidate == lastEjectedGoat && lastEjectedGoatTimer > 0f) || ShouldYieldGoatToAlly(candidate)))
+                    continue;
+                if (candidate.transform.position.y - transform.position.y > config.MaxHeightReachDifference)
                     continue;
 
                 float dist = HorizontalDistance(transform.position, candidate.transform.position);
@@ -1086,9 +1289,27 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             {
                 Quaternion targetRot = Quaternion.LookRotation(desired, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, config.TurnSpeed * Time.fixedDeltaTime);
+                TryHopLowCorralFence(desired);
             }
 
             HandleStuckRecovery(desired);
+        }
+
+        private void TryHopLowCorralFence(Vector3 desiredDir)
+        {
+            if (!isGrounded || fenceHopCooldownTimer > 0f)
+                return;
+
+            int fenceMask = config.ObstacleMask & ~(1 << 3);
+            Vector3 lowOrigin = transform.position + desiredDir * 0.55f + Vector3.up * LowFenceRayHeight;
+            Vector3 highOrigin = transform.position + desiredDir * 0.55f + Vector3.up * AvoidRayHeight;
+            bool hitsLow = Physics.Raycast(lowOrigin, desiredDir, LowFenceHopDistance, fenceMask, QueryTriggerInteraction.Ignore);
+            bool hitsHigh = Physics.Raycast(highOrigin, desiredDir, LowFenceHopDistance, fenceMask, QueryTriggerInteraction.Ignore);
+            if (!hitsLow || hitsHigh)
+                return;
+
+            fenceHopCooldownTimer = LowFenceHopCooldownSeconds;
+            rb.AddForce(Vector3.up * config.JumpImpulse, ForceMode.VelocityChange);
         }
 
         private Vector3 ComputeSteerDirection(Vector3 targetPos)
@@ -1250,7 +1471,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
         private void EnsureAnchorPoints()
         {
             if (holdPoint == null)
-                holdPoint = CreateChildPoint("HoldPoint", new Vector3(0f, 0.25f, 1.5f));
+                holdPoint = CreateChildPoint("HoldPoint", new Vector3(0f, 0.55f, 1.25f));
             if (weaponHoldPoint == null)
                 weaponHoldPoint = CreateChildPoint("WeaponHoldPoint", new Vector3(0.42f, 0.05f, 0.6f));
             if (groundCheck == null)
