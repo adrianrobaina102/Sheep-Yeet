@@ -153,7 +153,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 PlayerMovement playerMove = targetBody.GetComponent<PlayerMovement>();
                 if (playerMove != null)
                 {
-                    playerMove.ApplyKnockback(config.PlayerKnockbackDuration);
+                    if (playerMove.ApplyKnockback(config.PlayerKnockbackDuration, respectImmunity: true))
+                        targetBody.GetComponent<PlayerGrab>()?.ForceDrop();
                 }
                 else
                 {

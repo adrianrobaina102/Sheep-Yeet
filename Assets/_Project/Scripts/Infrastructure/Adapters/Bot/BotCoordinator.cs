@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Corral;
+using SheepYeet.Architecture.Operations.Round;
 using SheepYeet.Infrastructure.Adapters.Corral;
 using SheepYeet.Infrastructure.Adapters.Events;
 using SheepYeet.Infrastructure.Adapters.Sheep;
@@ -53,7 +54,8 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             CorralGroup corralGroup,
             PlayerSetup[] playerSetups,
             DeliverSheepOperation humanOp,
-            DeliverSheepOperation botOp)
+            DeliverSheepOperation botOp,
+            RoundTimerOperation roundTimerOp = null)
         {
             if (matchMode == MatchMode.VersusSplitScreen || !CanSpawnBots || botOp == null)
                 return false;
@@ -79,7 +81,7 @@ namespace SheepYeet.Infrastructure.Adapters.Bot
             {
                 BotFarmerAI ally = spawnedBots.Count > 1 ? spawnedBots[1 - i] : null;
                 string displayName = i == 0 ? "BOT PACO" : "BOT PEPE";
-                spawnedBots[i].Initialize(displayName, botConfig, corralTarget, activeHumans, humanOp, botOp, ally, humanCorralTarget);
+                spawnedBots[i].Initialize(displayName, botConfig, corralTarget, activeHumans, humanOp, botOp, ally, humanCorralTarget, roundTimerOp);
             }
 
             return spawnedBots.Count > 0;

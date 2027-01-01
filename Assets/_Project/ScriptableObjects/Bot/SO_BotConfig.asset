@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60bb, type: 3}
   m_Name: SO_BotConfig
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Config.SO_BotConfig
-  baseMoveSpeed: 5.6
-  acceleration: 28
+  baseMoveSpeed: 7
+  acceleration: 38
   turnSpeed: 10
   obstacleAvoidDistance: 2
   jumpImpulse: 6.5
@@ -25,12 +25,12 @@ MonoBehaviour:
     m_Bits: 905
   grabDistance: 2.6
   holdSmoothSpeed: 18
-  throwTriggerDistance: 7.2
-  throwForce: 11.5
-  upwardThrowForce: 5.4
-  aimNoiseDegrees: 13
-  minMicroPause: 0.9
-  maxMicroPause: 1.9
+  throwTriggerDistance: 7
+  throwForce: 9.6
+  upwardThrowForce: 8.4
+  aimNoiseDegrees: 4
+  minMicroPause: 0.15
+  maxMicroPause: 0.4
   maxHeightReachDifference: 3.2
   groundRelayRadius: 4.5
   aggroThreshold: 2
@@ -43,5 +43,5 @@ MonoBehaviour:
   meleeAttackRange: 2.2
   meleeHitForce: 12
   meleeUpwardForce: 5
-  playerKnockbackDuration: 0.35
+  playerKnockbackDuration: 0.9
   stunDuration: 1.5

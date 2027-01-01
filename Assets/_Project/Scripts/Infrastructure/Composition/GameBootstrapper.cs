@@ -77,7 +77,7 @@ namespace SheepYeet.Infrastructure.Composition
             splitScreenCoordinator?.Configure(matchMode, playerSetups, roundTimerOperation, infiniteWeapons);
 
             bool botsActive = botCoordinator != null &&
-                              botCoordinator.InitializeAndSpawn(matchMode, corralGroup, playerSetups, deliverOperation, deliverOperationP2);
+                              botCoordinator.InitializeAndSpawn(matchMode, corralGroup, playerSetups, deliverOperation, deliverOperationP2, roundTimerOperation);
 
             gameManager?.InitializeRound(
                 matchMode,

@@ -14,7 +14,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private const float DropObstacleMargin = 0.2f;
         private const float DropForwardSpeed = 3.5f;
         private const float WindupAngle = 25f;
-        private const float PlayerKnockbackDuration = 0.35f;
+        private const float MinPlayerStunSeconds = 0.9f;
+        private const float MaxPlayerStunSeconds = 1.6f;
+        private const float BotChargeBonusStunSeconds = 0.4f;
         private const string PropLayerName = "Prop";
         private const int MaxHitColliders = 16;
 
@@ -264,15 +266,16 @@ namespace SheepYeet.Infrastructure.Adapters.Player
                     PlayerMovement targetPlayer = body.GetComponent<PlayerMovement>();
                     if (targetPlayer != null)
                     {
-                        targetPlayer.ApplyKnockback(PlayerKnockbackDuration);
-                        body.GetComponent<PlayerGrab>()?.ForceDrop();
+                        float stunDuration = Mathf.Lerp(MinPlayerStunSeconds, MaxPlayerStunSeconds, activeSwingCharge);
+                        if (targetPlayer.ApplyKnockback(stunDuration, respectImmunity: true))
+                            body.GetComponent<PlayerGrab>()?.ForceDrop();
                         body.AddForce(impulse, ForceMode.VelocityChange);
                     }
                     else
                     {
                         BotFarmerAI bot = body.GetComponent<BotFarmerAI>();
                         if (bot != null)
-                            bot.TakeHit(true, impulse, transform);
+                            bot.TakeHit(true, impulse, transform, activeSwingCharge * BotChargeBonusStunSeconds);
                         else
                             body.AddForce(impulse, ForceMode.VelocityChange);
                     }

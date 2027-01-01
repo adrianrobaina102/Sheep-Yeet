@@ -27,7 +27,8 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                     return null;
 
                 SettingsDto dto = JsonUtility.FromJson<SettingsDto>(json);
-                return new UserSettings(dto.sensitivity, dto.invertY, dto.grabKey, dto.dropThrowKey, dto.attackKey, dto.minimalHud);
+                float volume = dto.hasMasterVolume ? dto.masterVolume : UserSettings.DefaultMasterVolume;
+                return new UserSettings(dto.sensitivity, dto.invertY, dto.grabKey, dto.dropThrowKey, dto.attackKey, dto.minimalHud, volume);
             }
             catch (Exception ex)
             {
@@ -47,7 +48,9 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                     grabKey = settings.GrabKey,
                     dropThrowKey = settings.DropThrowKey,
                     attackKey = settings.AttackKey,
-                    minimalHud = settings.MinimalHud
+                    minimalHud = settings.MinimalHud,
+                    masterVolume = settings.MasterVolume,
+                    hasMasterVolume = true
                 };
 
                 string json = JsonUtility.ToJson(dto, true);
@@ -63,6 +66,13 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         private struct SettingsDto
         {
             public float sensitivity;
+            public bool invertY;
+            public string grabKey;
+            public string dropThrowKey;
+            public string attackKey;
+            public bool minimalHud;
+            public float masterVolume;
+            public bool hasMasterVolume;
             public bool invertY;
             public string grabKey;
             public string dropThrowKey;

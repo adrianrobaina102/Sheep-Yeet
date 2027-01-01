@@ -105,16 +105,17 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             if (animal.Model.Type != SheepType.Explosive || ownerPlayerIndex < 0)
                 return false;
 
+            if (!animal.TryGetComponent(out ExplosiveSheep explosive))
+                return false;
+
+            if (explosive.IsInPostExplosionCooldown)
+                return true;
+
             bool fromOpponent = animal.LastActorTeamIndex >= 0 && animal.LastActorTeamIndex != ownerPlayerIndex;
-            if (!fromOpponent || !animal.TryGetComponent(out ExplosiveSheep explosive))
+            if (!fromOpponent)
                 return false;
 
-            if (!explosive.SuppressOpponentDelivery)
-                return false;
-
-            if (explosive.IsArmed)
-                explosive.TriggerSabotageFuse(0.25f);
-
+            explosive.TriggerSabotageFuse(0.25f);
             return true;
         }
 

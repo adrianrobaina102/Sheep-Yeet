@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using SheepYeet.Architecture.Model;
+using SheepYeet.Infrastructure.Adapters.Bot;
+using SheepYeet.Infrastructure.Adapters.Player;
 using SheepYeet.Infrastructure.Common;
 using SheepYeet.Infrastructure.Config;
 using UnityEngine;
@@ -8,11 +11,18 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
     public sealed class ScreamerGoat : MonoBehaviour, ISheepAbility
     {
         private const int MaxAffectedSheep = 16;
+        private const int MaxAffectedActors = 8;
+        private const float ActorAffectRadius = 5.5f;
+        private const float ActorStunSeconds = 0.7f;
+        private const float ActorPushForce = 5.5f;
+        private const float ActorUpwardForce = 2.0f;
 
         [SerializeField] private SO_ScreamerGoat config;
 
         private readonly Collider[] playerBuffer = new Collider[1];
         private readonly Collider[] sheepBuffer = new Collider[MaxAffectedSheep];
+        private readonly Collider[] actorBuffer = new Collider[MaxAffectedActors];
+        private readonly HashSet<Rigidbody> hitActorBodies = new HashSet<Rigidbody>();
         private AudioSource audioSource;
         private SheepMovement movement;
         private float cooldownTimer;
@@ -87,6 +97,45 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
             for (int i = 0; i < hitCount; i++)
                 ScareSheep(sheepBuffer[i]);
+
+            ShockNearbyActors();
+        }
+
+        private void ShockNearbyActors()
+        {
+            if (movement == null || movement.Config == null)
+                return;
+
+            hitActorBodies.Clear();
+            int actorHits = Physics.OverlapSphereNonAlloc(
+                transform.position,
+                ActorAffectRadius,
+                actorBuffer,
+                movement.Config.PlayerLayer,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < actorHits; i++)
+            {
+                Rigidbody body = actorBuffer[i].attachedRigidbody;
+                if (body == null || !hitActorBodies.Add(body))
+                    continue;
+
+                Vector3 away = body.position - transform.position;
+                away.y = 0f;
+                Vector3 dir = away.sqrMagnitude > 0.001f ? away.normalized : Vector3.forward;
+                Vector3 impulse = dir * ActorPushForce + Vector3.up * ActorUpwardForce;
+
+                if (body.TryGetComponent(out PlayerMovement playerMove))
+                {
+                    if (playerMove.ApplyKnockback(ActorStunSeconds, respectImmunity: true))
+                        body.GetComponent<PlayerGrab>()?.ForceDrop();
+                    body.AddForce(impulse, ForceMode.VelocityChange);
+                }
+                else if (body.TryGetComponent(out BotFarmerAI bot))
+                {
+                    bot.TakeHit(false, impulse);
+                }
+            }
         }
 
         private void PlayScreamAudio()

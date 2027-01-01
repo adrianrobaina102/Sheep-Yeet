@@ -82,7 +82,7 @@ MonoBehaviour:
     customProbabilities: []
   - name: Spawn Sheep Centro
     type: 0
-    position: {x: -4, y: 0.2, z: -2}
+    position: {x: 0, y: 0.2, z: -2}
     useDefaultArea: 0
     radius: 6
     initialCount: 4

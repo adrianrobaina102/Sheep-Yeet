@@ -10,6 +10,8 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private SO_PlayerMovement config;
         private PlayerInputReader input;
         private float knockbackTimer;
+        private float knockbackImmunityTimer;
+        private float lastKnockbackTime = -100f;
         private float speedMultiplier = 1f;
         private bool controlsInverted;
 
@@ -28,10 +30,20 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             this.input = input;
         }
 
-        public void ApplyKnockback(float duration)
+        public bool ApplyKnockback(float duration, bool respectImmunity = false)
         {
+            if (respectImmunity && knockbackImmunityTimer > 0f)
+                return false;
+
             knockbackTimer = Mathf.Max(knockbackTimer, duration);
+            lastKnockbackTime = Time.time;
+            if (respectImmunity)
+                knockbackImmunityTimer = Mathf.Max(knockbackImmunityTimer, duration + 0.8f);
+            return true;
         }
+
+        public bool WasKnockedBackRecently(float windowSeconds = 2.5f)
+            => Time.time - lastKnockbackTime <= windowSeconds;
 
         public void SetSpeedMultiplier(float multiplier)
         {
@@ -47,6 +59,9 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         {
             if (config == null || input == null)
                 return;
+
+            if (knockbackImmunityTimer > 0f)
+                knockbackImmunityTimer -= Time.fixedDeltaTime;
 
             if (knockbackTimer > 0f)
             {
