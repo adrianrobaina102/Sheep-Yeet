@@ -2,6 +2,21 @@
 
 Registro de hitos y versiones etiquetadas en `master`.
 
+## [v0.0.20] — 2027-01-01
+
+### Added
+- **Música de fondo por escena y ritmo dinámico (`BackgroundMusicPlayer`, `GameBootstrapper`):** pistas independientes para menú (`BGM_MainMenu.mp3`) y partida (`BGM_RanchArena.mp3`); en ronda acelera suavemente en los últimos `30 s` (`1.08x`) y `10 s` (`1.14x`) y hace fade out a `0` al terminar.
+- **Prompts dinámicos teclado / mando (`MenuSheepTrigger`, `SettingsStation`, `GameManager`):** actualización automática entre `[Pulsa E]` / `[Esc]` y `[Pulsa X / Cuadrado]` / `[Start]` según el último dispositivo usado.
+
+### Changed
+- **Jerarquía visual del HUD (`RanchArena.unity`, `Game.unity`, `GameManager`, `DevTimeControls`):** reloj a `40 pt`, marcadores a `32 pt`, barra `[DEV]` a `18 pt` en dos líneas para evitar choques con eventos, `PauseHintBadge` abajo a la izquierda y `CurrentModeBadge` abajo a la derecha.
+- **Bono Ring-Out contra bots (`BotFarmerAI`, `ArenaBounds`):** ajustado a **`+509 pts`** y condicionado a golpe reciente de jugador (`4 s`) para evitar puntos gratis si el bot sale solo.
+
+### Fixed
+- **Spawn y ajustes en vivo para J2 (`SplitScreenCoordinator`, `PlayerSetup`):** en `CoopSplitScreen`, `Player2` spawnea junto a `Player1` y recibe en vivo los cambios del menú de Ajustes.
+- **Salto infinito en `MainMenu` (`PlayerJump`, `P_Player.prefab`):** excluida la propia capa `Player` de la comprobación de suelo.
+- **UI, Audio, Físicas y Límites (`EventBannerUI`, `SettingsMenuUI`, `SettingsStation`, `ScoreUI`, `PauseMenuUI`, `ArenaBounds`, `ExplosiveSheep`, `CorralZone`, `PlayerGrab`, `SheepAirborneState`, `BouncySheep`, `PinballSheepEvent`, `CorralAudio`, `AmbientFarmAudio`):** corregido el primer `Show()` de banners con `AudioSource` propio, slider de volumen y cierre con `Esc`/`B` en `MainMenu`, popups sin solapar, limpieza de ovejas/armas soltadas fuera de límites y re-teletransporte en `ArenaBounds`, bloqueo de puntuación rival tras sabotaje explosivo, velocidad residual al lanzar, `MinimalHud` en `Sandbox` y recorte de audio en pausa.
+
 ## [v0.0.19] — 2027-01-01
 
 ### Added
