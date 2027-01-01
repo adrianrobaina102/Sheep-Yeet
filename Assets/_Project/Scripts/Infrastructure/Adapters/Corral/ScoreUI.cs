@@ -8,8 +8,8 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
     public sealed class ScoreUI : MonoBehaviour
     {
         private const float PopupDuration = 1.15f;
-        private const float PopupRiseDistance = 42f;
-        private const float PopupStartOffsetY = -44f;
+        private const float PopupRiseDistance = 18f;
+        private const float PopupStartOffsetY = -22f;
 
         private sealed class FloatingPopup
         {
@@ -105,7 +105,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             rect.anchorMax = sourceRect.anchorMax;
             rect.pivot = sourceRect.pivot;
             rect.anchoredPosition = sourceRect.anchoredPosition + new Vector2(0f, PopupStartOffsetY);
-            rect.sizeDelta = new Vector2(sourceRect.sizeDelta.x, 42f);
+            rect.sizeDelta = new Vector2(sourceRect.sizeDelta.x, 26f);
 
             TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
             tmp.font = scoreText.font;

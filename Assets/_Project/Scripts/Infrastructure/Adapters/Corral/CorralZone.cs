@@ -108,7 +108,7 @@ namespace SheepYeet.Infrastructure.Adapters.Corral
             if (!animal.TryGetComponent(out ExplosiveSheep explosive))
                 return false;
 
-            if (explosive.IsInPostExplosionCooldown)
+            if (explosive.IsInPostExplosionCooldown || explosive.WasSabotaged)
                 return true;
 
             bool fromOpponent = animal.LastActorTeamIndex >= 0 && animal.LastActorTeamIndex != ownerPlayerIndex;

@@ -1,6 +1,7 @@
+using SheepYeet.Architecture.Model;
+using SheepYeet.Infrastructure.Common;
 using TMPro;
 using UnityEngine;
-using SheepYeet.Architecture.Model;
 
 namespace SheepYeet.Infrastructure.Adapters.Menu
 {
@@ -65,7 +66,7 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
         {
             PlayerPrefs.SetInt("SelectedMatchMode", (int)mode);
             PlayerPrefs.Save();
-            UnityEngine.SceneManagement.SceneManager.LoadScene(DefaultArenaScene);
+            SceneNavigationUtility.LoadScene(DefaultArenaScene);
         }
 
         private void CreateFloatingLabel()

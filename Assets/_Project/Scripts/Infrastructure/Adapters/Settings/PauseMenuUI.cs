@@ -85,7 +85,15 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
         {
             canPause = allowed;
             if (!canPause && isPaused)
-                SetPaused(false);
+            {
+                isPaused = false;
+                Time.timeScale = 1f;
+                if (pausePanel != null)
+                    pausePanel.SetActive(false);
+                settingsMenu?.SetMenuOpen(false);
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         public void Resume() => SetPaused(false);

@@ -37,6 +37,7 @@ namespace SheepYeet.Infrastructure.Composition
         [SerializeField] private WeaponDurabilityUI weaponDurabilityUI;
 
         private RoundTimerOperation boundRoundTimer;
+        private SettingsMenuUI boundSharedSettings;
         private PlayerCrosshairUI crosshairUI;
         private int assignedPlayerIndex;
         private int assignedTeamIndex = -1;
@@ -125,6 +126,9 @@ namespace SheepYeet.Infrastructure.Composition
                 settingsMenu.OnMenuToggled -= OnSettingsMenuToggled;
             }
 
+            if (boundSharedSettings != null)
+                boundSharedSettings.OnSettingsChanged -= OnSettingsChanged;
+
             if (pauseMenu != null)
                 pauseMenu.OnPauseToggled -= OnSettingsMenuToggled;
 
@@ -155,6 +159,18 @@ namespace SheepYeet.Infrastructure.Composition
         public void SetInfiniteWeaponDurability(bool infinite) => playerMelee?.SetInfiniteDurability(infinite);
 
         public void ApplyUserSettings(UserSettings settings) => OnSettingsChanged(settings);
+
+        public void BindSharedSettings(SettingsMenuUI sharedSettings)
+        {
+            if (sharedSettings == null || sharedSettings == settingsMenu)
+                return;
+
+            if (boundSharedSettings != null)
+                boundSharedSettings.OnSettingsChanged -= OnSettingsChanged;
+
+            boundSharedSettings = sharedSettings;
+            boundSharedSettings.OnSettingsChanged += OnSettingsChanged;
+        }
 
         public void ConfigureSplitScreen(int playerIndex, int totalPlayers, int teamIndex = -1)
         {

@@ -1,6 +1,7 @@
 using SheepYeet.Infrastructure.Adapters.Settings;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SheepYeet.Infrastructure.Adapters.Menu
 {
@@ -24,6 +25,29 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
         {
             if (settingsMenu != null)
                 settingsMenu.OnBackRequested -= HandleBackRequested;
+        }
+
+        private void Update()
+        {
+            if (settingsMenu == null || !settingsMenu.IsOpen || settingsMenu.WasRebindingThisFrame)
+                return;
+
+            if (WasCancelPressed())
+                HandleBackRequested();
+        }
+
+        private static bool WasCancelPressed()
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                return true;
+
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                if (Gamepad.all[i].buttonEast.wasPressedThisFrame || Gamepad.all[i].startButton.wasPressedThisFrame)
+                    return true;
+            }
+
+            return false;
         }
 
         public void Interact()

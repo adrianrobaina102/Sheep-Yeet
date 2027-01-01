@@ -26,10 +26,12 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private Coroutine sabotageRoutine;
         private bool isArmed;
         private bool isSabotageFused;
+        private bool wasSabotaged;
         private float postExplosionTimer;
 
         public bool IsArmed => isArmed;
         public bool IsInPostExplosionCooldown => postExplosionTimer > 0f;
+        public bool WasSabotaged => wasSabotaged;
 
         private void Awake()
         {
@@ -49,6 +51,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         public void OnGrabbed()
         {
             CancelSabotageFuse();
+            wasSabotaged = false;
             isArmed = false;
         }
 
@@ -71,6 +74,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
             isArmed = true;
             isSabotageFused = true;
+            wasSabotaged = true;
             sabotageRoutine = StartCoroutine(SabotageFuseRoutine(delaySeconds));
         }
 
@@ -81,11 +85,7 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
             float minSpeed = isSabotageFused ? SabotageMinImpactSpeed : config.MinImpactSpeed;
             if (collision.relativeVelocity.magnitude < minSpeed)
-            {
-                if (!isSabotageFused)
-                    isArmed = false;
                 return;
-            }
 
             Explode();
         }
@@ -148,8 +148,11 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
                 movement.Stun(stunDuration);
             else if (target.TryGetComponent(out BotFarmerAI bot))
                 bot.TakeHit(false, Vector3.zero);
-            else
-                target.GetComponent<PlayerMovement>()?.ApplyKnockback(PlayerKnockbackDuration);
+            else if (target.TryGetComponent(out PlayerMovement player))
+            {
+                player.GetComponent<PlayerGrab>()?.ForceDrop();
+                player.ApplyKnockback(PlayerKnockbackDuration);
+            }
 
             target.AddExplosionForce(
                 config.ExplosionForce,

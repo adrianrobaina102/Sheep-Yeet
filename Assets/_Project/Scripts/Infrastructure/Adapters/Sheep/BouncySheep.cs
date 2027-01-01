@@ -15,6 +15,8 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
         private bool isBouncyActive;
         private int remainingBounces;
 
+        public bool IsBouncyActive => isBouncyActive;
+
         private void Awake()
         {
             sheepCollider = GetComponent<Collider>();
@@ -37,6 +39,9 @@ namespace SheepYeet.Infrastructure.Adapters.Sheep
 
         public void OnDelivered()
         {
+            if (!isBouncyActive)
+                return;
+
             isBouncyActive = false;
             sheepCollider.sharedMaterial = originalMaterial;
         }

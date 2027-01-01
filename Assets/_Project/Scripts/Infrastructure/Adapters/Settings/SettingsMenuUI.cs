@@ -335,10 +335,14 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (volumeSlider != null || sensitivitySlider == null)
                 return;
 
-            GameObject clone = Instantiate(sensitivitySlider.gameObject, sensitivitySlider.transform.parent);
+            Transform parent = sensitivitySlider.transform.parent;
+            if (invertYToggle != null && invertYToggle.transform is RectTransform anchorRect)
+                ShiftLowerRowsForVolumeSlider(parent, anchorRect.anchoredPosition.y - 45f, -36f);
+
+            GameObject clone = Instantiate(sensitivitySlider.gameObject, parent);
             clone.name = "MasterVolumeSlider";
-            if (clone.transform is RectTransform rect && invertYToggle != null && invertYToggle.transform is RectTransform anchorRect)
-                rect.anchoredPosition = anchorRect.anchoredPosition + new Vector2(0f, -66f);
+            if (clone.transform is RectTransform rect && invertYToggle != null && invertYToggle.transform is RectTransform targetAnchor)
+                rect.anchoredPosition = new Vector2(15f, targetAnchor.anchoredPosition.y - 60f);
 
             volumeSlider = clone.GetComponent<Slider>();
             if (volumeSlider != null)
@@ -350,6 +354,36 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             }
 
             CreateVolumeLabels(clone.transform);
+            AdjustFooterForVolumeSlider(parent);
+        }
+
+        private void AdjustFooterForVolumeSlider(Transform pcParent)
+        {
+            if (backButton != null && backButton.transform.parent != pcParent && backButton.transform is RectTransform backRect)
+                backRect.anchoredPosition += new Vector2(0f, -26f);
+
+            if (menuPanel != null && menuPanel.transform is RectTransform panelRect)
+                panelRect.sizeDelta += new Vector2(0f, 32f);
+        }
+
+        private void ShiftLowerRowsForVolumeSlider(Transform parent, float thresholdY, float deltaY)
+        {
+            if (parent == null)
+                return;
+
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                if (child == sensitivitySlider.transform
+                    || (invertYToggle != null && child == invertYToggle.transform)
+                    || (minimalHudToggle != null && child == minimalHudToggle.transform))
+                {
+                    continue;
+                }
+
+                if (child is RectTransform childRect && childRect.anchoredPosition.y <= thresholdY)
+                    childRect.anchoredPosition += new Vector2(0f, deltaY);
+            }
         }
 
         private void CreateVolumeLabels(Transform sliderTransform)
@@ -367,8 +401,8 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
                 titleRect.anchorMin = new Vector2(0f, 0.5f);
                 titleRect.anchorMax = new Vector2(0f, 0.5f);
                 titleRect.pivot = new Vector2(1f, 0.5f);
-                titleRect.anchoredPosition = new Vector2(-12f, 0f);
-                titleRect.sizeDelta = new Vector2(120f, 24f);
+                titleRect.anchoredPosition = new Vector2(-8f, 0f);
+                titleRect.sizeDelta = new Vector2(90f, 24f);
 
                 Text titleText = titleGo.GetComponent<Text>();
                 if (sensitivityValueText != null)
@@ -514,8 +548,15 @@ namespace SheepYeet.Infrastructure.Adapters.Settings
             if (gamepadStatusText == null)
                 return;
 
-            if (roundConfig != null && roundConfig.MatchMode != MatchMode.SinglePlayer)
+            MatchMode activeMatchMode = PlayerPrefs.HasKey("SelectedMatchMode")
+                ? (MatchMode)PlayerPrefs.GetInt("SelectedMatchMode")
+                : (roundConfig != null ? roundConfig.MatchMode : MatchMode.SinglePlayer);
+
+            if (activeMatchMode != MatchMode.SinglePlayer)
             {
+                Vector2 size = gamepadStatusText.rectTransform.sizeDelta;
+                if (size.y < 52f)
+                    gamepadStatusText.rectTransform.sizeDelta = new Vector2(size.x, 52f);
                 RefreshSplitScreenDeviceStatus();
                 return;
             }

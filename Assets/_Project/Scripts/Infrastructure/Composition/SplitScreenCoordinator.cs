@@ -1,5 +1,6 @@
 using SheepYeet.Architecture.Model;
 using SheepYeet.Architecture.Operations.Round;
+using SheepYeet.Infrastructure.Adapters.Settings;
 using UnityEngine;
 
 namespace SheepYeet.Infrastructure.Composition
@@ -16,13 +17,14 @@ namespace SheepYeet.Infrastructure.Composition
             MatchMode matchMode,
             PlayerSetup[] playerSetups,
             RoundTimerOperation timerOp,
-            bool infiniteWeapons)
+            bool infiniteWeapons,
+            SettingsMenuUI sharedSettings = null)
         {
             bool isSplitScreen = matchMode != MatchMode.SinglePlayer;
             int activePlayers = isSplitScreen ? 2 : 1;
 
             ConfigureHud(isSplitScreen);
-            ConfigurePlayers(matchMode, playerSetups, activePlayers, timerOp, infiniteWeapons);
+            ConfigurePlayers(matchMode, playerSetups, activePlayers, timerOp, infiniteWeapons, sharedSettings);
         }
 
         private void ConfigureHud(bool isSplitScreen)
@@ -40,12 +42,15 @@ namespace SheepYeet.Infrastructure.Composition
                 p1IndicatorBar.SetActive(isSplitScreen);
         }
 
+        private const float CoopTeammateOffsetMeters = 3f;
+
         private static void ConfigurePlayers(
             MatchMode matchMode,
             PlayerSetup[] playerSetups,
             int activePlayers,
             RoundTimerOperation timerOp,
-            bool infiniteWeapons)
+            bool infiniteWeapons,
+            SettingsMenuUI sharedSettings)
         {
             if (playerSetups == null)
                 return;
@@ -55,10 +60,32 @@ namespace SheepYeet.Infrastructure.Composition
                 if (playerSetups[i] == null)
                     continue;
 
+                if (i == 1 && matchMode == MatchMode.CoopSplitScreen && playerSetups[0] != null)
+                    PositionTeammateBesideLeader(playerSetups[0].transform, playerSetups[i].transform);
+
                 int teamIndex = matchMode == MatchMode.VersusSplitScreen ? i : 0;
                 playerSetups[i].ConfigureSplitScreen(i, activePlayers, teamIndex);
-                playerSetups[i].BindRoundTimer(timerOp);
+                if (i < activePlayers)
+                {
+                    playerSetups[i].BindRoundTimer(timerOp);
+                    playerSetups[i].BindSharedSettings(sharedSettings);
+                }
                 playerSetups[i].SetInfiniteWeaponDurability(infiniteWeapons);
+            }
+        }
+
+        private static void PositionTeammateBesideLeader(Transform leader, Transform teammate)
+        {
+            Vector3 targetPos = leader.position + leader.right * CoopTeammateOffsetMeters;
+            Quaternion targetRot = leader.rotation;
+            teammate.SetPositionAndRotation(targetPos, targetRot);
+
+            if (teammate.TryGetComponent(out Rigidbody rb))
+            {
+                rb.position = targetPos;
+                rb.rotation = targetRot;
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
             }
         }
     }

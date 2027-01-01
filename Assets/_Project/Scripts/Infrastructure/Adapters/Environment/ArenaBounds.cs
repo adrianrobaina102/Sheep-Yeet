@@ -15,7 +15,7 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
         private const string KnockbackEscapeTitle = "¡Por los pelos!";
         private const string KnockbackEscapeSubtitle = "Te sacaron a golpes. Respawn limpio, sin castigo.";
         private const string BotRingOutTitle = "¡BOT EXPULSADO!";
-        private const string BotRingOutSubtitle = "Lo mandaste al rancho vecino: +1.500 pts. ¡Dice que no vuelve a pasar!";
+        private const string BotRingOutSubtitle = "Lo mandaste al rancho vecino: +509 pts. ¡Dice que no vuelve a pasar!";
         private const float TemporaryBannerDuration = 3.5f;
         private const float KnockbackGraceWindowSeconds = 2.5f;
         private const float PlayerRespawnCooldownSeconds = 1.5f;
@@ -34,6 +34,8 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private readonly List<ActivePunishment> activePunishments = new List<ActivePunishment>();
         private readonly Dictionary<PlayerMovement, float> lastRespawnTimes = new Dictionary<PlayerMovement, float>();
+        private readonly List<SheepObject> pendingOutsideSheep = new List<SheepObject>();
+        private readonly List<MeleeWeaponObject> pendingOutsideWeapons = new List<MeleeWeaponObject>();
         private BoxCollider boundsCollider;
         private float temporaryBannerTimer;
         private string activeTemporaryBannerTitle;
@@ -46,6 +48,8 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private void Update()
         {
+            ProcessPendingOutsideObjects();
+
             if (temporaryBannerTimer > 0f)
             {
                 temporaryBannerTimer -= Time.deltaTime;
@@ -88,6 +92,23 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
             HideSecretBannerIfOwned();
         }
 
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.isTrigger)
+                return;
+
+            SheepObject animal = other.GetComponentInParent<SheepObject>();
+            if (animal != null)
+            {
+                pendingOutsideSheep.Remove(animal);
+                return;
+            }
+
+            MeleeWeaponObject weapon = other.GetComponentInParent<MeleeWeaponObject>();
+            if (weapon != null)
+                pendingOutsideWeapons.Remove(weapon);
+        }
+
         private void OnTriggerExit(Collider other)
         {
             if (other.isTrigger)
@@ -113,6 +134,8 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
             {
                 if (!animal.IsHeld)
                     Destroy(animal.gameObject);
+                else if (!pendingOutsideSheep.Contains(animal))
+                    pendingOutsideSheep.Add(animal);
                 return;
             }
 
@@ -122,6 +145,43 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                 Rigidbody body = weapon.GetComponent<Rigidbody>();
                 if (body != null && !body.isKinematic)
                     Destroy(weapon.gameObject);
+                else if (!pendingOutsideWeapons.Contains(weapon))
+                    pendingOutsideWeapons.Add(weapon);
+            }
+        }
+
+        private void ProcessPendingOutsideObjects()
+        {
+            for (int i = pendingOutsideSheep.Count - 1; i >= 0; i--)
+            {
+                SheepObject sheep = pendingOutsideSheep[i];
+                if (sheep == null)
+                {
+                    pendingOutsideSheep.RemoveAt(i);
+                    continue;
+                }
+
+                if (!sheep.IsHeld)
+                {
+                    pendingOutsideSheep.RemoveAt(i);
+                    Destroy(sheep.gameObject);
+                }
+            }
+
+            for (int i = pendingOutsideWeapons.Count - 1; i >= 0; i--)
+            {
+                MeleeWeaponObject weapon = pendingOutsideWeapons[i];
+                if (weapon == null)
+                {
+                    pendingOutsideWeapons.RemoveAt(i);
+                    continue;
+                }
+
+                if (weapon.TryGetComponent(out Rigidbody body) && !body.isKinematic)
+                {
+                    pendingOutsideWeapons.RemoveAt(i);
+                    Destroy(weapon.gameObject);
+                }
             }
         }
 
@@ -131,19 +191,17 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                 return;
 
             lastRespawnTimes[player] = Time.time;
+            player.GetComponent<PlayerGrab>()?.ForceDrop();
+            TeleportToArena(player);
 
             if (player.WasKnockedBackRecently(KnockbackGraceWindowSeconds))
             {
-                TeleportToArena(player);
                 ShowTemporaryBanner(KnockbackEscapeTitle, KnockbackEscapeSubtitle, true);
                 return;
             }
 
             if (IsPunished(player))
                 return;
-
-            player.GetComponent<PlayerGrab>()?.ForceDrop();
-            TeleportToArena(player);
 
             player.SetSpeedMultiplier(punishmentSpeedMultiplier);
             player.SetControlsInverted(true);
