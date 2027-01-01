@@ -42,7 +42,13 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
 
         private void SetupBackgroundMusic()
         {
-            BackgroundMusicPlayer.ConfigureAndPlay(gameObject, musicSource, backgroundMusicClip, musicVolume, "Partida");
+            BackgroundMusicPlayer.ConfigureAndPlay(
+                gameObject,
+                musicSource,
+                backgroundMusicClip,
+                musicVolume,
+                "Partida",
+                $"GameObject '{gameObject.name}' -> AmbientFarmAudio -> Background Music Clip / Music Source");
         }
 
         private static AudioClip CreateGentleBreezeClip()
