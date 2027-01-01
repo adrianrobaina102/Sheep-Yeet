@@ -47532,7 +47532,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CONTROLES DE MANDO (Solo lectura)\n\nMover: Stick Izquierdo\nC\xE1mara:
+  m_text: "CONTROLES DE MANDO\n\nMover: Stick Izquierdo\nC\xE1mara:
     Stick Derecho\nSaltar: A / Cruz\nCoger: X / Cuadrado\nLanzar (mantener): RT /
     R2\nGolpear melee (mantener): RB / R1\nPausa: Start / Menu\nAtr\xE1s (Men\xFA):
     B / C\xEDrculo"
