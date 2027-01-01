@@ -2,6 +2,7 @@ using SheepYeet.Architecture.Model;
 using SheepYeet.Infrastructure.Common;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SheepYeet.Infrastructure.Adapters.Menu
 {
@@ -22,6 +23,7 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
         [SerializeField] private float labelHeight = 1.6f;
 
         private TextMeshPro floatingLabel;
+        private bool lastUsingGamepad;
 
         private void Awake()
         {
@@ -30,13 +32,34 @@ namespace SheepYeet.Infrastructure.Adapters.Menu
 
         private void LateUpdate()
         {
-            if (floatingLabel == null || Camera.main == null)
+            if (floatingLabel == null)
+                return;
+
+            UpdatePromptForActiveDevice();
+
+            if (Camera.main == null)
                 return;
 
             Vector3 toCam = Camera.main.transform.position - floatingLabel.transform.position;
             toCam.y = 0f;
             if (toCam.sqrMagnitude > 0.001f)
                 floatingLabel.transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
+        }
+
+        private void UpdatePromptForActiveDevice()
+        {
+            if (string.IsNullOrWhiteSpace(labelText))
+                return;
+
+            bool usingGamepad = Gamepad.current != null
+                && (Keyboard.current == null || Gamepad.current.lastUpdateTime > Keyboard.current.lastUpdateTime);
+            if (usingGamepad == lastUsingGamepad)
+                return;
+
+            lastUsingGamepad = usingGamepad;
+            floatingLabel.text = usingGamepad
+                ? labelText.Replace("[Pulsa E]", "[Pulsa X / Cuadrado]")
+                : labelText;
         }
 
         public void Interact()
