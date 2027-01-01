@@ -11215,6 +11215,7 @@ GameObject:
   - component: {fileID: 1900001026}
   - component: {fileID: 1900001038}
   - component: {fileID: 1900001101}
+  - component: {fileID: 1900009103}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -11239,6 +11240,8 @@ MonoBehaviour:
   sensitivityValueText: {fileID: 1900000007}
   invertYToggle: {fileID: 1010935310}
   minimalHudToggle: {fileID: 0}
+  volumeSlider: {fileID: 0}
+  volumeValueText: {fileID: 0}
   resetButton: {fileID: 1900000012}
   grabKeyButton: {fileID: 1900000043}
   grabKeyText: {fileID: 1900000047}
@@ -51562,6 +51565,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Environment.AmbientFarmAudio
   customAmbientClip: {fileID: 0}
   volume: 0.04
+  musicSource: {fileID: 0}
+  backgroundMusicClip: {fileID: 0}
+  musicVolume: 0.25
 --- !u!1 &1900004004
 GameObject:
   m_ObjectHideFlags: 0
@@ -53959,6 +53965,22 @@ MonoBehaviour:
   botPrefab: {fileID: 100004, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60be, type: 3}
   botConfig: {fileID: 11400000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60bc, type: 2}
   randomEventManager: {fileID: 1900004212}
+--- !u!114 &1900009103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489648976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1c3018f4b4a2b9d1e2f3a4b5c60c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Environment.BackgroundMusicPlayer
+  contextLabel: Partida
+  musicSource: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: 1003dfefea1a9264987408720785d15c, type: 3}
+  volume: 0.25
 --- !u!1001 &1901512753
 PrefabInstance:
   m_ObjectHideFlags: 0

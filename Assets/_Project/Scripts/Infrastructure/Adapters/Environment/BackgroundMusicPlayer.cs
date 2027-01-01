@@ -40,11 +40,7 @@ namespace SheepYeet.Infrastructure.Adapters.Environment
                     : inspectorPathHint;
 
                 Debug.LogWarning(
-                    $"[Music - {label}] ¡Feliz Año Nuevo compi! Falta asignar la música.\n" +
-                    $"• Carpeta: Assets/_Project/Audio/Music/ (ej. BGM_MainMenu / BGM_RanchArena)\n" +
-                    $"• Formatos recomendados: .ogg o .mp3 (también vale .wav)\n" +
-                    $"• Dónde asignarla: {targetHint}\n" +
-                    $"• Haz clic en este aviso para seleccionar el GameObject y quita este Debug.LogWarning cuando la añadas.",
+                    $"[Music - {label}] Falta asignar la música.",
                     host);
                 return;
             }

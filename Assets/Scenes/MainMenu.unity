@@ -11762,6 +11762,8 @@ MonoBehaviour:
   sensitivityValueText: {fileID: 1900000007}
   invertYToggle: {fileID: 1010935310}
   minimalHudToggle: {fileID: 0}
+  volumeSlider: {fileID: 0}
+  volumeValueText: {fileID: 0}
   resetButton: {fileID: 1900000012}
   grabKeyButton: {fileID: 1900000043}
   grabKeyText: {fileID: 1900000047}
@@ -46134,7 +46136,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SheepYeet.Infrastructure::SheepYeet.Infrastructure.Adapters.Environment.BackgroundMusicPlayer
   contextLabel: "Men\xFA Principal"
   musicSource: {fileID: 0}
-  musicClip: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: f312b65557c3465459d16d60578fdebb, type: 3}
   volume: 0.25
 --- !u!1001 &1901485806
 PrefabInstance:
