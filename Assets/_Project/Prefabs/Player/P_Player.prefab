@@ -226,7 +226,7 @@ MonoBehaviour:
   groundCheckRadius: 0.25
   groundLayer:
     serializedVersion: 2
-    m_Bits: 905
+    m_Bits: 649
 --- !u!114 &100011
 MonoBehaviour:
   m_ObjectHideFlags: 0
