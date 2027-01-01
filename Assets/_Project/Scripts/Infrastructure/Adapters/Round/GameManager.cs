@@ -33,7 +33,8 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private int lastDeliveredCount;
         private int lastDeliveredCountP2;
         private TextMeshProUGUI modeBadgeText;
-        private string cachedModePrefix;
+        private GameObject pauseHintRoot;
+        private TextMeshProUGUI pauseHintText;
         private bool lastUsingGamepad;
 
         public void InitializeSandbox(
@@ -97,7 +98,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
 
         private void Update()
         {
-            if (modeBadgeText == null || !modeBadgeText.gameObject.activeSelf || string.IsNullOrEmpty(cachedModePrefix))
+            if (pauseHintRoot == null || !pauseHintRoot.activeSelf || pauseHintText == null)
                 return;
 
             bool usingGamepad = IsUsingGamepad();
@@ -105,7 +106,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                 return;
 
             lastUsingGamepad = usingGamepad;
-            RefreshModeBadgeText();
+            RefreshPauseHintText();
         }
 
         private void OnDestroy() => UnsubscribeAll();
@@ -189,6 +190,8 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             scoreUI_P2?.SetMinimalHud(settings.MinimalHud);
             if (modeBadgeText != null)
                 modeBadgeText.gameObject.SetActive(!settings.MinimalHud);
+            if (pauseHintRoot != null)
+                pauseHintRoot.SetActive(!settings.MinimalHud);
         }
 
         private void HandlePointsAwarded(int points, bool isPenalty)
@@ -287,24 +290,69 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                     ? " - Normal"
                     : string.Empty;
 
-            cachedModePrefix = $"MODO: {matchLabel}{rulesTag}";
-            lastUsingGamepad = IsUsingGamepad();
-            RefreshModeBadgeText();
+            modeBadgeText.text = $"MODO: {matchLabel}{rulesTag}";
             modeBadgeText.gameObject.SetActive(!minimalHud);
+
+            EnsurePauseHint();
+            if (pauseHintRoot != null)
+            {
+                lastUsingGamepad = IsUsingGamepad();
+                RefreshPauseHintText();
+                pauseHintRoot.SetActive(!minimalHud);
+            }
         }
 
-        private void RefreshModeBadgeText()
+        private void RefreshPauseHintText()
         {
-            if (modeBadgeText == null)
+            if (pauseHintText == null)
                 return;
 
             string pauseKey = lastUsingGamepad ? "Start" : "Esc";
-            modeBadgeText.text = $"{cachedModePrefix} · [{pauseKey}] Pausa / Ajustes";
+            pauseHintText.text = $"[{pauseKey}] Pausa / Ajustes";
         }
 
         private static bool IsUsingGamepad()
             => Gamepad.current != null
                && (Keyboard.current == null || Gamepad.current.lastUpdateTime > Keyboard.current.lastUpdateTime);
+
+        private void EnsurePauseHint()
+        {
+            if (pauseHintRoot != null)
+                return;
+
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null)
+                return;
+
+            pauseHintRoot = new GameObject("PauseHintBadge", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
+            pauseHintRoot.transform.SetParent(canvas.transform, false);
+            RectTransform bgRect = pauseHintRoot.GetComponent<RectTransform>();
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.zero;
+            bgRect.pivot = Vector2.zero;
+            bgRect.anchoredPosition = new Vector2(24f, 20f);
+            bgRect.sizeDelta = new Vector2(240f, 34f);
+
+            UnityEngine.UI.Image bg = pauseHintRoot.GetComponent<UnityEngine.UI.Image>();
+            bg.color = new Color(0.05f, 0.06f, 0.1f, 0.55f);
+            bg.raycastTarget = false;
+
+            GameObject textGo = new GameObject("PauseHintText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(pauseHintRoot.transform, false);
+            RectTransform textRect = textGo.GetComponent<RectTransform>();
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(10f, 0f);
+            textRect.offsetMax = new Vector2(-10f, 0f);
+
+            pauseHintText = textGo.GetComponent<TextMeshProUGUI>();
+            pauseHintText.alignment = TextAlignmentOptions.Center;
+            pauseHintText.textWrappingMode = TextWrappingModes.NoWrap;
+            pauseHintText.fontSize = 18f;
+            pauseHintText.fontStyle = FontStyles.Bold;
+            pauseHintText.color = new Color(1f, 1f, 1f, 0.94f);
+            pauseHintText.raycastTarget = false;
+        }
 
         private void EnsureModeBadge()
         {
@@ -322,12 +370,12 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = new Vector2(-24f, -76f);
-            rect.sizeDelta = new Vector2(620f, 26f);
+            rect.sizeDelta = new Vector2(460f, 26f);
 
             modeBadgeText = go.GetComponent<TextMeshProUGUI>();
             modeBadgeText.alignment = TextAlignmentOptions.Right;
             modeBadgeText.textWrappingMode = TextWrappingModes.NoWrap;
-            modeBadgeText.fontSize = 14f;
+            modeBadgeText.fontSize = 16f;
             modeBadgeText.fontStyle = FontStyles.Bold;
             modeBadgeText.color = new Color(1f, 0.92f, 0.65f, 0.92f);
             modeBadgeText.raycastTarget = false;
