@@ -17,7 +17,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
         private PlayerInputReader input;
 
         public bool IsGrounded =>
-            config != null && GroundChecker.IsGrounded(groundCheck, transform, groundCheckRadius, groundLayer);
+            config != null && GroundChecker.IsGrounded(groundCheck, transform, groundCheckRadius, groundLayer & ~(1 << gameObject.layer));
 
         private void Awake()
         {
@@ -35,7 +35,7 @@ namespace SheepYeet.Infrastructure.Adapters.Player
             if (config == null || input == null)
                 return;
 
-            if (!input.ConsumeJumpPressed() || !GroundChecker.IsGrounded(groundCheck, transform, groundCheckRadius, groundLayer))
+            if (!input.ConsumeJumpPressed() || !IsGrounded)
                 return;
 
             rb.AddForce(Vector3.up * config.JumpForce, ForceMode.Impulse);
