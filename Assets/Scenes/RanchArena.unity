@@ -13107,6 +13107,7 @@ MonoBehaviour:
   roundTimerUI: {fileID: 1169127583}
   devTimeControls: {fileID: 860381968}
   splitScreenCoordinator: {fileID: 1900001101}
+  backgroundMusicPlayer: {fileID: 1900009103}
 --- !u!1001 &573874404
 PrefabInstance:
   m_ObjectHideFlags: 0
