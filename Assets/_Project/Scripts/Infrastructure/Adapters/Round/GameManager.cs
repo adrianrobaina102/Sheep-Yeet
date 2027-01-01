@@ -4,9 +4,9 @@ using SheepYeet.Architecture.Operations.Round;
 using SheepYeet.Infrastructure.Adapters.Bot;
 using SheepYeet.Infrastructure.Adapters.Corral;
 using SheepYeet.Infrastructure.Adapters.Settings;
-using SheepYeet.Infrastructure.Composition;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace SheepYeet.Infrastructure.Adapters.Round
@@ -33,6 +33,8 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private int lastDeliveredCount;
         private int lastDeliveredCountP2;
         private TextMeshProUGUI modeBadgeText;
+        private string cachedModePrefix;
+        private bool lastUsingGamepad;
 
         public void InitializeSandbox(
             MatchMode currentMatchMode,
@@ -91,6 +93,19 @@ namespace SheepYeet.Infrastructure.Adapters.Round
         private void Start()
         {
             ApplyInitialHudPreferences(matchMode, activeGameMode, hasBots);
+        }
+
+        private void Update()
+        {
+            if (modeBadgeText == null || !modeBadgeText.gameObject.activeSelf || string.IsNullOrEmpty(cachedModePrefix))
+                return;
+
+            bool usingGamepad = IsUsingGamepad();
+            if (usingGamepad == lastUsingGamepad)
+                return;
+
+            lastUsingGamepad = usingGamepad;
+            RefreshModeBadgeText();
         }
 
         private void OnDestroy() => UnsubscribeAll();
@@ -272,9 +287,24 @@ namespace SheepYeet.Infrastructure.Adapters.Round
                     ? " - Normal"
                     : string.Empty;
 
-            modeBadgeText.text = $"MODO: {matchLabel}{rulesTag}";
+            cachedModePrefix = $"MODO: {matchLabel}{rulesTag}";
+            lastUsingGamepad = IsUsingGamepad();
+            RefreshModeBadgeText();
             modeBadgeText.gameObject.SetActive(!minimalHud);
         }
+
+        private void RefreshModeBadgeText()
+        {
+            if (modeBadgeText == null)
+                return;
+
+            string pauseKey = lastUsingGamepad ? "Start" : "Esc";
+            modeBadgeText.text = $"{cachedModePrefix} · [{pauseKey}] Pausa / Ajustes";
+        }
+
+        private static bool IsUsingGamepad()
+            => Gamepad.current != null
+               && (Keyboard.current == null || Gamepad.current.lastUpdateTime > Keyboard.current.lastUpdateTime);
 
         private void EnsureModeBadge()
         {
@@ -292,7 +322,7 @@ namespace SheepYeet.Infrastructure.Adapters.Round
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = new Vector2(-24f, -76f);
-            rect.sizeDelta = new Vector2(460f, 26f);
+            rect.sizeDelta = new Vector2(620f, 26f);
 
             modeBadgeText = go.GetComponent<TextMeshProUGUI>();
             modeBadgeText.alignment = TextAlignmentOptions.Right;
