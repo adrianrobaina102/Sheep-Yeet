@@ -37,7 +37,7 @@ Desde el menú principal (`MainMenu.unity`) puedes alternar el modo activo antes
 - **Ritmo dinámico (`BotPacingCalculator`):** la IA empieza tranquila y escala su velocidad e iniciativa en cuatro tramos según el tiempo restante de ronda.
 - **Estado de pique / remontada:** si la ventaja del jugador es amplia o le golpeas/robas repetidamente, el bot prioriza coger un arma o ir directo a por ti.
 - **Evasión de obstáculos y tiro:** comprueba si la trayectoria hacia el corral está despejada antes de lanzar y ajusta la fuerza a la distancia.
-- **Bono de fuera de mapa:** si consigues echar al bot fuera de los límites de la arena, recibes **`+1.000.000 pts`** y el bot reaparece de nuevo.
+- **Bono de fuera de mapa:** si consigues echar al bot fuera de los límites de la arena, recibes **`+1.500 pts`** y el bot reaparece de nuevo.
 
 ---
 
@@ -118,7 +118,7 @@ El código propio vive íntegramente en `Assets/_Project/` siguiendo **Arquitect
 
 - Evento de **OVNI** abduciendo ovejas durante la ronda.
 - Nuevos escenarios y herramientas físicas adicionales (sin armas de fuego).
-- Música de fondo con control de volumen en Ajustes y capturas/clips de gameplay.
+- Pista final de música de fondo en `AmbientFarmAudio` y capturas/clips de gameplay.
 
 ---
 

@@ -20,5 +20,5 @@
 ## 3. Tareas y Mejoras Futuras
 1. **Evento OVNI:** aparición periódica del platillo volante (`UFO_Battleship`) abduciendo ovejas de la arena o corrales.
 2. **Nuevos mapas y armas físicas:** escenarios adicionales más allá de `RanchArena` y posibles herramientas físicas sin armas de fuego (p. ej. soplador/aspirador o lanzador de bolas de goma).
-3. **Pulido audiovisual y capturas:** música de fondo con control de volumen en Ajustes, captura de GIFs/vídeos de gameplay para [README.md](../../README.md) y balanceo final tras pruebas de equipo.
+3. **Pulido audiovisual y capturas:** añadir la pista final de música de fondo en `AmbientFarmAudio` (control de volumen ya integrado en Ajustes), grabar GIFs/vídeos para [README.md](../../README.md) y balanceo final tras pruebas de equipo.
 4. **Regla de robo en `Versus 1v1`:** decidir tras playtesting si mantener `allowCorralStealing` activo o parametrizarlo por modo en el menú.

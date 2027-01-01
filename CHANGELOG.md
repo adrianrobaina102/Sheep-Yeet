@@ -14,6 +14,9 @@ Registro de hitos y versiones etiquetadas en `master`.
 - **IA de Bots pulida (`BotFarmerAI`, `BotPacingCalculator`, `SO_BotConfig`, `GameBootstrapper`, `BotCoordinator`):** salto automático sobre vallas bajas del corral (`TryHopLowCorralFence`), cálculo balístico exacto en lanzamientos (`ComputeBallisticThrowImpulse`), `HoldPoint` elevado en `P_BotFarmer.prefab`, `CarryIntent` explícito (`DeliverOwn`, `EjectGoat`, `SabotageOpponent`), rabia táctica solo si el jugador lleva carga, modo Recta Final (`<= 25 s`) sin troleos de cabras, y curva adaptativa de 5 tramos (suave con principiantes, agresiva al remontar).
 - **Cabras, Globo y Spawns (`ScreamerGoat`, `ChargingGoat`, `SO_Goat_Screamer`, `SO_Goat_ChargePlayer`, `SO_BalloonSheep`, `P_MapSpawner`):** Cabra Gritona a `7 s` con onda sónica de `5.5 m` que empuja y hace soltar la oveja; `ChargePlayerGoat` con `0.7 s` de knockback + `ForceDrop()`; `BalloonSheep` con inflado uniforme (`1.4x`); y `Spawn Sheep Centro` centrado en `x = 0`.
 
+### Fixed
+- **Carga de `MinimalHud` y `MasterVolume` al arranque (`LoadSettingsOperation`, `GameManager`, `JsonSettingsRepository`):** restaurado `MasterVolume` en `LoadSettingsOperation`, aplicada la preferencia `MinimalHud` en `GameManager.Start()` tras `PlayerSetup.Awake(150)`, añadida etiqueta `"Volumen"` en `SettingsMenuUI` y limpiados campos duplicados en `SettingsDto`.
+
 ## [v0.0.18] — 2026-12-31
 
 ### Fixed
