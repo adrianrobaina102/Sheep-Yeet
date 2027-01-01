@@ -22,23 +22,27 @@ namespace SheepYeet.Architecture.Domain
     /// </summary>
     public static class BotPacingCalculator
     {
-        public const int LeadThresholdPoints = 250;
-        public const int CrushedThresholdPoints = 450;
+        public const int LeadThresholdPoints = 150;
+        public const int CrushedLeadThresholdPoints = 350;
+        public const int CrushedThresholdPoints = 350;
 
         public static BotPacing Evaluate(int botScore, int humanScore)
         {
             int difference = botScore - humanScore;
 
+            if (difference >= CrushedLeadThresholdPoints)
+                return new BotPacing(0.62f, 1.90f, false);
+
             if (difference >= LeadThresholdPoints)
-                return new BotPacing(0.72f, 2.00f, false);
+                return new BotPacing(0.76f, 1.10f, false);
 
             if (difference <= -CrushedThresholdPoints)
-                return new BotPacing(1.24f, 0.20f, true);
+                return new BotPacing(1.30f, 0.06f, true);
 
             if (difference <= -LeadThresholdPoints)
-                return new BotPacing(1.08f, 0.45f, false);
+                return new BotPacing(1.12f, 0.15f, false);
 
-            return new BotPacing(0.85f, 1.15f, false);
+            return new BotPacing(0.94f, 0.35f, false);
         }
     }
 }
