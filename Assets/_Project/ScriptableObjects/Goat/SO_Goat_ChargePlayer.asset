@@ -24,6 +24,6 @@ MonoBehaviour:
   hitSfx: {fileID: 8300000, guid: c3b475df0a125944b95f16b375a0a01d, type: 3}
   maxBurstCharges: 1
   burstPause: 0.4
-  playerKnockbackDuration: 0.35
+  playerKnockbackDuration: 0.7
   missSpeedMultiplier: 1.45
   missBoostDuration: 2
